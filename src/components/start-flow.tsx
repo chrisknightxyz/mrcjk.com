@@ -2,9 +2,10 @@
 
 import { emptyBasket } from "@/lib/kept-basket";
 import { useEffect, useRef, useState } from "react";
+import { useCurrency } from "@/components/currency";
 import { EMPTY, RequestForm, type Details } from "@/components/request-form";
 import { OrderStep } from "@/components/order-step";
-import { bundles, questions } from "@/content/site";
+import { bundles, questionsIn, type Question as Asked } from "@/content/site";
 import { likelyCode } from "@/lib/countries";
 import { bundleFor, suggest, unpriced } from "@/lib/order";
 
@@ -31,13 +32,12 @@ const forget = () => {
 
 const WEBSITE = ["Website build", "New website", "Redesign my website"];
 
-// Questions, then prices, then details. It fills the dialog, or, with `inline`, the homepage itself.
+// Questions, then prices, then details, in the dialog.
 export function StartFlow({
   need,
   services,
   bundle,
   checkout,
-  inline = false,
   onClose,
   onSending = () => {},
 }: {
@@ -45,10 +45,11 @@ export function StartFlow({
   services: string[];
   bundle: string | null;
   checkout: boolean;
-  inline?: boolean;
   onClose?: () => void;
   onSending?: (on: boolean) => void;
 }) {
+  const currency = useCurrency();
+  const questions = questionsIn(currency);
   // Someone coming from the basket has already said what they want, so what and how much are skipped.
   const asked = services.length ? questions.filter((q) => q.id !== "needs" && q.id !== "budget") : questions;
   const [step, setStep] = useState(0);
@@ -79,8 +80,7 @@ export function StartFlow({
     const heading = body.current?.querySelector<HTMLElement>("h2");
     heading?.focus({ preventScroll: true });
     body.current?.closest("dialog")?.scrollTo(0, 0);
-    if (inline && body.current && body.current.getBoundingClientRect().top < 0) document.getElementById("start")?.scrollIntoView();
-  }, [step, sent, inline]);
+  }, [step, sent]);
 
   // What they asked for, as services with prices. Someone from the basket has seen theirs.
   const needs = answers.needs ?? [];
@@ -89,7 +89,7 @@ export function StartFlow({
   const chosen = order?.needs === needs.join() ? order.titles : offer.core;
   // Everything unticked at the prices stays unticked, rather than going back to the first answers.
   const wants = services.length ? services : priced ? [...chosen, ...unpriced(needs)] : needs;
-  const sendBundle = services.length ? bundle : (bundleFor(chosen)?.id ?? null);
+  const sendBundle = services.length ? bundle : (bundleFor(chosen, currency)?.id ?? null);
   const detailsStep = asked.length + (priced ? 1 : 0);
   // Full only once it's sent, so the details screen sits one step short.
   const progress = sent ? 1 : (step + 1) / (detailsStep + 2);
@@ -100,7 +100,7 @@ export function StartFlow({
   const picked = bundles.find((b) => b.id === bundle);
   const extras = services.filter((s) => !picked?.includes.includes(s));
 
-  function choose(q: (typeof questions)[number], option: string) {
+  function choose(q: Asked, option: string) {
     const current = answers[q.id] ?? [];
     if (q.multi) {
       setAnswers({ ...answers, [q.id]: current.includes(option) ? current.filter((o) => o !== option) : [...current, option] });
@@ -113,8 +113,8 @@ export function StartFlow({
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className={`z-10 flex items-center gap-4 ${inline ? "" : "sticky top-0 bg-card px-5 pb-4 pt-5 sm:px-8 sm:pt-6"}`}>
-        <div className={`${inline ? "h-px" : "h-1"} flex-1 overflow-hidden rounded-full ${inline ? "bg-ink/15" : "bg-surface"}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="Progress">
+      <header className={`z-10 flex items-center gap-4 sticky top-0 bg-card px-5 pb-4 pt-5 sm:px-8 sm:pt-6`}>
+        <div className={`h-1 flex-1 overflow-hidden rounded-full bg-surface`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="Progress">
           <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: `${progress * 100}%` }} />
         </div>
         {onClose && <button type="button" onClick={onClose} aria-label="Close" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-muted hover:text-ink`}>
@@ -122,7 +122,7 @@ export function StartFlow({
         </button>}
       </header>
 
-      <div ref={body} className={`flex w-full flex-1 flex-col ${inline ? "pt-8" : "mx-auto max-w-xl px-5 pb-10 pt-6 sm:px-8 sm:pb-12 sm:pt-8"}`}>
+      <div ref={body} className={`flex w-full flex-1 flex-col mx-auto max-w-xl px-5 pb-10 pt-6 sm:px-8 sm:pb-12 sm:pt-8`}>
         {step < asked.length ? (
           <Question
             key={step}
@@ -133,7 +133,6 @@ export function StartFlow({
             onChoose={(o) => choose(asked[step], o)}
             onNext={() => setStep(step + 1)}
             onBack={step > 0 ? () => setStep(step - 1) : undefined}
-            plain={inline}
             picked={step === 0 && services.length ? [picked && `${picked.name} package`, ...extras].filter(Boolean).join(", ") : ""}
           />
         ) : step < detailsStep ? (
@@ -165,18 +164,15 @@ function Question({
   onNext,
   onBack,
   picked,
-  plain,
 }: {
   index: number;
   total: number;
-  question: (typeof questions)[number];
+  question: Asked;
   selected: string[];
   onChoose: (option: string) => void;
   onNext: () => void;
   onBack?: () => void;
   picked: string;
-  // Hairline rows instead of filled ones, for the homepage.
-  plain: boolean;
 }) {
   // A question already answered (after going back) can be passed without choosing again.
   const canContinue = question.multi || selected.length > 0;
@@ -196,7 +192,7 @@ function Question({
         </p>
       )}
 
-      <div className={`mt-8 grid ${plain ? "border-t border-ink/10" : "gap-2.5"} ${!plain && question.options.length > 4 && question.options.every((o) => o.length <= 24) ? "sm:grid-cols-2" : ""}`}>
+      <div className={`mt-8 grid gap-2.5 ${question.options.length > 4 && question.options.every((o) => o.length <= 24) ? "sm:grid-cols-2" : ""}`}>
         {question.options.map((o) => {
           const on = selected.includes(o);
           return (
@@ -205,14 +201,14 @@ function Question({
               type="button"
               aria-pressed={on}
               onClick={() => onChoose(o)}
-              className={`flex min-h-14 items-center justify-between gap-3 py-3 text-left transition ${plain ? "border-b text-[17px]" : "rounded-2xl px-5 text-[16px]"} ${
-                plain ? (on ? "border-ink" : "border-ink/10 hover:border-ink/40") : on ? "bg-ink text-canvas" : "bg-stone ring-1 ring-inset ring-ink/[0.06] hover:ring-ink/25"
+              className={`flex min-h-14 items-center justify-between gap-3 py-3 text-left transition rounded-2xl px-5 text-[16px] ${
+                on ? "bg-ink text-canvas" : "bg-stone ring-1 ring-inset ring-ink/[0.06] hover:ring-ink/25"
               }`}
             >
               {o}
               <span
                 aria-hidden="true"
-                className={`flex h-5 w-5 shrink-0 items-center justify-center text-[11px] ${question.multi ? "rounded-md" : "rounded-full"} ${on ? (plain ? "bg-ink text-canvas" : "bg-canvas text-ink") : plain ? "ring-1 ring-ink/25" : "ring-1 ring-ink/15"}`}
+                className={`flex h-5 w-5 shrink-0 items-center justify-center text-[11px] ${question.multi ? "rounded-md" : "rounded-full"} ${on ? "bg-canvas text-ink" : "ring-1 ring-ink/15"}`}
               >
                 {on ? "✓" : ""}
               </span>

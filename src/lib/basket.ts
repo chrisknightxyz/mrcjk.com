@@ -1,5 +1,5 @@
 import { bundles, services, type Bundle, type Service } from "@/content/site";
-import type { Currency } from "@/lib/currency";
+import { price, type Currency } from "@/lib/currency";
 
 // What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
 // content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
@@ -63,7 +63,7 @@ export function basketTotals(lines: Line[]) {
   return { once: sum(lines.filter((l) => !l.monthly), "amount"), monthly: sum(every, "amount"), today: sum(lines, "due"), monthlyNow: sum(every, "due") };
 }
 
-export const price = (n: number, currency: Currency = "usd") => `${currency === "gbp" ? "£" : "$"}${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
+export { price };
 export const usd = (n: number) => price(n);
 
 export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);

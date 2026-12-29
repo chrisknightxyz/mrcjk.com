@@ -30,7 +30,7 @@ const sections: [string, string[]][] = [
   ...(statsOn
     ? ([["Counting visits", ["I count page views, and how many people open or send the request form, open the calendar, or start or finish buying, with Vercel Web Analytics, a service from Vercel. It uses no cookies and doesn't identify you. You can say no here, and your browser remembers it."]]] as [string, string[]][])
     : []),
-  ["Cookies", ["This site sets no tracking or advertising cookies. Your own browser remembers your light or dark choice and your basket, and keeps what you type in the request form until you send it or close the tab. The booking calendar comes from Cal.com and opens only when you ask for it."]],
+  ["Cookies", ["This site sets no tracking or advertising cookies. Your own browser remembers your light or dark choice, whether you picked dollars or pounds, and your basket, and keeps what you type in the request form until you send it or close the tab. The booking calendar comes from Cal.com and opens only when you ask for it."]],
 ];
 
 export default function PrivacyPage() {

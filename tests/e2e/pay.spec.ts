@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PAID } from "../../playwright.config";
 
-// Agreed work, from Chris's email to a paid link. Needs payment on, as playwright.config.ts sets it.
+// Agreed work, from Chris's email to a paid link. Runs on the copy of the site with payment on.
+test.use({ baseURL: PAID });
 const MOCK = `http://127.0.0.1:${process.env.MOCK_PORT ?? 3011}`;
 const state = async (page: Page) => (await page.request.get(`${MOCK}/state`)).json();
 
@@ -60,8 +62,6 @@ test("a website is paid in two halves, each once", async ({ page }) => {
 test("a website is bought on the services page: half today, the rest shown before paying", async ({ page }) => {
   await page.goto("/services?bundle=website");
   const basket = page.locator("#basket");
-  // Pages are made at build time, so this needs a build with the three payment settings on.
-  test.skip(!(await basket.getByRole("button", { name: "Checkout" }).isVisible()), "Built with payment off");
   await expect(basket.getByText("When completed, USD")).toBeVisible();
   await expect(basket.getByText("Monthly from launch, USD")).toBeVisible();
   const today = await basket.getByText("Due today, USD").locator("xpath=following-sibling::*[1]").textContent();
@@ -71,6 +71,25 @@ test("a website is bought on the services page: half today, the rest shown befor
   const { checkouts } = await state(page);
   expect(checkouts[0].mode).toBe("payment");
   expect(Number(checkouts[0]["line_items[0][price_data][unit_amount]"]) / 100).toBe(Number(today!.replace(/[$,]/g, "")));
+});
+
+test("someone shown pounds is charged that amount in pounds", async ({ page }) => {
+  const amount = async () => {
+    await page.waitForURL(/checkout\.stripe\.com/);
+    const last = (await state(page)).checkouts.at(-1);
+    return [last["line_items[0][price_data][currency]"], last["line_items[0][price_data][unit_amount]"]];
+  };
+  await page.goto("/");
+  await page.getByRole("button", { name: "£ GBP, pounds" }).first().click();
+  await page.getByRole("button", { name: "Pay £517.50 for your order" }).click();
+  expect(await amount()).toEqual(["gbp", "51750"]);
+  await page.goto("/services?bundle=website");
+  await page.locator("#basket").getByRole("button", { name: "Checkout" }).click();
+  expect(await amount()).toEqual(["gbp", "51750"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "$ USD, US dollars" }).first().click();
+  await page.getByRole("button", { name: "Pay $747.50 for your order" }).click();
+  expect(await amount()).toEqual(["usd", "74750"]);
 });
 
 test("log in goes to Stripe's customer page, or says who to ask", async ({ page }) => {

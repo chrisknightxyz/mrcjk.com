@@ -7,9 +7,11 @@ import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { OrderButton } from "@/components/order-button";
 import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
-import { bundles, contact, faqs, plans, quoted, servicesFaq, steps } from "@/content/site";
-import { usd } from "@/lib/basket";
+import { bundles, contact, faqsIn, plans, quoted, quotedIn, servicesFaq, stepsIn } from "@/content/site";
+import { price, priceIn, usd } from "@/lib/basket";
 import { faqJsonLd, pageMeta } from "@/lib/meta";
+import { currencyName } from "@/lib/currency";
+import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
@@ -18,19 +20,20 @@ export const metadata: Metadata = pageMeta({
   path: "/pricing",
 });
 
-const homeFaqs = faqs.filter((f) => !servicesFaq(f.q));
 const packages = ["build", "grow"].map((id) => plans.find((p) => p.id === id)!);
-const jsonLd = { "@context": "https://schema.org", "@graph": [faqJsonLd(homeFaqs)] };
 
 // The website offer in full: what it costs, how it's paid, and common questions.
-export default function PricingPage() {
+export default async function PricingPage() {
+  const currency = await shownCurrency();
   const checkout = checkoutOn();
+  const homeFaqs = faqsIn(currency).filter((f) => !servicesFaq(f.q));
+  const jsonLd = { "@context": "https://schema.org", "@graph": [faqJsonLd(homeFaqs)] };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
       <main>
-        <PageTop eyebrow="Website pricing" title={`Websites from ${usd(quoted.website)}`} sub="Half now, half when it's completed">
+        <PageTop eyebrow="Website pricing" title={`Websites from ${price(quotedIn(currency).website, currency)}`} sub="Half now, half when it's completed">
           <Button href="/start" arrow>
             Build my website
           </Button>
@@ -41,19 +44,20 @@ export default function PricingPage() {
         </div>
 
         <section id="pricing" className={`${WRAP} ${GAP}`}>
-          <Head title="Two ways to start" sub="Prices in US dollars. Cancel anytime." />
+          <Head title="Two ways to start" sub={`Prices in ${currencyName[currency]}. Cancel anytime.`} />
           <ul className="mt-12 grid gap-1 lg:mt-16 lg:grid-cols-2">
             {packages.map((p) => {
               const b = bundles.find((x) => x.name === p.name)!;
+              const cost = priceIn(b, currency);
               return (
                 <li key={p.id} className={`relative grid gap-8 rounded-xl bg-stone p-6 sm:grid-cols-2 sm:p-8 ${p.id === "build" ? "dark glint text-ink" : ""}`}>
                   <div className="flex flex-col">
                     <h3 className="text-[24px] leading-8">{p.name}</h3>
                     <p className="mt-1 text-[16px] text-muted">{p.blurb}</p>
                     <p className="mt-8 text-[36px] leading-[45px] tracking-[-0.02em]">
-                      <span className="text-muted">From</span> {usd(p.price!)}
+                      <span className="text-muted">From</span> {price(cost.once!, currency)}
                     </p>
-                    <p className="text-[16px] text-muted">Then {usd(b.monthly)} a month</p>
+                    <p className="text-[16px] text-muted">Then {price(cost.monthly!, currency)} a month</p>
                     <div className="mt-8 sm:mt-auto sm:pt-10">
                       <OrderButton name={p.name} items={b.includes} bundle={b.id} checkout={checkout} label={p.cta} primary={p.id === "build"} className="w-full" />
                       <p className="mt-3 text-[14px] text-muted">{p.note}</p>
@@ -75,7 +79,7 @@ export default function PricingPage() {
 
         <section id="how-it-works" className={`${WRAP} ${GAP}`}>
           <Head title="Your homepage in 24 hours" sub="Then the rest, page by page" center />
-          <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
+          <Steps items={stepsIn(currency).map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
         </section>
 
         <section id="single" className={`${WRAP} ${GAP}`}>

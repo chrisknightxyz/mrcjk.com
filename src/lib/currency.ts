@@ -9,3 +9,5 @@ export const asCurrency = (v: unknown): Currency => (isCurrency(v) ? v : "usd");
 export const currencyFor = (chosen: string | null | undefined, country: string | null | undefined): Currency => (isCurrency(chosen) ? chosen : country === "GB" ? "gbp" : "usd");
 
 export const currencyName: Record<Currency, string> = { usd: "US dollars", gbp: "pounds" };
+
+export const price = (n: number, currency: Currency = "usd") => `${currency === "gbp" ? "£" : "$"}${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;

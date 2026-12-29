@@ -1,15 +1,18 @@
 import { Reveal } from "@/components/reveal";
-import { quoted } from "@/content/site";
-import { usd } from "@/lib/basket";
+import { quotedIn } from "@/content/site";
+import { price } from "@/lib/basket";
+import { shownCurrency } from "@/lib/shown-currency";
 
 // How a website is paid for, on one line that draws itself.
-export function PayLine() {
-  const half = usd(quoted.website / 2);
+export async function PayLine() {
+  const currency = await shownCurrency();
+  const quoted = quotedIn(currency);
+  const half = price(quoted.website / 2, currency);
   const stops = [
     { when: "Today", what: half, note: "First half" },
     { when: "24 hours", what: "Homepage", note: "Your first draft" },
     { when: "Completed", what: half, note: "Second half" },
-    { when: "After launch", what: `${usd(quoted.care)} a month`, note: "Hosting and maintenance" },
+    { when: "After launch", what: `${price(quoted.care, currency)} a month`, note: "Hosting and maintenance" },
   ];
   return (
     <Reveal className="relative">

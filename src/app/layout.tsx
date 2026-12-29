@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter_Tight } from "next/font/google";
 import { CalModal } from "@/components/cal-modal";
+import { CurrencyProvider } from "@/components/currency";
 import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
 import { contact, site } from "@/content/site";
+import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.name}` },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -42,10 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             .
           </p>
         </noscript>
+        <CurrencyProvider currency={await shownCurrency()}>
         {children}
         {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
         <StartModal checkout={checkoutOn()} />
         <CalModal />
+        </CurrencyProvider>
         {/* WhatsApp in the page's right margin, where it can't cover anything. Narrower screens have it in the menu and footer. */}
         <a
           href={`https://wa.me/${contact.whatsapp}`}

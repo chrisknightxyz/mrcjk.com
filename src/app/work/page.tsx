@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { About } from "@/components/about";
 import { Clients } from "@/components/clients";
 import { Footer } from "@/components/footer";
+import { SectorTabs } from "@/components/sector-tabs";
 import { SiteHeader } from "@/components/site-header";
 import { Close, GAP, Head, PageTop, WRAP } from "@/components/ui";
 import { WorkGrid } from "@/components/work";
@@ -45,6 +46,13 @@ export default function WorkPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="examples" className={`${WRAP} ${GAP}`}>
+          <Head title="Yours could be next" sub="Examples by kind of business" />
+          <div className="mt-12 lg:mt-16">
+            <SectorTabs />
+          </div>
         </section>
 
         <About className={GAP} />

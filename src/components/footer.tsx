@@ -1,3 +1,4 @@
+import { CurrencySwitch } from "@/components/currency";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { contact, mailto, projects, site, social } from "@/content/site";
@@ -63,7 +64,10 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
-          <ThemeToggle />
+          <span className="flex items-center gap-2">
+            <CurrencySwitch />
+            <ThemeToggle />
+          </span>
         </div>
       </div>
     </footer>

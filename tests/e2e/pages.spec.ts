@@ -5,7 +5,7 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/option-2", "/option-3", "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
@@ -105,7 +105,7 @@ test("the moving picture stays inside the page and its words inside their cards"
 
 test("the order builder adds up, and the stack of websites can be stepped through", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/option-3");
+  await page.goto("/");
   const order = page.getByRole("region", { name: "Your order" });
   await expect(order.getByText("From $747.50")).toHaveCount(2);
   await page.getByRole("button", { name: /^Google Business Profile/ }).click();
@@ -115,7 +115,6 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await expect(order.getByText("$425")).toBeVisible();
   await expect(order.getByRole("link")).toHaveAttribute("href", /Google%20Business%20Profile%20setup$/);
 
-  await page.goto("/option-2");
   await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
   await page.getByRole("button", { name: "HackHouse" }).click();
   await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();

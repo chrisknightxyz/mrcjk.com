@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { basketLines, basketTotals, findService, onceFrom, priceLabel, startsWithRequest, usd } from "@/lib/basket";
+import { useCurrency } from "@/components/currency";
+import { quotedIn } from "@/content/site";
+import { basketLines, basketTotals, findService, onceFrom, priceLabel, startsWithRequest, price } from "@/lib/basket";
+import { currencyName } from "@/lib/currency";
 import { budgetLimit, bundleFor } from "@/lib/order";
 import { openCheckout } from "@/lib/open-checkout";
 
@@ -24,18 +27,19 @@ export function OrderStep({
   onNext: () => void;
   onBack: () => void;
 }) {
+  const currency = useCurrency();
   const [status, setStatus] = useState<"idle" | "opening" | "error">("idle");
-  const bundle = bundleFor(chosen);
-  const lines = basketLines(chosen, bundle?.id);
+  const bundle = bundleFor(chosen, currency);
+  const lines = basketLines(chosen, bundle?.id, currency);
   const { once, monthly, today, monthlyNow } = basketTotals(lines);
   const from = onceFrom(lines) ? "From " : "";
-  const limit = budgetLimit(budget);
+  const limit = budgetLimit(budget, currency);
   const payNow = checkout && chosen.length > 0 && !startsWithRequest(chosen, bundle?.id);
   const website = chosen.includes("Website build");
 
   async function pay() {
     setStatus("opening");
-    if (!(await openCheckout(chosen, bundle?.id ?? null))) setStatus("error");
+    if (!(await openCheckout(chosen, bundle?.id ?? null, currency))) setStatus("error");
   }
 
   const pill = "inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-[16px] transition";
@@ -69,7 +73,7 @@ export function OrderStep({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
                   <span className="text-[16px]">{s.title}</span>
-                  <span className="text-[15px] tabular-nums">{priceLabel(s)}</span>
+                  <span className="text-[15px] tabular-nums">{priceLabel(s, currency)}</span>
                   <span className="w-full text-[14px] text-muted">{s.body}</span>
                 </span>
               </button>
@@ -80,16 +84,16 @@ export function OrderStep({
 
       <div aria-live="polite" className="mt-6">
         <p className="font-display text-[26px] font-light leading-tight tracking-[-0.02em] tabular-nums sm:text-[30px]">
-          {!lines.length ? "Nothing ticked yet" : once > 0 ? `${from}${usd(once)}${monthly ? `, then ${usd(monthly)} a month` : ""}` : `${usd(monthly)} a month`}
+          {!lines.length ? "Nothing ticked yet" : once > 0 ? `${from}${price(once, currency)}${monthly ? `, then ${price(monthly, currency)} a month` : ""}` : `${price(monthly, currency)} a month`}
         </p>
         {bundle && <p className="mt-2 text-[15px] text-body">Priced as the {bundle.name} package, which costs less than the parts.</p>}
-        {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {usd(limit)} you had in mind. Untick anything that can wait.</p>}
+        {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {price(limit, currency)} you had in mind. Untick anything that can wait.</p>}
         <p className="mt-2 text-[14px] text-muted">
           {payNow
-            ? `${usd(today)} today${website ? ", the first half. The rest when it's completed, and monthly from launch" : monthlyNow ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
+            ? `${price(today, currency)} today${website ? ", the first half. The rest when it's completed, and monthly from launch" : monthlyNow ? ", including your first month. Monthly services renew until you cancel" : ""}. Prices in ${currencyName[currency]}.`
             : website
-              ? `US dollars (USD). For your website, ${usd(findService("Website build")!.once! / 2)} to start and the rest when it's completed.`
-              : "US dollars (USD)."}
+              ? `Prices in ${currencyName[currency]}. For your website, ${price(quotedIn(currency).website / 2, currency)} to start and the rest when it's completed.`
+              : `Prices in ${currencyName[currency]}.`}
         </p>
       </div>
       {status === "error" && (
@@ -109,7 +113,7 @@ export function OrderStep({
             </button>
           )}
           <button type="button" onClick={payNow ? pay : onNext} disabled={status === "opening"} className={`${pill} bg-ink text-canvas hover:bg-ink/80 disabled:opacity-50`}>
-            {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${usd(today)}` : lines.length ? "Order" : "Continue"}
+            {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${price(today, currency)}` : lines.length ? "Order" : "Continue"}
           </button>
         </span>
       </div>

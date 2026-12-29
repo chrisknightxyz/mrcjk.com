@@ -1,3 +1,5 @@
+import { currencyName, price, type Currency } from "@/lib/currency";
+
 // All copy, prices and contact details for the site live here.
 // Edit this file to change what the pages say; the layout reads from it.
 
@@ -66,14 +68,13 @@ export const quotedGbp: typeof quoted = {
   aiMonthly: 615,
   growMonthly: 655,
 };
-const $ = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
+export const quotedIn = (currency: Currency) => (currency === "gbp" ? quotedGbp : quoted);
 
 export type Plan = {
   id: string;
   name: string;
   price: number | null;
   prefix: string;
-  period: string;
   blurb: string;
   features: string[];
   cta: string;
@@ -93,7 +94,6 @@ export const plans: Plan[] = [
     name: "Website",
     price: quoted.website,
     prefix: "from",
-    period: `then ${$(quoted.care)} a month`,
     blurb: "Built to be found on Google and ChatGPT.",
     features: ["Up to 5 pages", "Custom design", "Copywriting", "SEO and AEO", "Contact form and click-to-call", "One booking or payment link", "Hosting and maintenance"],
     cta: "Choose Website",
@@ -106,7 +106,6 @@ export const plans: Plan[] = [
     name: "Hosting and maintenance",
     price: quoted.care,
     prefix: "",
-    period: "a month",
     blurb: "Hosting, updates and fixes.",
     features: ["Fast, secure hosting", "Updates and fixes", "Monthly report", "Cancel anytime"],
     cta: "Add hosting",
@@ -119,7 +118,6 @@ export const plans: Plan[] = [
     name: "AI transformation",
     price: quoted.ai,
     prefix: "from",
-    period: `then ${$(quoted.aiMonthly)} a month`,
     blurb: "AI across your business.",
     features: ["A review of how you work", "Up to 3 jobs automated", "AI assistants", "Team training"],
     cta: "Book a call",
@@ -132,7 +130,6 @@ export const plans: Plan[] = [
     name: "AI plan",
     price: quoted.aiPlan,
     prefix: "",
-    period: "one-off",
     blurb: "Where AI will save you time and money.",
     features: ["A review of how you work", "What to do first", "Costs and timing", "Credited toward a build"],
     cta: "Add to basket",
@@ -145,7 +142,6 @@ export const plans: Plan[] = [
     name: "One automation",
     price: quoted.automation,
     prefix: "from",
-    period: `then ${$(quoted.automationMonthly)} a month`,
     blurb: "One job, done for you.",
     features: ["Estimates, invoices or follow-ups", "Connected to your tools", "Checked every month", "Yours to keep"],
     cta: "Add to basket",
@@ -158,7 +154,6 @@ export const plans: Plan[] = [
     name: "AI receptionist",
     price: quoted.receptionist,
     prefix: "",
-    period: `then ${$(quoted.receptionistMonthly)} a month`,
     blurb: "Every call answered, 24/7.",
     features: ["Answers as your business", "Books appointments", "Texts back missed calls", "Monthly report"],
     cta: "Add to basket",
@@ -171,7 +166,6 @@ export const plans: Plan[] = [
     name: "Launch and grow",
     price: quoted.website + quoted.profile,
     prefix: "from",
-    period: `then ${$(quoted.growMonthly)} a month`,
     blurb: "Your website, improved every month.",
     features: ["Everything in Website", "Google Business Profile", "Monthly SEO and AEO", "Review requests and replies", "Monthly report"],
     cta: "Choose Launch and grow",
@@ -225,7 +219,7 @@ export const aiAssistants: LogoId[] = ["chatgpt", "claude", "gemini", "perplexit
 
 // The catalogue, grouped by category in this order, with every price on the site. The basket on
 // /services adds these up and /api/checkout charges them, so this list is the one source of truth.
-// once: one-off (or setup) in US dollars; monthly: per month, renewing until cancelled; from: the
+// once: one-off (or setup) in US dollars, with the same in pounds under gbp; monthly: per month, renewing until cancelled; from: the
 // starting price for a standard job; call: scoped on a call, so it isn't sold online.
 export type Service = {
   title: string;
@@ -436,8 +430,8 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
 export const comingSoon = ["CRUSHD Golf"];
 
 // How a website is bought and built.
-export const steps = [
-  { art: "form", title: "Pay half to start", line: `${$(quoted.website / 2)} for a 5-page site` },
+export const stepsIn = (currency: Currency) => [
+  { art: "form", title: "Pay half to start", line: `${price(quotedIn(currency).website / 2, currency)} for a 5-page site` },
   { art: "draft", title: "See your homepage", line: "Within 24 hours of paying" },
   { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
 ];
@@ -445,13 +439,13 @@ export const steps = [
 // Questions about the extra services; the homepage leaves these to /services.
 export const servicesFaq = (q: string) => /other services|ad spend|ad accounts|ChatGPT Ads|package|automations/.test(q);
 
-export const faqs = [
+export const faqsIn = (currency: Currency) => [
   {
-    q: `What do I get for ${$(quoted.website)}?`,
+    q: `What do I get for ${price(quotedIn(currency).website, currency)}?`,
     a: "Up to 5 pages, designed, written and optimized for Google and AI. Need more? You'll get a fixed price for the extra pages first.",
   },
   {
-    q: `What does ${$(quoted.care)} a month cover?`,
+    q: `What does ${price(quotedIn(currency).care, currency)} a month cover?`,
     a: "Hosting, security updates, fixes and a monthly report. It starts at launch. Cancel anytime.",
   },
   {
@@ -476,11 +470,11 @@ export const faqs = [
   },
   {
     q: "I already have a website. Can you help?",
-    a: `Yes. I can redesign it, or optimize it for Google and AI for ${$(quoted.seoSetup)}.`,
+    a: `Yes. I can redesign it, or optimize it for Google and AI for ${price(quotedIn(currency).seoSetup, currency)}.`,
   },
   {
     q: "How are the other services priced?",
-    a: "In US dollars, on the services page. If a price says “from”, I confirm it before starting.",
+    a: `In ${currencyName[currency]}, on the services page. If a price says “from”, I confirm it before starting.`,
   },
   {
     q: "Where does my ad spend go?",
@@ -516,7 +510,10 @@ export type Question = {
   multi?: boolean;
 };
 
-export const questions: Question[] = [
+// The two amounts the budget question asks about.
+export const budgets: Record<Currency, [number, number]> = { usd: [2000, 7500], gbp: [1500, 6000] };
+
+export const questionsIn = (currency: Currency): Question[] => [
   {
     id: "needs",
     label: "Looking for",
@@ -535,8 +532,8 @@ export const questions: Question[] = [
     id: "budget",
     label: "Budget",
     title: "What do you want to spend to start?",
-    hint: "In US dollars. Monthly costs are separate.",
-    options: ["Under $2,000", "$2,000 to $7,500", "More than $7,500", "Not sure yet"],
+    hint: `In ${currencyName[currency]}. Monthly costs are separate.`,
+    options: budgetOptions(budgets[currency].map((n) => price(n, currency))),
   },
   {
     id: "timing",
@@ -545,3 +542,5 @@ export const questions: Question[] = [
     options: ["As soon as possible", "In the next month", "In the next few months", "Just exploring"],
   },
 ];
+const budgetOptions = ([low, high]: string[]) => [`Under ${low}`, `${low} to ${high}`, `More than ${high}`, "Not sure yet"];
+export const questions = questionsIn("usd");

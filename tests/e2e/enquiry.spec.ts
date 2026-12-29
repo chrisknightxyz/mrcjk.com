@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const order = (page: Page) => page.getByRole("button", { name: "Order", exact: true });
-// The form opens in a dialog everywhere but the homepage, which has it on the page.
+// The form opens in a dialog on every page.
 async function toDetails(page: Page) {
   await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -26,7 +26,7 @@ async function toDetails(page: Page) {
 }
 async function fill(page: Page) {
   await page.getByLabel("Business name").fill("Dale & Sons");
-  await page.getByLabel("City and state").fill("Leeds, UK");
+  await page.getByLabel(/^(City and state|Town or city)/).fill("Leeds, UK");
   await page.getByLabel("Your name").fill("Sam Dale");
   await page.getByLabel("Email").fill("sam@example.com");
 }
@@ -56,7 +56,7 @@ test.describe("from another country", () => {
     await expect(code).toHaveValue("AU +61");
     await code.selectOption({ label: "Brazil (+55)" });
     await fill(page);
-    await page.getByLabel("City and state").fill("São Paulo, Brazil");
+    await page.getByLabel(/^(City and state|Town or city)/).fill("São Paulo, Brazil");
     await page.locator('[name="phone"]').fill("11 91234 5678");
     await send(page).click();
     await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
@@ -66,10 +66,9 @@ test.describe("from another country", () => {
   });
 });
 
-test("the homepage form goes from questions to prices and an order", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "Build my website" }).first().click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+test("the form goes from questions to prices and an order", async ({ page }) => {
+  await page.goto("/work");
+  await page.getByRole("link", { name: "Build my website" }).first().click();
   await expect(page.getByRole("heading", { name: "What can I help with?" })).toBeInViewport();
   await page.getByRole("button", { name: "SEO and AEO" }).click();
   await page.getByRole("button", { name: "Google Business Profile" }).click();
@@ -127,7 +126,8 @@ test("choosing a package goes to a short brief", async ({ page }) => {
 });
 
 test("automation is priced beside a website", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/work");
+  await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Automation" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Home services" }).click();
@@ -151,11 +151,6 @@ test("something without a price goes straight to the details", async ({ page }) 
   await page.getByRole("button", { name: "Not sure yet" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
-});
-
-test("the old homepage links open the pricing page", async ({ page }) => {
-  await page.goto("/#faq");
-  await expect(page).toHaveURL(/\/pricing#faq$/);
 });
 
 test("someone buying the AI plan isn't promised a homepage", async ({ page }) => {
@@ -288,7 +283,7 @@ test("missing details are named and focused", async ({ page }) => {
   await toDetails(page);
   await send(page).click();
   await expect(page.getByText("Add your business name.")).toBeVisible();
-  await expect(page.getByText("Add your city and state.")).toBeVisible();
+  await expect(page.getByText("Add your town or city.")).toBeVisible();
   await expect(page.getByLabel("Business name")).toBeFocused();
   const [bar, field] = await Promise.all([page.getByRole("dialog").locator("header").boundingBox(), page.getByText("Business name", { exact: true }).boundingBox()]);
   expect(field!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
@@ -438,4 +433,32 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
   await page.getByRole("button", { name: "Just exploring" }).click();
   await send(page).focus();
   expect(await walk("Shift+Tab", 8)).toEqual([]);
+});
+
+test("pounds are shown and quoted once picked, and dollars otherwise", async ({ page }) => {
+  await page.goto("/pricing");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("$1,495");
+  await page.getByRole("button", { name: "£ GBP, pounds" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("£1,035");
+  for (const path of ["/", "/pricing", "/services", "/ai"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText("£");
+    expect(await page.locator("main").innerText(), path).not.toMatch(/\$\d|US dollars|USD, /);
+  }
+  // The request says which prices they saw.
+  await page.goto("/start?services=AI%20plan");
+  await page.getByRole("button", { name: "Home services" }).click();
+  await page.getByRole("button", { name: "Just exploring" }).click();
+  await fill(page);
+  await send(page).click();
+  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
+  expect((await ownerMail(page))[0].text).toContain("£1,215 one-off (pounds)");
+});
+
+test("visitors in the UK see pounds, and their own choice wins", async ({ request }) => {
+  const h1 = async (headers: Record<string, string>) => (await (await request.get("/pricing", { headers })).text()).match(/Websites from (?:<!-- -->)?([$£][\d,]+)/)?.[1];
+  expect(await h1({ "x-vercel-ip-country": "GB" })).toBe("£1,035");
+  expect(await h1({ "x-vercel-ip-country": "US" })).toBe("$1,495");
+  expect(await h1({ "x-vercel-ip-country": "FR" })).toBe("$1,495");
+  expect(await h1({ "x-vercel-ip-country": "GB", cookie: "currency=usd" })).toBe("$1,495");
 });

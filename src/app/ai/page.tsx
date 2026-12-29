@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@/components/button";
+import { CurrencySwitch } from "@/components/currency";
 import { Flow } from "@/components/flow";
 import { Footer } from "@/components/footer";
 import { OrderButton } from "@/components/order-button";
@@ -8,9 +9,11 @@ import { Reveal } from "@/components/reveal";
 import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
-import { contact, quoted, services, site } from "@/content/site";
-import { priceLabel, usd } from "@/lib/basket";
+import { contact, quoted, quotedIn, services, site } from "@/content/site";
+import { priceLabel, price, usd } from "@/lib/basket";
 import { pageMeta } from "@/lib/meta";
+import { currencyName } from "@/lib/currency";
+import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 const list = services.filter((s) => s.category === "AI and automation");
@@ -37,7 +40,8 @@ const steps = [
 ];
 
 // AI for your business: a different buyer from the website, so its own page and its own pitch.
-export default function AiPage() {
+export default async function AiPage() {
+  const currency = await shownCurrency();
   const checkout = checkoutOn();
   return (
     <>
@@ -47,14 +51,14 @@ export default function AiPage() {
           <Button href={contact.calUrl} arrow>
             Book a 15-minute call
           </Button>
-          <p className="text-[16px] text-muted">Start with a plan, {usd(quoted.aiPlan)}</p>
+          <p className="text-[16px] text-muted">Start with a plan, {price(quotedIn(currency).aiPlan, currency)}</p>
         </PageTop>
         <div className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
           <Flow sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
         </div>
 
         <section id="pricing" className={`${WRAP} ${GAP}`}>
-          <Head title="Start small, or go all in" sub="Prices in US dollars" />
+          <Head title="Start small, or go all in" sub={`Prices in ${currencyName[currency]}`} />
           <ul className="mt-12 border-t border-ink/10 lg:mt-16">
             {list.map((s) => (
               <li key={s.title} className="grid items-center gap-x-8 gap-y-4 border-b border-ink/10 py-7 grid-cols-[1fr_auto] lg:grid-cols-[1.5fr_1fr_170px]">
@@ -62,11 +66,12 @@ export default function AiPage() {
                   <h3 className="text-[24px] leading-8 tracking-[-0.01em]">{s.title}</h3>
                   <p className="mt-1 text-[16px] leading-6 text-muted">{s.body}</p>
                 </div>
-                <p className="text-[18px] tabular-nums">{priceLabel(s)}</p>
+                <p className="text-[18px] tabular-nums">{priceLabel(s, currency)}</p>
                 <OrderButton name={s.title} items={[s.title]} checkout={checkout} className="min-w-[104px] lg:w-full" />
               </li>
             ))}
           </ul>
+          <CurrencySwitch className="-ml-3 mt-3" />
         </section>
 
         <section className={`${WRAP} ${GAP}`}>

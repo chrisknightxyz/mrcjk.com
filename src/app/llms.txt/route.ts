@@ -1,4 +1,4 @@
-import { bundles, contact, faqs, plans, services, site } from "@/content/site";
+import { bundles, contact, faqsIn, plans, services, site } from "@/content/site";
 import { bundleFrom, usd, priceLabel } from "@/lib/basket";
 
 export const dynamic = "force-static";
@@ -31,7 +31,7 @@ ${services.map((s) => `- ${s.title}: ${priceLabel(s)}. ${s.body}.`).join("\n")}
 ${bundles.map((b) => `- ${b.name}: ${b.call ?? `${bundleFrom(b) ? "from " : ""}${usd(b.once)}${b.monthly ? `, then ${usd(b.monthly)} a month` : " one-off"}`}. Includes ${b.includes.join(", ")}.`).join("\n")}
 
 ## Questions
-${faqs.map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
+${faqsIn("usd").map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

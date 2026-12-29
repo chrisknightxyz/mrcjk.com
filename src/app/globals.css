@@ -163,11 +163,6 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
   stroke-dashoffset: 0;
 }
 
-/* The homepage has its form on the page, where the floating button would cover its own. */
-body:has(#start) .whatsapp {
-  display: none;
-}
-
 /* A picture drawn at one width (--w) and scaled as one piece to the page, which has 20px either side. */
 .stage { zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px))); }
 @media (max-width: 639px) {

@@ -1,13 +1,17 @@
+import { CurrencySwitch } from "@/components/currency";
 import { OrderButton } from "@/components/order-button";
 import { menu } from "@/content/site";
-import { basketLines, basketTotals, onceFrom, usd } from "@/lib/basket";
+import { basketLines, basketTotals, onceFrom, price } from "@/lib/basket";
+import { shownCurrency } from "@/lib/shown-currency";
 
 // The whole offer as a menu: what it is, what it costs, and one button to say yes.
-export function ServiceMenu({ checkout, only, className = "mt-12 lg:mt-16" }: { checkout: boolean; only?: string[]; className?: string }) {
+export async function ServiceMenu({ checkout, only, className = "mt-12 lg:mt-16" }: { checkout: boolean; only?: string[]; className?: string }) {
+  const currency = await shownCurrency();
   return (
-    <ul className={`border-t border-ink/10 ${className}`}>
+    <div className={className}>
+    <ul className="border-t border-ink/10">
       {menu.filter((m) => !only || only.includes(m.title)).map((m) => {
-        const lines = basketLines(m.items, m.bundle);
+        const lines = basketLines(m.items, m.bundle, currency);
         const { once, monthly, today } = basketTotals(lines);
         const half = !!m.bundle;
         return (
@@ -18,13 +22,15 @@ export function ServiceMenu({ checkout, only, className = "mt-12 lg:mt-16" }: { 
             </div>
             <p className="text-[24px] leading-8 tracking-[-0.01em] tabular-nums">
               {onceFrom(lines) && <span className="text-muted">From </span>}
-              {usd(once)}
-              <span className="block text-[16px] tracking-normal text-muted">{half ? `${usd(today)} to start, then ${usd(monthly)} a month` : monthly ? `Then ${usd(monthly)} a month` : "One time"}</span>
+              {price(once, currency)}
+              <span className="block text-[16px] tracking-normal text-muted">{half ? `${price(today, currency)} to start, then ${price(monthly, currency)} a month` : monthly ? `Then ${price(monthly, currency)} a month` : "One time"}</span>
             </p>
             <OrderButton name={m.title} items={m.items} bundle={m.bundle} checkout={checkout} primary={half} className="min-w-[104px] lg:w-full" />
           </li>
         );
       })}
     </ul>
+    <CurrencySwitch className="-ml-3 mt-3" />
+    </div>
   );
 }

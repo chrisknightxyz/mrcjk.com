@@ -28,7 +28,7 @@ describe("prices in the start flow", () => {
     expect(basketLines(["Website build", "AEO and SEO setup"]).map((l) => l.name)).toEqual(["Website build"]);
   });
   it("reads the budget answers", () => {
-    expect(questions.find((q) => q.id === "budget")!.options.map(budgetLimit)).toEqual([2000, 7500, undefined, undefined]);
+    expect(questions.find((q) => q.id === "budget")!.options.map((o) => budgetLimit(o))).toEqual([2000, 7500, undefined, undefined]);
   });
   it("never sells a package for more than its parts", () => {
     for (const b of bundles) {

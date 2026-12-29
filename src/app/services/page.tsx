@@ -6,8 +6,9 @@ import { IntegrationTabs } from "@/components/integration-tabs";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, PageTop, TextLink, WRAP } from "@/components/ui";
-import { contact, faqs, services, servicesFaq } from "@/content/site";
+import { contact, faqsIn, services, servicesFaq } from "@/content/site";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
+import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
@@ -16,12 +17,12 @@ export const metadata: Metadata = pageMeta({
   path: "/services",
 });
 
-const questions = faqs.filter((f) => servicesFaq(f.q));
-
 // The menu first, then every service with a basket for anyone who wants several.
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const currency = await shownCurrency();
   // Checkout shows once every payment setting is there (lib/stripe.ts), read when the site is built; until then an order goes to a request.
   const checkout = checkoutOn();
+  const questions = faqsIn(currency).filter((f) => servicesFaq(f.q));
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Services", services), faqJsonLd(questions)] }) }} />

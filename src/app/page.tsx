@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
 import { About } from "@/components/about";
-import { Button } from "@/components/button";
-import { Clients } from "@/components/clients";
 import { Flow } from "@/components/flow";
 import { Footer } from "@/components/footer";
+import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, Included } from "@/components/home-sections";
-import { HomeForm } from "@/components/home-form";
-import { Reveal } from "@/components/reveal";
 import { Drawing, SiteScreen } from "@/components/scenes";
-import { SectorTabs } from "@/components/sector-tabs";
-import { ServiceMenu } from "@/components/service-menu";
+import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
-import { GAP, HEAD, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
-import { WorkTile } from "@/components/work";
-import { caseStudies, contact, quoted, services, site, social, steps } from "@/content/site";
+import { Close, Faq, GAP, Head, Steps, TextLink, WRAP } from "@/components/ui";
+import { contact, faqsIn, quoted, services, servicesFaq, site, social, stepsIn } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { offersJsonLd, pageMeta } from "@/lib/meta";
+import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
@@ -65,75 +61,45 @@ const flows = [
   },
 ];
 
-export default function HomePage() {
-  const checkout = checkoutOn();
+// Opens with the menu, ready to order; then how it works, the work, and what a website does.
+export default async function HomePage() {
+  const currency = await shownCurrency();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
-
       <main className="overflow-x-clip">
-        <PageTop eyebrow="AEO and SEO websites for US businesses" title="Websites that make you money" sub="Built to be found on Google and ChatGPT">
-          <Button href="/start" arrow>
-            Build my website
-          </Button>
+        <div className={`${WRAP} flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-8 lg:pt-12`}>
+          <h1 className="rise">
+            <span className="block text-[15px] text-muted">AEO and SEO websites for {currency === "gbp" ? "UK" : "US"} businesses</span>{" "}
+            <span className="mt-3 block text-balance text-[34px] leading-[40px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">
+              Websites that make you money <span className="block text-muted">Pick one, say yes</span>
+            </span>
+          </h1>
           <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
-          <p className="w-full text-[16px] text-muted">
-            From {usd(quoted.website)}. Half to start.
-          </p>
-        </PageTop>
-        <div className={`${WRAP} rise mt-14 [animation-delay:240ms] lg:mt-16`}>
-          <Flow sets={flows} label="what customers ask Google and AI assistants leads to your website, and your website to calls, bookings and orders" />
+        </div>
+        <div id="pricing" className={`${WRAP} rise mt-8 [animation-delay:160ms] lg:mt-12`}>
+          <OrderBuilder checkout={checkoutOn()} />
         </div>
 
-        <Included />
+        <section id="how-it-works" className={`${WRAP} pt-24 lg:pt-36`}>
+          <Head title="Half now, half when it's done" sub="Your homepage in 24 hours" center />
+          <Steps items={stepsIn(currency).map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
+        </section>
 
         <section id="work" className={`${WRAP} ${GAP}`}>
           <Head title="Live and working" sub="Websites I've designed" link={<TextLink href="/work">See all work</TextLink>} />
-          <ul className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-3 lg:mt-16">
-            {caseStudies.slice(0, 3).map((c, i) => (
-              <Reveal as="li" key={c.url} delay={i * 80}>
-                <WorkTile item={c} />
-              </Reveal>
-            ))}
-          </ul>
+          <SiteStack />
         </section>
 
-        <Clients className="mt-24 lg:mt-36" />
-
-        <section id="services" className={`${WRAP} ${GAP}`}>
-          <Head title="Pick one, say yes" sub="Fixed prices in US dollars" link={<TextLink href="/services">Every service</TextLink>} />
-          <ServiceMenu checkout={checkout} />
-          <p className="mt-6 flex flex-wrap items-center gap-x-3 text-[16px] text-muted">
-            Not sure which? <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
-          </p>
-        </section>
-
-        <section id="how" className={`${WRAP} pt-24 lg:pt-36`}>
-          <Head title="Half now, half when it's done" sub="Your homepage in 24 hours" center />
-          <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
-        </section>
-
-        <section id="examples" className={`${WRAP} ${GAP}`}>
-          <Head title="Be the answer customers get" sub="45% of US consumers asked AI for a local business in the past year" link={<TextLink href="https://www.brightlocal.com/research/local-consumer-review-survey/">BrightLocal, 2026</TextLink>} />
-          <div className="mt-12 lg:mt-16">
-            <SectorTabs />
-          </div>
-        </section>
-
+        <Included>
+          <Flow sets={flows} label="what customers ask Google and AI assistants leads to your website, and your website to calls, bookings and orders" />
+        </Included>
         <AiBand />
-
         <About className={GAP} />
-
-        {/* The request form, one question at a time, ending with prices. */}
-        <section id="start" className={`${WRAP} mt-24 grid grid-cols-[minmax(0,1fr)] gap-12 border-t border-ink/10 pb-16 pt-16 lg:mt-36 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:pb-28 lg:pt-24`}>
-          <h2 className={HEAD}>
-            Start your website <span className="block text-muted">A few questions, then your price</span>
-          </h2>
-          <HomeForm checkout={checkout} />
-        </section>
+        <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
+        <Close />
       </main>
-
       <Footer />
     </>
   );

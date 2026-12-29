@@ -14,12 +14,13 @@ const ai = [
   { art: "network", title: "Connect it all", line: "One assistant across your business." },
 ];
 
-// What comes with a website.
-export function Included({ title = "Searches in, customers out" }: { title?: string }) {
+// What a website does, as a moving picture, and what comes with it.
+export function Included({ children }: { children: React.ReactNode }) {
   return (
     <section className={`${WRAP} ${GAP}`}>
-      <Head title={title} sub="All included in your website" />
-      <ul className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-3 lg:mt-16">
+      <Head title="Searches in, customers out" sub="All included in your website" />
+      <div className="mt-12 lg:mt-16">{children}</div>
+      <ul className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3 lg:mt-16">
         {included.map((x, i) => (
           <Reveal as="li" key={x.title} delay={i * 80}>
             {x.art}

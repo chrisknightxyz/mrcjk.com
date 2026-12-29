@@ -18,14 +18,6 @@ export function StartModal({ checkout }: { checkout: boolean }) {
 
   useEffect(() => {
     const open = (params: URLSearchParams) => {
-      // The homepage has the form on it, so go there, unless the link carries something already picked.
-      const form = document.getElementById("start");
-      if (form && !["need", "services", "bundle"].some((k) => params.has(k))) {
-        track("start_opened");
-        form.scrollIntoView();
-        form.querySelector<HTMLElement>("h2[tabindex]")?.focus({ preventScroll: true });
-        return;
-      }
       track("start_opened");
       if (kept.current) {
         kept.current = false;

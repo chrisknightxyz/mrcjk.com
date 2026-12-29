@@ -1,4 +1,4 @@
-import { bundles, questions } from "@/content/site";
+import { budgets, bundles, questionsIn } from "@/content/site";
 import { basketLines, basketTotals } from "@/lib/basket";
 import type { Currency } from "@/lib/currency";
 
@@ -35,5 +35,4 @@ export function bundleFor(titles: string[], currency: Currency = "usd") {
 }
 
 // The most someone said they'd spend to start, when they gave a figure.
-const LIMITS = [2000, 7500];
-export const budgetLimit = (answer?: string) => LIMITS[questions.find((q) => q.id === "budget")!.options.indexOf(answer ?? "")];
+export const budgetLimit = (answer?: string, currency: Currency = "usd"): number | undefined => budgets[currency][questionsIn(currency).find((q) => q.id === "budget")!.options.indexOf(answer ?? "")];
