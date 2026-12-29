@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Band, MUTED, PageHero } from "@/components/band";
 import { CopyLink } from "@/components/copy-link";
+import { PageTop, WRAP } from "@/components/ui";
 import { site } from "@/content/site";
 import { money } from "@/lib/money";
 import { cents, linksOn, partName, parts, seal, unseal } from "@/lib/pay-link";
@@ -17,10 +17,8 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
   const asked = unseal("quote", token);
   if (!asked || !linksOn())
     return (
-      <main>
-        <Band>
-          <PageHero center eyebrow="Payment links" title="This link doesn't work" intro={asked ? "Online payment is switched off." : "Open it again from the email about the request."} />
-        </Band>
+      <main className="pb-28 lg:pb-52">
+        <PageTop eyebrow="Payment links" title="This link doesn't work" sub={asked ? "Online payment is switched off" : "Open it again from the email"} />
       </main>
     );
   const text = (k: string) => (typeof query[k] === "string" ? (query[k] as string).trim() : null);
@@ -31,13 +29,14 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
   const halves = sent ? text("split") === "halves" : asked.halves;
   // Stripe won't take less than 50 cents, and nothing here costs under a dollar.
   const tooSmall = [once, monthly].some((n) => n !== null && n > 0 && n < 200);
-  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use dollar amounts from 2 to 50,000, like 1950." : !once && !monthly ? "Add a price." : "";
+  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use dollar amounts from 2 to 50,000, like 1319." : !once && !monthly ? "Add a price." : "";
   const links = sent && !problem ? parts({ ...asked, what, once: once!, monthly: monthly!, halves }) : [];
   return (
-    <main>
-      <Band>
-        <PageHero center eyebrow="Payment links" title={asked.business} intro="Set the price you agreed, then send each link when it's due. Only you should open this page." />
-        <form className="mx-auto grid max-w-md gap-5 px-5 pb-12 sm:px-8">
+    <main className="break-words pb-28 lg:pb-52">
+      <PageTop eyebrow="Payment links" title={asked.business} sub="Set the price you agreed" />
+      <div className={`${WRAP} mt-10`}>
+        <p className="max-w-md text-[16px] leading-6 text-muted">Then send each link when it&apos;s due. Only you should open this page.</p>
+        <form className="mt-8 grid max-w-md gap-5">
           <label className="text-[15px] text-ink">
             What it&apos;s for
             <input name="what" defaultValue={what} maxLength={120} required className={FIELD} />
@@ -72,7 +71,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
           </button>
         </form>
         {links.length > 0 && (
-          <ul aria-label="Payment links" className="mx-auto max-w-md divide-y divide-ink/5 border-t border-ink/5 px-5 pb-16 sm:px-8">
+          <ul aria-label="Payment links" className="mt-12 max-w-md divide-y divide-ink/10 border-t border-ink/10">
             {links.map((l) => (
               <li key={l.part} className="flex flex-wrap items-center justify-between gap-3 py-5">
                 <div>
@@ -80,14 +79,14 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
                     {partName[l.part]}: {money(l.amount)}
                     {l.part === "monthly" && " a month"}
                   </p>
-                  <p className={MUTED}>{WHEN[l.part]}</p>
+                  <p className="text-[14px] text-muted">{WHEN[l.part]}</p>
                 </div>
                 <CopyLink url={`${process.env.VERCEL_ENV === "production" ? site.url : ""}/pay/${seal(l)}`} label={partName[l.part]} />
               </li>
             ))}
           </ul>
         )}
-      </Band>
+      </div>
     </main>
   );
 }

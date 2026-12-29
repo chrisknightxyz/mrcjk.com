@@ -1,4 +1,4 @@
-// The homepage's pictures: dark, drawn in code, always the same in light and dark mode.
+// The site's pictures: dark, drawn in code, always the same in light and dark mode.
 // They are pictures of screens, so their text is small and hidden from screen readers; the label says what they show.
 
 const Edge = "border-l border-t border-white/40 shadow-[-1px_-1px_0_rgba(255,255,255,0.12),-24px_30px_60px_rgba(0,0,0,0.6)]";
@@ -88,78 +88,69 @@ export function AnswerScene() {
   );
 }
 
-// The hero: what customers ask, the website that answers, and what comes with it.
-export function HeroScene({ rows }: { rows: [string, string][] }) {
-  const panel = "border border-ink/5 bg-[linear-gradient(125deg,rgb(var(--surface)),rgb(var(--stone))_45%)]";
-  const asks: [string, string][] = [
-    ["Burst pipe near me", "Google"],
-    ["Who fixes burst pipes?", "ChatGPT"],
-    ["Plumber open now", "Google Maps"],
-    ["Best plumber in Austin", "Google"],
-    ["Water heater repair cost", "ChatGPT"],
-    ["24 hour plumber Austin", "Google"],
-    ["Who installs heaters?", "ChatGPT"],
-  ];
+// A homepage, filling the middle of the moving picture.
+export function SiteScreen({ biz, nav, tag, title, ctas, tone }: { biz: string; nav: string[]; tag: string; title: string; ctas: [string, string]; tone: string }) {
   return (
-    <div role="img" aria-label="Example: a plumber's website, the searches it answers and what comes with it" className="dark relative overflow-hidden rounded-xl text-ink">
-      {/* Drawn at one size and scaled down as a whole on smaller screens, like a photo of a screen. */}
-      <div aria-hidden="true" className="hero-scene relative h-[600px] w-[1280px] origin-top-left [mask-image:linear-gradient(#000_55%,transparent)]">
-        <div className={`absolute left-0 top-[50px] h-[600px] w-[240px] rounded-xl ${panel}`}>
-          <p className="border-b border-ink/5 p-4 text-[14px]">Customers ask</p>
-          <ul className="space-y-1 p-2">
-            {asks.map(([q, where], i) => (
-              <li key={q} className={`rounded-lg px-3 py-2 ${i === 1 ? "bg-ink/5" : ""}`}>
-                <p className="whitespace-nowrap text-[13px]">{q}</p>
-                <p className="text-[11px] text-muted">{where}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className={`absolute right-0 top-[36px] h-[600px] w-[270px] rounded-xl p-4 pl-[56px] ${panel}`}>
-          <p className="text-[15px]">Your website</p>
-          <dl className="mt-4 space-y-2.5 text-[13px]">
-            {rows.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-3">
-                <dt className="text-muted">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className={`absolute left-[196px] top-0 h-[640px] w-[850px] rounded-xl shadow-[0_0_80px_rgba(0,0,0,0.7)] ${panel}`}>
-          <div className="flex items-center justify-between px-8 py-6 text-[13px]">
-            <p className="text-[17px]">Your Plumbing Co.</p>
-            <p className="flex items-center gap-6 text-muted">
-              <span>Repairs</span>
-              <span>Drains</span>
-              <span>Heaters</span>
-              <span className="rounded-full bg-ink px-4 py-2 font-medium text-canvas">Call now</span>
-            </p>
-          </div>
-          <div className="mx-8 rounded-xl bg-[radial-gradient(90%_130%_at_85%_10%,#3f63d6,#16234f_45%,#0c0f1a_80%)] px-9 pb-10 pt-24">
-            <p className="text-[13px] text-body">Plumbing · Austin, TX</p>
-            <p className="mt-2 max-w-[420px] text-[44px] leading-[48px] tracking-[-0.02em]">Burst pipe? We&apos;re on our way</p>
-            <p className="mt-7 flex gap-3 text-[14px] font-medium">
-              <span className="rounded-full bg-ink px-5 py-2.5 text-canvas">Call now</span>
-              <span className="rounded-full bg-ink/10 px-5 py-2.5">Get an estimate</span>
-            </p>
-          </div>
-          <div className="mx-8 mt-4 grid grid-cols-3 gap-4 text-[15px]">
-            {["Repairs", "Drains", "Heaters"].map((x) => (
-              <p key={x} className="h-40 rounded-xl bg-ink/5 p-5">
-                {x}
-              </p>
-            ))}
-          </div>
-        </div>
+    <div className="flex h-full flex-col p-6">
+      <div className="flex items-center justify-between pb-4 text-[13px]">
+        <p className="text-[17px]">{biz}</p>
+        <p className="flex gap-5 text-muted">
+          {nav.map((n) => (
+            <span key={n}>{n}</span>
+          ))}
+        </p>
       </div>
-      <span className="absolute bottom-0 right-0 rounded-full bg-surface px-3 py-1 text-[12px] text-body">Example</span>
+      <div className={`flex h-[250px] flex-col justify-end rounded-xl p-7 ${tone}`}>
+        <p className="text-[13px] text-body">{tag}</p>
+        <p className="mt-2 max-w-[380px] text-balance text-[38px] leading-[42px] tracking-[-0.02em]">{title}</p>
+        <p className="mt-5 flex gap-2.5 text-[14px] font-medium">
+          <span className="rounded-full bg-ink px-5 py-2 text-canvas">{ctas[0]}</span>
+          <span className="rounded-full bg-ink/10 px-5 py-2">{ctas[1]}</span>
+        </p>
+      </div>
+      <div className="mt-4 grid flex-1 grid-cols-3 gap-4 text-[15px]">
+        {nav.map((n) => (
+          <p key={n} className="rounded-xl bg-ink/5 p-4">
+            {n}
+            <Bars widths={["w-4/5", "w-3/5"]} />
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// An assistant answering a customer, for the AI page's moving picture.
+export function CallScreen() {
+  const talk = ["Hi, do you have anything Thursday morning?", "Yes. 9:30 or 11:00. Which suits you?", "9:30 please."];
+  return (
+    <div className="flex h-full flex-col p-6">
+      <div className="flex items-center justify-between pb-5 text-[13px]">
+        <p className="text-[17px]">Your assistant</p>
+        <p className="font-mono text-muted">On a call 0:42</p>
+      </div>
+      <div className="flex-1 space-y-3 rounded-xl bg-[radial-gradient(90%_130%_at_85%_10%,#5a5fc0,#24265a_45%,#0e0e18_80%)] p-7 text-[17px] leading-6">
+        {talk.map((t, i) => (
+          <p key={t} className={`w-fit max-w-[80%] rounded-2xl px-5 py-3 ${i === 1 ? "ml-auto rounded-br-md bg-ink text-canvas" : "rounded-bl-md bg-ink/15"}`}>
+            {t}
+          </p>
+        ))}
+        <span className="flex h-16 items-end gap-1.5 pt-6">
+          {[10, 22, 34, 18, 40, 26, 14, 30, 38, 20, 12, 28, 36, 16, 24, 10, 32, 20, 12, 26].map((h, i) => (
+            <span key={i} className="w-1.5 rounded-full bg-ink/40" style={{ height: h }} />
+          ))}
+        </span>
+      </div>
+      <div className="mt-4 flex items-center justify-between rounded-xl bg-ink/5 px-5 py-4 text-[15px]">
+        <p>Booked for Thursday, 9:30 AM</p>
+        <p className="text-muted">Text sent</p>
+      </div>
     </div>
   );
 }
 
 // Line drawings: many calls to one answer, a job that runs itself, one brain across a business.
-const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, vectorEffect: "non-scaling-stroke" } as const;
+const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, pathLength: 1 } as const;
 export const drawings: Record<string, React.ReactNode> = {
   calls: (
     <>
@@ -173,7 +164,7 @@ export const drawings: Record<string, React.ReactNode> = {
   ),
   loop: (
     <>
-      <circle cx="90" cy="80" r="50" {...line} strokeDasharray="290 24" strokeDashoffset="-12" transform="rotate(-90 90 80)" />
+      <circle cx="90" cy="80" r="50" {...line} />
       {[[90, 30], [140, 80], [90, 130], [40, 80]].map(([x, y]) => (
         <circle key={`${x}${y}`} cx={x} cy={y} r="6" {...line} fill="rgb(var(--canvas))" />
       ))}
@@ -206,7 +197,7 @@ export const drawings: Record<string, React.ReactNode> = {
   ),
   launch: (
     <>
-      <path d="M20 126h140" {...line} opacity={0.6} strokeDasharray="2 4" />
+      <path d="M20 126h140" {...line} pathLength={undefined} className="still" opacity={0.6} strokeDasharray="2 4" />
       <path d="M20 118h32v-18h32V76h32V44h36" {...line} />
       <circle cx="154" cy="44" r="6" {...line} fill="rgb(var(--canvas))" />
     </>
@@ -214,7 +205,7 @@ export const drawings: Record<string, React.ReactNode> = {
 };
 export function Drawing({ name, className = "" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 180 160" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 180 160" aria-hidden="true" className={`draw ${className}`}>
       {drawings[name]}
     </svg>
   );

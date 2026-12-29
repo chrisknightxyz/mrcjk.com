@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Band, PageHero } from "@/components/band";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
+import { PageTop, WRAP } from "@/components/ui";
 import { contact, site } from "@/content/site";
 import { overLimit, visitor } from "@/lib/limit";
 import { money } from "@/lib/money";
-import { linksOn, partName, payName, payState, renews, unseal, type PayState } from "@/lib/pay-link";
+import { linksOn, payName, payState, renews, unseal, type PayState } from "@/lib/pay-link";
 
 export const metadata: Metadata = { title: "Your payment", robots: { index: false, follow: false } };
 
@@ -30,44 +30,46 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   );
   const monthly = p?.part === "monthly";
 
-  let hero;
-  if (!p) hero = <PageHero center eyebrow="Your payment" title="This payment link doesn't work" intro={<>It may have been cut short when it was copied. Email {site.email} and I&apos;ll send a new one.</>} actions={call} />;
-  else if (state === "paid") hero = <PageHero center eyebrow={p.business} title="This is already paid. Thank you." intro={<>There&apos;s nothing else to pay on this link. Questions? Email {site.email}.</>} actions={call} />;
-  else if (state === "processing") hero = <PageHero center eyebrow={p.business} title="Your payment is on its way" intro={<>Your bank is still sending it, so there&apos;s nothing to do. Questions? Email {site.email}.</>} actions={call} />;
-  else if (state === "unknown" || problem) hero = <PageHero center eyebrow={p.business} title="Payment can't open right now" intro={<>Nothing has been taken. Try again in a few minutes, or email {site.email}.</>} actions={<Button href={`/pay/${token}`}>Try again</Button>} />;
-  else
-    hero = (
-      <PageHero
-        center
-        eyebrow={p.business}
-        title={monthly ? `${money(p.amount)} a month` : money(p.amount)}
-        intro={
-          <>
-            <span className="block break-words text-ink">{payName(p)}</span>
-            <span className="mt-2 block text-muted">
-              {p.part === "first" && <>The first half of {money(p.total)}. The other half is due when it&apos;s completed.</>}
-              {p.part === "second" && <>The second half of {money(p.total)}, now it&apos;s completed.</>}
-              {p.part === "full" && <>One payment, in full.</>}
-              {monthly && renews(p.amount)}
-            </span>
-          </>
-        }
-        actions={
-          <form action="/api/pay" method="post" className="flex flex-col items-center">
-            <input type="hidden" name="token" value={token} />
-            <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80">
-              Pay {money(p.amount)}
-            </button>
-            <p className="mt-3 text-[13px] leading-5 text-muted">{monthly ? partName.monthly : "Card payment"}, taken securely by Stripe</p>
-          </form>
-        }
-      />
-    );
+  // What the page says, for each thing that can be true of this link.
+  const ask = <>Questions? Email {site.email}.</>;
+  const view = !p
+    ? { eyebrow: "Your payment", title: "This payment link doesn't work", sub: "It may have been cut short", note: <>Email {site.email} and I&apos;ll send a new one.</>, action: call }
+    : state === "paid"
+      ? { eyebrow: p.business, title: "This is already paid", sub: "Thank you", note: <>There&apos;s nothing else to pay on this link. {ask}</>, action: call }
+      : state === "processing"
+        ? { eyebrow: p.business, title: "Your payment is on its way", sub: "Your bank is still sending it", note: <>There&apos;s nothing to do. {ask}</>, action: call }
+        : state === "unknown" || problem
+          ? { eyebrow: p.business, title: "Payment can't open right now", sub: "Nothing has been taken", note: <>Try again in a few minutes, or email {site.email}.</>, action: <Button href={`/pay/${token}`}>Try again</Button> }
+          : {
+              eyebrow: p.business,
+              title: monthly ? `${money(p.amount)} a month` : money(p.amount),
+              sub: payName(p),
+              note: (
+                <>
+                  {p.part === "first" && <>The first half of {money(p.total)}. The other half is due when it&apos;s completed. </>}
+                  {p.part === "second" && <>The second half of {money(p.total)}, now it&apos;s completed. </>}
+                  {p.part === "full" && <>One payment, in full. </>}
+                  {monthly && <>{renews(p.amount)} </>}
+                  Taken securely by Stripe.
+                </>
+              ),
+              action: (
+                <form action="/api/pay" method="post">
+                  <input type="hidden" name="token" value={token} />
+                  <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80">
+                    Pay {money(p.amount)}
+                  </button>
+                </form>
+              ),
+            };
   return (
     <>
       <SiteHeader />
-      <main>
-        <Band>{hero}</Band>
+      <main className="break-words pb-28 lg:pb-52">
+        <PageTop eyebrow={view.eyebrow} title={view.title} sub={view.sub}>
+          {view.action}
+        </PageTop>
+        <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>{view.note}</p>
       </main>
       <Footer />
     </>

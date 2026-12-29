@@ -31,8 +31,8 @@ export function IntegrationTabs() {
   const group = bookingTools[active];
 
   return (
-    <div className="border-t border-ink/5">
-      <div className="px-5 pt-8 sm:px-8">
+    <div className="mt-12">
+      <div>
       <div role="tablist" aria-label="Kinds of business" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-stone p-1 max-md:[mask-image:linear-gradient(90deg,#000_85%,transparent)]">
         {bookingTools.map((g, i) => (
           <button
@@ -52,7 +52,7 @@ export function IntegrationTabs() {
         ))}
       </div>
       </div>
-      <ul key={active} className={`rise grid grid-cols-1 gap-x-6 gap-y-1 px-5 pb-10 pt-6 sm:grid-cols-2 sm:px-8 ${group.tools.length % 4 === 1 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+      <ul key={active} className={`rise grid grid-cols-1 gap-x-6 gap-y-1 pb-10 pt-6 sm:grid-cols-2 ${group.tools.length % 4 === 1 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         {group.tools.map((tool, i) => (
           <li key={tool.name} className={!all && i >= 6 ? "max-sm:hidden" : ""}>
             <ToolTile tool={tool} />
@@ -67,9 +67,9 @@ export function IntegrationTabs() {
         )}
       </ul>
 
-      <div className="border-t border-ink/5 px-5 pb-10 pt-8 sm:px-8">
+      <div className="border-t border-ink/10 pt-8">
         <h3 className="text-[17px]">Payments</h3>
-        <p className="mt-1.5 text-[15px] text-muted">Take cards, wallets and direct debits on your site, in person and by link.</p>
+        <p className="mt-1 text-[15px] text-muted">On your site, in person and by link.</p>
         <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-5">
           {paymentTools.map((tool, i) => (
             <li key={tool.name} className={!allPay && i >= 6 ? "max-sm:hidden" : ""}>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter_Tight } from "next/font/google";
 import { CalModal } from "@/components/cal-modal";
 import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
@@ -8,7 +8,7 @@ import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
 // One grotesque for everything. Headings and text share the file; only the size changes.
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -46,15 +46,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
         <StartModal checkout={checkoutOn()} />
         <CalModal />
-        {/* WhatsApp on every page but the homepage on desktop (smaller screens have it in the menu), after the floating voice-chat button on elevenlabs.io. */}
+        {/* WhatsApp in the page's right margin, where it can't cover anything. Narrower screens have it in the menu and footer. */}
         <a
           href={`https://wa.me/${contact.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="whatsapp fixed bottom-5 right-5 z-10 hidden items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_12px_32px_rgba(30,20,10,0.14)] transition hover:-translate-y-0.5 lg:flex"
+          aria-label="Chat on WhatsApp"
+          className="whatsapp fixed bottom-5 right-4 z-10 hidden h-11 w-11 items-center justify-center rounded-full bg-surface ring-1 ring-inset ring-ink/10 transition hover:bg-line min-[1420px]:flex"
         >
-          <span className="orb h-9 w-9 rounded-full" />
-          Chat on WhatsApp
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/whatsapp.svg" alt="" className="h-5 w-5" />
         </a>
         {/* Visit counts with no cookies, once switched on in Vercel and here (NEXT_PUBLIC_ANALYTICS=on). */}
         <Stats />

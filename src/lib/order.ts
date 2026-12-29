@@ -25,8 +25,8 @@ export const unpriced = (needs: string[]) => needs.filter((n) => !SUGGEST[n]?.co
 // The bundle that covers what's ticked for less, if there is one.
 export function bundleFor(titles: string[]) {
   const cost = (id: string | null) => {
-    const { today, monthly } = basketTotals(basketLines(titles, id));
-    return today + monthly * 11;
+    const { once, monthly } = basketTotals(basketLines(titles, id));
+    return once + monthly * 12;
   };
   return bundles
     .filter((b) => !b.call && b.includes.every((t) => titles.includes(t)) && cost(b.id) < cost(null))

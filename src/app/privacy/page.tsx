@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Band } from "@/components/band";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
 import { StatsSwitch } from "@/components/stats";
+import { WRAP } from "@/components/ui";
 import { statsOn } from "@/lib/track";
 import { pageMeta } from "@/lib/meta";
 
@@ -38,13 +38,13 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main>
-        <Band className="px-5 pb-24 pt-16 sm:px-8 lg:pb-[120px] lg:pt-24">
+        <div className={`${WRAP} pb-24 pt-12 lg:pb-36 lg:pt-20`}>
           <div className="max-w-[720px]">
-            <h1 className="font-display text-[36px] font-light leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">Privacy</h1>
+            <h1 className="text-[36px] leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">Privacy</h1>
             <p className="mt-3 text-[15px] text-muted">Last updated 29 December 2026</p>
             {sections.map(([title, lines]) => (
               <section key={title} className="mt-14">
-                <h2 className="font-display text-[24px] font-light leading-8">{title}</h2>
+                <h2 className="text-[24px] leading-8">{title}</h2>
                 {lines.map((l) => (
                   <p key={l} className="mt-3 text-[17px] leading-[30px] text-ink">
                     {l}
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
               </section>
             ))}
           </div>
-        </Band>
+        </div>
       </main>
       <Footer />
     </>

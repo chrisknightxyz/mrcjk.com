@@ -1,158 +1,92 @@
 import type { Metadata } from "next";
-import { contact, faqs, plans, services, servicesFaq, slug, type Plan } from "@/content/site";
-import { Band, BandHead, Cells, CtaBand, H2, MUTED, PageHero } from "@/components/band";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
-import { type GradientVariant } from "@/components/gradient-art";
-import { PlanCard } from "@/components/plan-card";
-import { Reveal } from "@/components/reveal";
+import { PayLine } from "@/components/pay-line";
+import { Drawing } from "@/components/scenes";
+import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
-import { SectorTabs } from "@/components/sector-tabs";
-import { priceLabel, usd } from "@/lib/basket";
+import { OrderButton } from "@/components/order-button";
+import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
+import { bundles, contact, faqs, plans, quoted, servicesFaq, steps } from "@/content/site";
+import { usd } from "@/lib/basket";
 import { faqJsonLd, pageMeta } from "@/lib/meta";
-
-const [build, care] = plans;
+import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Website pricing for US businesses",
-  description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(build.price!)}, then ${usd(care.price!)} a month for hosting and maintenance. See your homepage draft in 24 hours.`,
+  description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(quoted.website)}, then ${usd(quoted.care)} a month for hosting and maintenance. Half to start, half when it's completed.`,
   path: "/pricing",
 });
 
-const planHref = (p: Plan) => p.href || `/start?need=${encodeURIComponent(p.need)}`;
 const homeFaqs = faqs.filter((f) => !servicesFaq(f.q));
+const packages = ["build", "grow"].map((id) => plans.find((p) => p.id === id)!);
+const jsonLd = { "@context": "https://schema.org", "@graph": [faqJsonLd(homeFaqs)] };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    faqJsonLd(homeFaqs),
-  ],
-};
-
-// Three steps, the whole offer in one line each.
-const howItWorks = [
-  { title: "Tell me about your business", body: "Two minutes. No call needed." },
-  { title: "See your homepage", body: "Your draft arrives within 24 hours." },
-  { title: "Go live", body: "Pay half on approval, half at launch." },
-];
-const packages = ["build", "grow", "automation"].map((id) => plans.find((p) => p.id === id)!);
-const planArt: GradientVariant[] = ["dusk", "paper", "paper"];
-// What can be bought without a website.
-const single = services.filter((s) => ["Search", "AI and automation"].includes(s.category));
-
-// The website offer in full: what it costs, how it works, what a draft looks like and common questions.
+// The website offer in full: what it costs, how it's paid, and common questions.
 export default function PricingPage() {
+  const checkout = checkoutOn();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
-
       <main>
-        <Band>
-          <PageHero
-            eyebrow="Website pricing"
-            title={`Websites from ${usd(build.price!)}`}
-            intro="See your homepage in 24 hours. Pay when you approve it. Prices in US dollars (USD)."
-            actions={
-              <>
-                <Button href="/start">Build my website</Button>
-                <Button href={contact.calUrl} variant="secondary">
-                  Book a call
-                </Button>
-              </>
-            }
-          />
-        </Band>
-
-        {/* Pricing: the three packages, then anything that can be bought alone. */}
-        <Band id="pricing">
-          <Cells from="lg">
-            {packages.map((plan, i) => (
-              <PlanCard key={plan.id} plan={plan} href={planHref(plan)} variant={planArt[i]} delay={i * 80} />
-            ))}
-          </Cells>
-          <p className="border-t border-ink/5 px-5 py-6 text-center text-[14px] leading-6 text-muted sm:px-8">
-            All prices in US dollars (USD). Hosting and maintenance is {usd(care.price!)} a month from the day you go live. Cancel anytime.
-          </p>
-        </Band>
-
-        <Band id="single">
-          <BandHead title="Or order one thing" intro="No new website needed. Prices in US dollars (USD)." action={<Button href="/services#services" variant="secondary">Every service</Button>} />
-          <ul className="px-5 pb-10 sm:px-8 lg:pb-16">
-            {single.map((s) => (
-              <li key={s.title} className="border-t border-ink/10">
-                <a href={`/services?add=${slug(s.title)}#services`} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
-                  <span className="text-[17px]">
-                    <span className="group-hover:underline group-hover:underline-offset-4">{s.title}</span>
-                    <span className="block text-[15px] text-muted">{s.body}</span>
-                  </span>
-                  <span className="text-[16px] tabular-nums">{priceLabel(s)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Band>
-
-        {/* How it works, in three steps, each with its screen. */}
-        <Band id="how-it-works">
-          <BandHead
-            title="How it works"
-            action={<Button href="/start">Build my website</Button>}
-          />
-          <Cells from="lg">
-            {howItWorks.map((s, i) => (
-              <Reveal key={s.title} delay={i * 80} className="px-5 py-8 sm:px-8 lg:py-12">
-                <p className="text-[14px] tabular-nums text-muted">0{i + 1}</p>
-                <h3 className="mt-1 text-[16px] leading-6">{s.title}</h3>
-                <p className={`mt-1 ${MUTED}`}>{s.body}</p>
-              </Reveal>
-            ))}
-          </Cells>
-        </Band>
-
-        {/* What your draft looks like: an example homepage for each kind of business. */}
-        <Band>
-          <BandHead
-            title="Made for your business"
-            intro="Built around what your customers ask. These are examples."
-          />
-          <SectorTabs />
-        </Band>
-
-        {/* FAQ */}
-        <Band id="faq" className="grid gap-8 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pb-[120px] lg:pt-[160px]">
-          <div>
-            <h2 className={H2}>
-              Frequently
-              <br />
-              asked questions
-            </h2>
-          </div>
-          <div>
-            {homeFaqs.map((f) => (
-              <details key={f.q} className="group border-b border-dashed border-ink/15">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px]">
-                  {f.q}
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition group-open:rotate-180">
-                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </summary>
-                <p className={`pb-5 pr-10 ${MUTED}`}>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Band>
-
-        <CtaBand title="See your homepage in 24 hours">
-          <Button href={contact.calUrl} variant="secondary">
-            Book a call
+        <PageTop eyebrow="Website pricing" title={`Websites from ${usd(quoted.website)}`} sub="Half now, half when it's completed">
+          <Button href="/start" arrow>
+            Build my website
           </Button>
-          <Button href="/start">Build my website</Button>
-        </CtaBand>
+          <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
+        </PageTop>
+        <div className={`${WRAP} pt-14 lg:pt-20`}>
+          <PayLine />
+        </div>
+
+        <section id="pricing" className={`${WRAP} ${GAP}`}>
+          <Head title="Two ways to start" sub="Prices in US dollars. Cancel anytime." />
+          <ul className="mt-12 grid gap-1 lg:mt-16 lg:grid-cols-2">
+            {packages.map((p) => {
+              const b = bundles.find((x) => x.name === p.name)!;
+              return (
+                <li key={p.id} className={`relative grid gap-8 rounded-xl bg-stone p-6 sm:grid-cols-2 sm:p-8 ${p.id === "build" ? "dark glint text-ink" : ""}`}>
+                  <div className="flex flex-col">
+                    <h3 className="text-[24px] leading-8">{p.name}</h3>
+                    <p className="mt-1 text-[16px] text-muted">{p.blurb}</p>
+                    <p className="mt-8 text-[36px] leading-[45px] tracking-[-0.02em]">
+                      <span className="text-muted">From</span> {usd(p.price!)}
+                    </p>
+                    <p className="text-[16px] text-muted">Then {usd(b.monthly)} a month</p>
+                    <div className="mt-8 sm:mt-auto sm:pt-10">
+                      <OrderButton name={p.name} items={b.includes} bundle={b.id} checkout={checkout} label={p.cta} primary={p.id === "build"} className="w-full" />
+                      <p className="mt-3 text-[14px] text-muted">{p.note}</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-3 text-[16px]">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex gap-3">
+                        <Tick />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section id="how-it-works" className={`${WRAP} ${GAP}`}>
+          <Head title="Your homepage in 24 hours" sub="Then the rest, page by page" center />
+          <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
+        </section>
+
+        <section id="single" className={`${WRAP} ${GAP}`}>
+          <Head title="Already have a website?" sub="Order just what you need" link={<TextLink href="/services">Every service</TextLink>} />
+          <ServiceMenu checkout={checkout} only={["SEO and AEO", "Google Business Profile", "AI plan", "AI automation", "AI transformation"]} />
+        </section>
+
+        <Faq items={homeFaqs} />
+        <Close />
       </main>
-
       <Footer />
-
     </>
   );
 }

@@ -63,13 +63,14 @@ async function subscriptionOf(payment: string): Promise<string | null | undefine
 
 // A website bought at checkout is half paid. These are the links for the rest, for Chris to send when it's due.
 function stillDue(o: Obj, business: string): Row[] {
-  const [total, second, whenLive] = ["total", "second", "when_live"].map((k) => Number(o.metadata?.[k]) || 0);
+  const [total, second, atLaunch] = ["total", "second", "at_launch"].map((k) => Number(o.metadata?.[k]) || 0);
   if (!second) return [];
   const pay = { kind: "pay" as const, id: String(o.id), business, what: String(o.metadata.website) };
   const send = (p: Pay) => (linksOn() ? `${site.url}/pay/${seal(p)}` : "Payment links need the store set up, so ask for this in Stripe");
   return [
+    ["Promised", "Homepage draft within 24 hours of paying"],
     ["Second half", `${money(second)}. Send when the site is completed: ${send({ ...pay, part: "second", amount: second, total })}`],
-    ...(whenLive ? ([["Monthly", `${money(whenLive)} a month. Send when the site is live: ${send({ ...pay, part: "monthly", amount: whenLive, total: whenLive })}`]] as Row[]) : []),
+    ...(atLaunch ? ([["Monthly", `${money(atLaunch)} a month. Send at launch: ${send({ ...pay, part: "monthly", amount: atLaunch, total: atLaunch })}`]] as Row[]) : []),
   ];
 }
 

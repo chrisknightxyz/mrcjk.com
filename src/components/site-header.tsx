@@ -1,4 +1,5 @@
 import { Button } from "@/components/button";
+import { NavLinks } from "@/components/nav-links";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { contact } from "@/content/site";
@@ -20,11 +21,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
         <div className="flex items-center">
           <Wordmark />
           <div className="absolute left-1/2 hidden -translate-x-1/2 items-center text-[16px] lg:flex">
-            {links.map(([label, href]) => (
-              <a key={href} href={href} className="inline-flex h-11 items-center px-3 text-muted transition-colors hover:text-ink">
-                {label}
-              </a>
-            ))}
+            <NavLinks links={links} />
           </div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -47,6 +44,9 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
                   {label}
                 </a>
               ))}
+              <a href="/login" className="border-b border-ink/5 py-4">
+                Log in
+              </a>
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="border-b border-ink/5 py-4">
                 WhatsApp
               </a>
@@ -61,6 +61,9 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
               </div>
             </div>
           </details>
+          <a href="/login" className="hidden h-11 items-center whitespace-nowrap px-3 text-[15px] text-muted transition-colors hover:text-ink lg:inline-flex">
+            Log in
+          </a>
           <a
             href={contact.calUrl}
             target="_blank"

@@ -6,6 +6,8 @@ import { same } from "@/lib/secret";
 // STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (so Chris is told about orders) and CHECKOUT_ENABLED=true.
 export const checkoutOn = () => !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && process.env.CHECKOUT_ENABLED === "true";
 
+export { startsWithRequest };
+
 export const payable = (titles: string[], bundleId?: string | null) => basketLines(titles, bundleId).length > 0 && !startsWithRequest(titles, bundleId);
 
 // `once`: the same code twice gets the same answer, not a second charge.

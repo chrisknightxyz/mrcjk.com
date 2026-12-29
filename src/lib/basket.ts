@@ -3,13 +3,25 @@ import { bundles, services, type Bundle, type Service } from "@/content/site";
 // What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
 // content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
 
-export type Line = { name: string; amount: number; monthly: boolean; from?: boolean; halves?: boolean };
+// `due` is what's paid when ordering: half of a website, nothing yet for its hosting (it starts at
+// launch), and everything else in full, with the first month of anything monthly.
+export type Line = { name: string; amount: number; due: number; monthly: boolean; from?: boolean };
 
 export const findService = (title: string): Service | undefined => services.find((s) => s.title === title);
 export const findBundle = (id: string | null | undefined): Bundle | undefined => bundles.find((b) => b.id === id);
 
 // A bundle's setup is a starting price when it includes something that has one.
 export const bundleFrom = (b: Bundle) => b.includes.some((t) => findService(t)?.from);
+
+const hasHalf = (titles: string[]) => titles.some((t) => findService(t)?.half);
+const HOSTING = "Hosting and maintenance";
+
+// Does this basket start with a request? A website doesn't, and brings its hosting and package with it.
+export function startsWithRequest(titles: string[], bundleId?: string | null) {
+  const inside = findBundle(bundleId)?.includes ?? [];
+  const website = hasHalf([...titles, ...inside]);
+  return [...titles.filter((t) => !inside.includes(t)), ...(hasHalf(inside) ? [] : inside)].some((t) => findService(t)?.request && !(website && t === HOSTING));
+}
 
 // The services that can be bought online (everything with a price and no call).
 export const buyable = (title: string) => {
@@ -20,9 +32,10 @@ export const buyable = (title: string) => {
 export function basketLines(titles: string[], bundleId?: string | null): Line[] {
   const bundle = findBundle(bundleId);
   const lines: Line[] = [];
+  const website = hasHalf([...titles, ...(bundle?.includes ?? [])]);
   if (bundle && !bundle.call) {
-    lines.push({ name: `${bundle.name} package`, amount: bundle.once, monthly: false, from: bundleFrom(bundle), halves: bundle.includes.some((t) => findService(t)?.halves) });
-    if (bundle.monthly) lines.push({ name: `${bundle.name} package`, amount: bundle.monthly, monthly: true });
+    lines.push({ name: `${bundle.name} package`, amount: bundle.once, due: hasHalf(bundle.includes) ? bundle.once / 2 : bundle.once, monthly: false, from: bundleFrom(bundle) });
+    if (bundle.monthly) lines.push({ name: `${bundle.name} package`, amount: bundle.monthly, due: hasHalf(bundle.includes) ? 0 : bundle.monthly, monthly: true });
   }
   const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
   // A new website already comes with its AEO and SEO.
@@ -31,42 +44,20 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
     if (covered.has(title) || !buyable(title)) continue;
     const s = findService(title)!;
     // A service with both prices has a setup fee and a monthly fee.
-    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, monthly: false, from: s.from, halves: s.halves });
-    if (s.monthly !== undefined) lines.push({ name: s.title, amount: s.monthly, monthly: true });
+    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, due: s.half ? s.once / 2 : s.once, monthly: false, from: s.from });
+    if (s.monthly !== undefined) lines.push({ name: s.title, amount: s.monthly, due: website && title === HOSTING ? 0 : s.monthly, monthly: true });
   }
   return lines;
 }
 
-// Stripe charges the first month of every monthly service at checkout, so "today" is the one-off
-// items plus one month; after that, the monthly total each month until cancelled.
+// The whole one-off price, the monthly total, what's paid when ordering, and the monthly part of that.
 export function basketTotals(lines: Line[]) {
-  const monthly = lines.filter((l) => l.monthly).reduce((n, l) => n + l.amount, 0);
-  return { today: lines.filter((l) => !l.monthly).reduce((n, l) => n + l.amount, 0) + monthly, monthly };
+  const sum = (of: Line[], k: "amount" | "due") => of.reduce((n, l) => n + l[k], 0);
+  const every = lines.filter((l) => l.monthly);
+  return { once: sum(lines.filter((l) => !l.monthly), "amount"), monthly: sum(every, "amount"), today: sum(lines, "due"), monthlyNow: sum(every, "due") };
 }
 
-// Some baskets start with a request instead of a payment. Hosting bought with a website doesn't,
-// because it only starts once the site is live.
-export function startsWithRequest(titles: string[], bundleId?: string | null) {
-  const all = [...titles, ...(findBundle(bundleId)?.includes ?? [])].map(findService);
-  const website = all.some((s) => s?.halves);
-  return all.some((s) => s?.request && !(website && s.whenLive));
-}
-
-// What checkout charges now, and what's left. A website is half upfront and half when completed, and
-// its monthly payments start once it's live. Everything else is charged now.
-export function split(lines: Line[]) {
-  const website = lines.find((l) => l.halves);
-  if (!website) return { now: lines, second: 0, whenLive: 0, website };
-  const first = Math.ceil(website.amount * 50) / 100;
-  return {
-    now: lines.filter((l) => !l.monthly).map((l) => (l.halves ? { ...l, name: `${l.name}: first half`, amount: first } : l)),
-    second: Math.round((website.amount - first) * 100) / 100,
-    whenLive: basketTotals(lines).monthly,
-    website,
-  };
-}
-
-export const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
+export const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
 
 export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
 

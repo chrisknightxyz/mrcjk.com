@@ -1,54 +1,54 @@
 import type { Metadata } from "next";
-import { Band, BandHead, CtaBand, PageHero } from "@/components/band";
-import { Button } from "@/components/button";
+import { About } from "@/components/about";
+import { Clients } from "@/components/clients";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
-import { About, LogoStrip, PressList, WorkCards } from "@/components/work";
-import { contact } from "@/content/site";
+import { Close, GAP, Head, PageTop, WRAP } from "@/components/ui";
+import { WorkGrid } from "@/components/work";
+import { portfolio } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
   title: "Work: websites designed by Chris Knight",
-  description: "Live websites designed by Chris Knight, past work for Nike, Google, Snapchat and Manchester City, and press.",
+  description: "Live websites for ecommerce, startups and professional services, past work for Nike, Google, Snapchat and Manchester City, and press.",
   path: "/work",
 });
 
-// Everything behind the homepage's proof: the websites, past work and press, and who you'll work with.
+// The proof: the websites, the brands, earlier work and press, and who you'll work with.
 export default function WorkPage() {
   return (
     <>
       <SiteHeader />
       <main>
-        <Band>
-          <PageHero
-            center
-            eyebrow="Work"
-            title="Websites I've designed"
-            intro="Live sites, past work for global brands, and the press about it."
-            actions={<Button href="/start">Build my website</Button>}
-          />
-        </Band>
+        <PageTop eyebrow="Work" title="Websites I've designed" sub="Live now. Open any of them." />
+        <section className={`${WRAP} pt-10 lg:pt-14`}>
+          <WorkGrid />
+        </section>
 
-        <LogoStrip link={false} />
+        <Clients className="mt-24 lg:mt-36" />
 
-        <Band>
-          <BandHead title="Recent websites" intro="Live sites, designed by me. Open any of them." />
-          <WorkCards />
-        </Band>
+        <section className={`${WRAP} ${GAP}`}>
+          <Head title="Earlier work" sub="Startups, apps and global brands" />
+          <ul className="mt-12 border-t border-ink/10">
+            {portfolio.map((w) => (
+              <li key={w.url} className="border-b border-ink/10">
+                <a href={w.url} target="_blank" rel="noopener noreferrer" className="group grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1.2fr_1.2fr_1fr_auto] md:items-center">
+                  <span className="text-[20px] leading-7">{w.name}</span>
+                  <span className="text-[16px] text-muted">{w.title}</span>
+                  <span className="text-[16px] text-muted">
+                    {w.kind}, {w.source}
+                  </span>
+                  <span aria-hidden="true" className="transition group-hover:translate-x-0.5 max-md:hidden">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <Band>
-          <BandHead title="More work and press" />
-          <PressList />
-        </Band>
-
-        <About />
-
-        <CtaBand title="Websites that make you money">
-          <Button href={contact.calUrl} variant="secondary">
-            Book a call
-          </Button>
-          <Button href="/start">Build my website</Button>
-        </CtaBand>
+        <About className={GAP} />
+        <Close />
       </main>
       <Footer />
     </>

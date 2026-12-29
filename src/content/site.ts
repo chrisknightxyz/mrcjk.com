@@ -6,13 +6,14 @@ export const site = {
   url: "https://www.mrcjk.com",
   email: "chris@mrcjk.com",
   serves: "United States",
+  role: "AI product engineer",
 };
 
 // The other ways to reach Chris, offered beside the form and when it can't send.
 export const contact = {
   // WhatsApp number in international format, digits only, e.g. "447700900123".
   whatsapp: "14244662230",
-  // Cal.com booking link, e.g. "https://cal.com/mrcjk/intro".
+  // Cal.com booking link: a 15-minute call.
   calUrl: "https://cal.com/chrisknightxyz/meeting",
 };
 
@@ -35,21 +36,21 @@ export const mailto = (subject: string, body = "") =>
 
 // The prices that sentences on the site quote. Every other price is on its service or bundle below.
 export const quoted = {
-  website: 1299,
-  care: 129,
-  seoSetup: 950,
-  profile: 399,
-  searchGrowth: 750,
-  aiPlan: 1500,
-  automation: 2500,
-  automationMonthly: 300,
-  receptionist: 500,
-  receptionistMonthly: 199,
-  ai: 7500,
-  aiMonthly: 750,
-  growMonthly: 799,
+  website: 1319,
+  care: 135,
+  seoSetup: 985,
+  profile: 415,
+  searchGrowth: 775,
+  aiPlan: 1549,
+  automation: 2579,
+  automationMonthly: 310,
+  receptionist: 519,
+  receptionistMonthly: 209,
+  ai: 7749,
+  aiMonthly: 775,
+  growMonthly: 825,
 };
-const $ = (n: number) => `$${n.toLocaleString("en-US")}`;
+const $ = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
 
 export type Plan = {
   id: string;
@@ -80,7 +81,7 @@ export const plans: Plan[] = [
     blurb: "Built to be found on Google and ChatGPT.",
     features: ["Up to 5 pages", "Custom design", "Copywriting", "SEO and AEO", "Contact form and click-to-call", "One booking or payment link", "Hosting and maintenance"],
     cta: "Choose Website",
-    note: "Half on approval, half at launch",
+    note: "Half now, half when it's completed",
     need: "New website",
     href: "/start?services=Website%20build%7CHosting%20and%20maintenance&bundle=website",
   },
@@ -219,31 +220,30 @@ export type Service = {
   monthly?: number;
   from?: boolean;
   call?: string;
-  // Starts with a request, never paid online first: a "from" price isn't final until it's agreed.
+  // Half is paid to start and half when it's completed.
+  half?: boolean;
+  // Starts with a request, never paid online first: hosting starts when the site is live, and a "from"
+  // price isn't final until it's agreed. (The website is the exception: its first half is a set amount.)
   request?: boolean;
-  // Paid half upfront and half when completed (lib/basket.ts).
-  halves?: boolean;
-  // Bought with a website, its monthly payments start once the site is live. On its own it starts with a request.
-  whenLive?: boolean;
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, halves: true },
-  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true, whenLive: true },
+  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, half: true },
+  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true },
   { title: "AEO and SEO setup", body: "For the site you already have. Up to 10 pages", category: "Search", logos: aiAssistants, once: quoted.seoSetup },
   { title: "Google Business Profile setup", body: "Details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 299 },
+  { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 309 },
   { title: "Search growth", body: "Monthly work on Google, Maps, AI and reviews", category: "Search", logos: ["google", "googlemaps", "chatgpt"], monthly: quoted.searchGrowth, request: true },
   { title: "AI plan", body: "Where AI saves you time. Credited toward a build", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: quoted.aiPlan },
   { title: "One automation", body: "Estimates, invoices, follow-ups, filing or reports", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, monthly: quoted.automationMonthly, from: true, request: true },
   { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI and automation", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: quoted.receptionist, monthly: quoted.receptionistMonthly, request: true },
   { title: "AI transformation", body: "Up to 3 jobs automated, plus assistants and training", category: "AI and automation", logos: ["chatgpt", "claude", "gemini", "grok"], once: quoted.ai, monthly: quoted.aiMonthly, from: true, request: true },
-  { title: "AI training", body: "Half a day, up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1250 },
-  { title: "Website chat", body: "Answers visitors and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 600, monthly: 99, request: true },
-  { title: "Ads", body: "Google, Meta or ChatGPT. Per platform, plus ad spend", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 500, monthly: 600, request: true },
-  { title: "Branding", body: "Logo, colors and tone of voice", category: "Extras", logos: ["figma"], once: 950, from: true, request: true },
-  { title: "Shopify store", body: "Storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3500, from: true, request: true },
-  { title: "Connect a tool", body: "One booking, payment or ordering tool", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 349 },
+  { title: "AI training", body: "Half a day, up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1289 },
+  { title: "Website chat", body: "Answers visitors and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 619, monthly: 105, request: true },
+  { title: "Ads", body: "Google, Meta or ChatGPT. Per platform, plus ad spend", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 519, monthly: 619, request: true },
+  { title: "Branding", body: "Logo, colors and tone of voice", category: "Extras", logos: ["figma"], once: 989, from: true, request: true },
+  { title: "Shopify store", body: "Storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3615, from: true, request: true },
+  { title: "Connect a tool", body: "One booking, payment or ordering tool", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 365 },
 ];
 
 // Packages: several services for less than their parts. Picking one ticks what it includes.
@@ -266,6 +266,16 @@ export const bundles: Bundle[] = [
     once: quoted.website + quoted.profile,
     monthly: quoted.growMonthly,
   },
+];
+
+// The short menu most people order from. Each row stands for services above, so its price always matches.
+export const menu: { title: string; line: string; items: string[]; bundle?: string }[] = [
+  { title: "Website", line: "Up to 5 pages, designed and written. SEO and AEO included.", items: ["Website build", "Hosting and maintenance"], bundle: "website" },
+  { title: "SEO and AEO", line: "Get the site you have found on Google and ChatGPT.", items: ["AEO and SEO setup"] },
+  { title: "Google Business Profile", line: "Show up on Google Maps, with photos, hours and reviews.", items: ["Google Business Profile setup"] },
+  { title: "AI plan", line: "Where AI will save you time, and what to do first.", items: ["AI plan"] },
+  { title: "AI automation", line: "One job done for you: estimates, invoices or follow-ups.", items: ["One automation"] },
+  { title: "AI transformation", line: "Up to 3 jobs automated, assistants and team training.", items: ["AI transformation"] },
 ];
 
 // A link-safe id for a service, used in basket links such as /services?add=ai-plan,connect-a-tool.
@@ -313,7 +323,7 @@ export const bookingTools: { sector: string; tools: Tool[] }[] = [
   { sector: "Salons and med spas", tools: [t.vagaro, t.booksy, t.fresha, t.squire, t.mindbody, t.squareAppointments] },
   { sector: "Restaurants", tools: [t.opentable, t.resy, t.sevenrooms, t.doordash, t.ubereats, t.yelp] },
   { sector: "Gyms and studios", tools: [t.mindbody, t.classpass, t.glofox, t.momence, t.wodify] },
-  { sector: "Stores", tools: [t.shopify, t.squareOnline, t.wix, t.woocommerce] },
+  { sector: "Ecommerce", tools: [t.shopify, t.squareOnline, t.wix, t.woocommerce] },
 ];
 
 export const paymentTools: Tool[] = [
@@ -342,53 +352,53 @@ export const clients: { name: string; logo: string; mono?: boolean; h: string; u
   { name: "Manchester City", logo: "/clients/manchester-city.png", h: "h-10", url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom" },
 ];
 
-// More work and press, listed under the case studies. Titles come from each link.
-export const portfolio: { title: string; kind: string; source: string; url: string; logo: string; pad?: boolean; mono?: boolean }[] = [
-  {
-    title: "Creator economy startup Superjoi raises $2.5 million",
-    kind: "Press",
-    source: "Business Insider · 2022",
-    logo: "/press/businessinsider.png",
-    url: "https://www.businessinsider.com/exclusive-creator-economy-startup-superjoi-raises-25-million-2022-4",
-  },
-  {
-    title: "Manchester City and Fantom",
-    kind: "Press",
-    source: "The Guardian · 2018",
-    logo: "/press/theguardian.png",
-    url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom",
-  },
-  {
-    title: "Pepsi Max among first UK brands to embrace Snapchat Sponsored Lenses",
-    kind: "Press",
-    source: "The Drum",
-    logo: "/press/thedrum.png",
-    url: "https://www.thedrum.com/news/pepsi-max-among-first-uk-brands-embrace-snapchat-sponsored-lenses-chelfie-valentines",
-  },
-  { title: "Google", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/", logo: "/logos/google.svg", pad: true },
+// Work before these websites, each with the page that shows or reports it.
+export const portfolio: { name: string; title: string; kind: string; source: string; url: string }[] = [
+  { name: "Superjoi", title: "Creator economy startup raises $2.5 million", kind: "Press", source: "Business Insider", url: "https://www.businessinsider.com/exclusive-creator-economy-startup-superjoi-raises-25-million-2022-4" },
+  { name: "Clokka", title: "Watch selling app", kind: "Product design", source: "Figma prototype", url: "https://www.figma.com/proto/rtYaAoxFtYONCArs3OPVf1/Clokka?node-id=7114-547&t=1zVbBk0EcFZ4t2SN-1" },
+  { name: "Manchester City and Fantom", title: "In the news, 2018", kind: "Press", source: "The Guardian", url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom" },
+  { name: "Snapchat and Pepsi Max", title: "Among the first UK brands on Sponsored Lenses", kind: "Press", source: "The Drum", url: "https://www.thedrum.com/news/pepsi-max-among-first-uk-brands-embrace-snapchat-sponsored-lenses-chelfie-valentines" },
+  { name: "Google", title: "Agency case study", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/" },
 ];
 
-export const caseStudies = [
+// Live websites, in the order they're shown, by kind of business.
+export const caseStudies: { name: string; url: string; domain: string; own?: boolean; image: string; type: string; sector: string; built: string[] }[] = [
+  {
+    name: "The London Grooming Company",
+    url: "https://www.londongrooming.com",
+    domain: "londongrooming.com",
+    image: "/work/londongrooming.jpg",
+    type: "Ecommerce",
+    sector: "Men's grooming store",
+    built: ["Design"],
+  },
+  {
+    name: "HackHouse",
+    url: "https://www.hackhouse.xyz",
+    domain: "hackhouse.xyz",
+    image: "/work/hackhouse.jpg",
+    type: "Startups",
+    sector: "Community for builders and backers",
+    built: ["Design"],
+  },
+  {
+    name: "Richard Knight, ACSI",
+    url: "https://www.richardknightuk.com",
+    domain: "richardknightuk.com",
+    image: "/work/richardknightuk.jpg",
+    type: "Local and professional",
+    sector: "Wealth advisor",
+    built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
+  },
   {
     name: "Private Clubs",
     url: "https://www.theprivateclubs.com",
     domain: "theprivateclubs.com",
     own: true,
     image: "/work/theprivateclubs.jpg",
-    variant: "forest",
-    sector: "Membership directory",
-    summary: "A directory of private clubs across the US and beyond.",
+    type: "Startups",
+    sector: "Directory of private clubs",
     built: ["Design and build", "Maps and rankings", "AI assistant"],
-  },
-  {
-    name: "The London Grooming Company",
-    url: "https://www.londongrooming.com",
-    domain: "londongrooming.com",
-    image: "/work/londongrooming.jpg",
-    variant: "dusk",
-    sector: "Online store",
-    summary: "A men's grooming brand and online store.",
-    built: ["Design"],
   },
   {
     name: "CreatorBrands",
@@ -396,43 +406,20 @@ export const caseStudies = [
     domain: "creatorbrands.xyz",
     own: true,
     image: "/work/creatorbrands.jpg",
-    variant: "ember",
-    sector: "Creator brand directory",
-    summary: "A ranked directory of creator-led brands.",
+    type: "Startups",
+    sector: "Directory of creator-led brands",
     built: ["Design and build", "Brand rankings", "Community", "SEO and AEO"],
   },
-  {
-    name: "Richard Knight, ACSI",
-    url: "https://www.richardknightuk.com",
-    domain: "richardknightuk.com",
-    image: "/work/richardknightuk.jpg",
-    variant: "dusk",
-    sector: "Private wealth advice",
-    summary: "A wealth advisor for expats in Thailand.",
-    built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
-  },
-] as const;
-
-// How I work: seven steps, from first message to monthly care. Titles stay on one line.
-export const steps = [
-  { title: "Send your request", body: "Two minutes. No call needed." },
-  { title: "Draft in 24 hours", body: "Your homepage, designed and written." },
-  { title: "Approve and pay half", body: "I finish the rest." },
-  { title: "Connect your tools", body: "Booking, payments, forms and reviews." },
-  { title: "Optimize for Google and AI", body: "Speed, SEO and AEO, page by page." },
-  { title: "Go live", body: "Pay the second half. Your site goes live." },
-  { title: "Looked after, monthly", body: "Hosting, updates and fixes. Cancel anytime." },
 ];
 
-export const audiences = [
-  "Home services",
-  "Dentists and medical",
-  "Law firms",
-  "Salons and med spas",
-  "Restaurants",
-  "Real estate",
-  "Gyms and studios",
-  "Stores",
+// Not live yet: shown by name, with no link.
+export const comingSoon = ["CRUSHD Golf"];
+
+// How a website is bought and built.
+export const steps = [
+  { art: "form", title: "Pay half to start", line: `${$(quoted.website / 2)} for a 5-page site` },
+  { art: "draft", title: "See your homepage", line: "Within 24 hours of paying" },
+  { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
 ];
 
 // Questions about the extra services; the homepage leaves these to /services.
@@ -441,7 +428,7 @@ export const servicesFaq = (q: string) => /other services|ad spend|ad accounts|C
 export const faqs = [
   {
     q: `What do I get for ${$(quoted.website)}?`,
-    a: "Up to 5 pages, designed, written and optimized for Google and AI. Need more? You'll get a fixed price before you pay.",
+    a: "Up to 5 pages, designed, written and optimized for Google and AI. Need more? You'll get a fixed price for the extra pages first.",
   },
   {
     q: `What does ${$(quoted.care)} a month cover?`,
@@ -449,11 +436,11 @@ export const faqs = [
   },
   {
     q: "When do I pay?",
-    a: "Half when you approve your homepage draft. Half before launch. For other services, once we agree on the price.",
+    a: "For a website, half to start and half when it's completed. Services with a fixed price are paid when you order. If a price says “from”, we agree on it first.",
   },
   {
     q: "How long does it take?",
-    a: "Your homepage draft takes 24 hours. Approve it and you'll get a launch date.",
+    a: "You get a homepage draft within 24 hours of paying the first half. Then I give you a launch date.",
   },
   {
     q: "What's AEO?",
@@ -522,7 +509,7 @@ export const questions: Question[] = [
     id: "business",
     label: "Business",
     title: "What kind of business do you run?",
-    options: [...bookingTools.map((b) => b.sector), "Something else"],
+    options: [...bookingTools.map((b) => b.sector), "Startup", "Something else"],
   },
   {
     id: "budget",

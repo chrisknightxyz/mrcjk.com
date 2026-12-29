@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Band, PageHero } from "@/components/band";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
+import { PageTop, WRAP } from "@/components/ui";
 import { site } from "@/content/site";
 import { loginUrl } from "@/lib/portal";
 
@@ -17,16 +17,11 @@ export default async function LoginPage() {
   return (
     <>
       <SiteHeader />
-      <main>
-        <Band>
-          <PageHero
-            center
-            eyebrow="Your account"
-            title="Log in isn't open yet"
-            intro={<>Need an invoice, or want to change your card or cancel a monthly service? Email {site.email} and I&apos;ll sort it out.</>}
-            actions={<Button href={`mailto:${site.email}`}>Email me</Button>}
-          />
-        </Band>
+      <main className="pb-28 lg:pb-52">
+        <PageTop eyebrow="Your account" title="Log in isn't open yet" sub="Email me and I'll sort it out">
+          <Button href={`mailto:${site.email}`}>Email me</Button>
+        </PageTop>
+        <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>I can send an invoice, change your card or cancel a monthly service. Write to {site.email}.</p>
       </main>
       <Footer />
     </>

@@ -32,7 +32,7 @@ export default {
         edge: "inset 0 0 0 0.5px rgb(var(--ink) / 0.075)",
       },
       letterSpacing: {
-        body: "0.01em",
+        body: "0",
       },
     },
   },

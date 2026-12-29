@@ -17,8 +17,7 @@ html {
 }
 
 /* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
-:root,
-.theme-light {
+:root {
   --ink: 10 10 10;
   --body: 74 74 74;
   --muted: 107 107 107;
@@ -43,10 +42,6 @@ html {
   --canvas: 10 10 10;
   --card: 24 24 24;
   --danger: 255 140 128;
-}
-/* Product scenes stay light in both modes, like real screens. */
-.theme-light {
-  color: rgb(var(--ink));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,42 +68,12 @@ summary::-webkit-details-marker {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(6%, -8%) scale(1.08); }
-  66% { transform: translate(-6%, 6%) scale(0.95); }
-}
-@keyframes orb {
-  to { transform: rotate(360deg); }
-}
-@keyframes progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
 @keyframes draw {
   to { stroke-dashoffset: 0; }
 }
 
 /* Entrances: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
-.progress { animation: progress linear forwards; }
-.marquee { animation: marquee 60s linear infinite; }
-.marquee:hover { animation-play-state: paused; }
 .rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.float { animation: float 6s ease-in-out infinite; }
-.drift-slow { animation: drift 30s ease-in-out infinite; }
-/* Gradient orb on the WhatsApp button, after the benchmark's voice-chat orb. */
-.orb {
-  background: conic-gradient(from 0deg, #6f8fe0, #8ec5e8, #aae6c8, #f3c27a, #f39a4c, #b98bb0, #6f8fe0);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset -4px -6px 10px rgba(0, 0, 0, 0.15);
-  animation: orb 8s linear infinite;
-}
 
 /* Scroll reveal: <Reveal> sets data-shown once the element enters the viewport. */
 .js [data-reveal] {
@@ -121,41 +86,74 @@ summary::-webkit-details-marker {
   opacity: 1;
   transform: none;
 }
-/* A timeline badge settles in just after its step. */
-.js [data-reveal] .pop {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, color 0.3s;
-  transition-delay: calc(var(--delay, 0ms) + 120ms), calc(var(--delay, 0ms) + 120ms), 0ms, 0ms;
-}
-.js [data-reveal][data-shown] .pop {
-  opacity: 1;
-  transform: none;
-}
-
 /* Line illustrations draw in when their card is revealed. */
-.draw path, .draw circle, .draw rect, .draw line, .draw polyline {
+.draw :is(path, circle, rect):not(.still) {
   /* Just over the full length of 1, so shapes close with no gap. */
   stroke-dasharray: 1.1;
   stroke-dashoffset: 1.1;
 }
-[data-shown] .draw path, [data-shown] .draw circle, [data-shown] .draw rect, [data-shown] .draw line, [data-shown] .draw polyline {
+[data-shown] .draw :is(path, circle, rect):not(.still) {
   animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
   animation-delay: calc(var(--delay, 0ms) + 200ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .float, .drift-slow, .orb, .marquee { animation: none; }
-  .js [data-reveal], .js [data-reveal] .pop { opacity: 1; transform: none; transition: none; }
-  .draw path, .draw circle, .draw rect, .draw line, .draw polyline { stroke-dashoffset: 0; animation: none !important; }
+  .rise, .orb,   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .draw :is(path, circle, rect):not(.still) { stroke-dashoffset: 0; animation: none !important; }
+}
+
+/* The moving picture (components/flow.tsx): lines draw, a pulse runs along each, the wireframe fills in. */
+@keyframes pulse-along {
+  0% { stroke-dashoffset: 0.06; opacity: 0; }
+  8%, 42% { opacity: 1; }
+  50%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes glint {
+  to { --glint: 360deg; }
+}
+@property --glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.flow-line { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: draw 1s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.flow-pulse { stroke-dasharray: 0.06 2; stroke-dashoffset: 0.06; opacity: 0; animation: pulse-along 4.4s ease-in-out infinite; }
+.wire { animation: appear 0.6s ease 1.9s reverse both; }
+.fill-in { animation: appear 0.9s ease 1.6s both; }
+.flow-paused .flow-pulse { animation: none; }
+.flow-paused .glint::after { animation-play-state: paused; }
+/* A rule that draws itself from the left once it's in view. */
+.js [data-reveal] .grow-x { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1) 200ms; }
+.js [data-reveal][data-shown] .grow-x { transform: none; }
+/* A soft light that travels round a panel's edge. */
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--glint), rgb(255 255 255 / 0.12) 0 70%, rgb(255 255 255 / 0.75) 85%, rgb(255 255 255 / 0.12));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: glint 9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-line { stroke-dashoffset: 0; animation: none; }
+  .flow-pulse, .wire { display: none; }
+  .fill-in, .glint::after { animation: none; }
+  .js [data-reveal] .grow-x { transform: none; transition: none; }
 }
 
 /* Without JavaScript nothing can unfold, so the service groups stay open. */
 html:not(.js) .fold {
   display: block;
 }
-html:not(.js) .draw * {
+html:not(.js) .draw :is(path, circle, rect):not(.still) {
   stroke-dashoffset: 0;
 }
 
@@ -164,9 +162,8 @@ body:has(#start) .whatsapp {
   display: none;
 }
 
-/* The hero picture is 1280px wide and shrinks as one piece to fit the page (which has 20px either side). */
-.hero-scene { zoom: min(1, tan(atan2(100vw - 40px, 1280px))); }
-/* Phones see the website itself, large enough to read. */
+/* A picture drawn at one width (--w) and scaled as one piece to the page, which has 20px either side. */
+.stage { zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px))); }
 @media (max-width: 639px) {
-  .hero-scene { zoom: tan(atan2(100vw - 40px, 850px)); margin-left: -196px; }
+  .stage { zoom: tan(atan2(100vw - 40px, var(--w) * 1px)); }
 }

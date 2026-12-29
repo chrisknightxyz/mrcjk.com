@@ -11,19 +11,20 @@ const tones = [
   "bg-[radial-gradient(90%_130%_at_85%_10%,#b0552f,#46200f_45%,#140d0a_80%)]",
   "bg-[radial-gradient(90%_130%_at_85%_10%,#5a5fc0,#24265a_45%,#0e0e18_80%)]",
   "bg-[radial-gradient(90%_130%_at_85%_10%,#4b8a4f,#1d3f20_45%,#0b120c_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#6a6a78,#2a2a33_45%,#101014_80%)]",
 ];
 
-// A homepage drawn for each kind of business:
-// the sectors as a list on the left, the matching site in a panel on the right.
-// What a customer asks, and the page that answers it. The same seven kinds of business, in the same order, as the integrations below.
+// A homepage drawn for each kind of business: the sectors as a list on the left, the matching site in a panel on the right.
+// What a customer asks, and the page that answers it.
 const sectors = [
+  { name: "Ecommerce", biz: "Your Flower Shop", ask: "Who delivers flowers in Chicago today?", tag: "Florist · Chicago, IL", title: "Order by 2. Delivered today", ctas: ["Shop now", "Gift cards"], tiles: ["Bouquets", "Weddings", "Plants"] },
+  { name: "Startups", biz: "Your Startup", ask: "What's the easiest payroll app for a small team?", tag: "Payroll software", title: "Payroll in two clicks", ctas: ["Get a demo", "Pricing"], tiles: ["Product", "Customers", "Docs"] },
   { name: "Home services", biz: "Your Plumbing Co.", ask: "Who can fix a burst pipe in Austin tonight?", tag: "Plumbing · Austin, TX", title: "Burst pipe? We're on our way", ctas: ["Call now", "Get an estimate"], tiles: ["Repairs", "Drains", "Heaters"] },
   { name: "Dentists and medical", biz: "Your Dental Office", ask: "Which dentist in Denver takes new patients?", tag: "Dentist · Denver, CO", title: "New patients welcome", ctas: ["Book a visit", "Insurance"], tiles: ["Cleanings", "Implants", "Kids"] },
   { name: "Law firms", biz: "Your Law Firm", ask: "Who's a good car accident lawyer in Tampa?", tag: "Injury law · Tampa, FL", title: "Hurt in a crash? Talk to a lawyer today", ctas: ["Call now", "Our attorneys"], tiles: ["Car", "Truck", "Motorcycle"] },
   { name: "Salons and med spas", biz: "Your Med Spa", ask: "Where can I get a facial in Scottsdale?", tag: "Med spa · Scottsdale, AZ", title: "Good skin starts here", ctas: ["Book now", "Prices"], tiles: ["Facials", "Peels", "Laser"] },
   { name: "Restaurants", biz: "Your Restaurant", ask: "Where's good for brunch in Nashville?", tag: "Restaurant · Nashville, TN", title: "Brunch, all weekend", ctas: ["Reserve", "See the menu"], tiles: ["Brunch", "Dinner", "Bar"] },
   { name: "Gyms and studios", biz: "Your Gym", ask: "What's a good gym for beginners in San Diego?", tag: "Gym · San Diego, CA", title: "Your first class starts here", ctas: ["Book a class", "Schedule"], tiles: ["Strength", "Yoga", "Spin"] },
-  { name: "Stores", biz: "Your Flower Shop", ask: "Who delivers flowers in Chicago today?", tag: "Florist · Chicago, IL", title: "Order by 2. Delivered today", ctas: ["Shop now", "Visit us"], tiles: ["Bouquets", "Weddings", "Plants"] },
 ];
 
 export function SectorTabs() {
@@ -39,7 +40,7 @@ export function SectorTabs() {
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`h-11 shrink-0 whitespace-nowrap text-left text-[16px] transition max-lg:rounded-full max-lg:px-4 lg:text-[22px] ${i === active ? "text-ink max-lg:bg-surface" : "text-muted hover:text-ink"}`}
+            className={`h-11 shrink-0 whitespace-nowrap text-left text-[16px] transition max-lg:rounded-full max-lg:px-4 lg:text-[24px] lg:tracking-[-0.01em] ${i === active ? "text-ink max-lg:bg-surface" : "text-muted hover:text-ink"}`}
           >
             {x.name}
           </button>
@@ -63,7 +64,7 @@ export function SectorTabs() {
               </div>
               <div className={`mx-4 rounded-xl px-6 pb-9 pt-16 sm:mx-6 sm:px-9 sm:pt-24 ${tones[active % tones.length]}`}>
                 <p className="text-[13px] text-white/80">{s.tag}</p>
-                <p className="mt-2 max-w-[230px] text-[28px] leading-[32px] tracking-[-0.02em] sm:max-w-[400px] sm:text-[42px] sm:leading-[46px]">{s.title}</p>
+                <p className="mt-2 max-w-[230px] text-balance text-[28px] leading-[32px] tracking-[-0.02em] sm:max-w-[400px] sm:text-[42px] sm:leading-[46px]">{s.title}</p>
                 <p className="mt-6 flex gap-2 text-[13px] font-medium">
                   <span className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-canvas">{s.ctas[0]}</span>
                   <span className="whitespace-nowrap rounded-full bg-ink/15 px-4 py-2">{s.ctas[1]}</span>

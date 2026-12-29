@@ -284,7 +284,7 @@ describe("enquiry", () => {
     setup(EMAIL);
     await enquire({ ...good, services: ["Website build", "Hosting and maintenance"], bundle: "website" });
     expect(toOwner()[0].text).toContain("Package: Website");
-    expect(toOwner()[0].text).toContain("from $1,299 one-off, $129 a month (US dollars)");
+    expect(toOwner()[0].text).toContain("from $1,319 one-off, $135 a month (US dollars)");
   });
 });
 
@@ -324,29 +324,30 @@ describe("checkout", () => {
   it("charges the price on the site, whatever the browser says", async () => {
     setup(PAY);
     expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "125000", "line_items[0][price_data][currency]": "usd" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "128900", "line_items[0][price_data][currency]": "usd" });
   });
-  it.each([[{ items: ["Hosting and maintenance"] }], [{ items: ["Website build", "Shopify store"] }], [{ items: [], bundle: "launch-and-grow" }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
+  it.each([[{ items: ["Website build"] }, "65950"], [{ items: [], bundle: "website" }, "65950"], [{ items: ["Website build", "Hosting and maintenance"] }, "65950"], [{ items: [], bundle: "launch-and-grow" }, "86700"]])("charges the first half of a website, and nothing monthly before launch: %j", async (body, cents) => {
+    setup(PAY);
+    expect((await pay(body)).status).toBe(200);
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": cents });
+    expect(f.state.checkouts[0]["line_items[0][price_data][product_data][name]"]).toContain("first half");
+    expect(f.state.checkouts[0]["line_items[1][quantity]"]).toBeUndefined();
+  });
+  it("says at checkout what's still to come, and keeps it for Chris's email", async () => {
+    setup(PAY);
+    await pay({ items: [], bundle: "website" });
+    expect(f.state.checkouts[0]).toMatchObject({ "metadata[website]": "Website package", "metadata[total]": "131900", "metadata[second]": "65950", "metadata[at_launch]": "13500" });
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toBe("The full price is $1,319 USD: half today and $659.50 USD when it's completed. Then $135 USD a month from launch, until you cancel. Only the first half is taken today.");
+  });
+  it.each([[{ items: ["Hosting and maintenance"] }], [{ items: ["Website build", "Search growth"] }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
     setup(PAY);
     expect((await pay(body)).status).toBe(409);
     expect(f.state.checkouts).toHaveLength(0);
   });
-  it.each([[{ items: ["Website build", "Hosting and maintenance"] }], [{ items: [], bundle: "website" }]])("takes half for a website, and nothing monthly yet: %j", async (body) => {
-    setup(PAY);
-    const { quoted } = await import("@/content/site");
-    expect((await pay(body)).status).toBe(200);
-    const sent = f.state.checkouts[0];
-    const [first, second] = [Number(sent["line_items[0][price_data][unit_amount]"]), Number(sent["metadata[second]"])];
-    expect(first + second).toBe(quoted.website * 100);
-    expect(first - second).toBeLessThanOrEqual(1);
-    expect(sent).toMatchObject({ mode: "payment", "metadata[total]": String(quoted.website * 100), "metadata[when_live]": String(quoted.care * 100) });
-    expect(sent["line_items[1][quantity]"]).toBeUndefined();
-    expect(sent["custom_text[submit][message]"]).toContain("Neither is taken today.");
-  });
   it("adds other fixed-price work to a website in full", async () => {
     setup(PAY);
     expect((await pay({ items: ["Website build", "AI training"] })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[1][price_data][unit_amount]": "125000", "metadata[when_live]": "0" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[1][price_data][unit_amount]": "128900", "metadata[at_launch]": "0" });
   });
   it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Local SEO"] }], ["null"]])("refuses %j", async (body) => {
     setup(PAY);
@@ -486,7 +487,7 @@ describe("Stripe webhook", () => {
   beforeEach(() => setup(EMAIL, STORE, PAY));
 
   it("gives Chris the links for the rest of a website, once it's paid", async () => {
-    const half = { ...session, metadata: { basket: "Website", website: "Website package", total: "129900", second: "64950", when_live: "12900" }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
+    const half = { ...session, metadata: { basket: "Website", website: "Website package", total: "129900", second: "64950", at_launch: "12900" }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
     await hook(event("checkout.session.completed", { ...half, payment_status: "unpaid" }));
     expect(toOwner()[0].text).not.toContain("/pay/");
     await hook(event("checkout.session.async_payment_succeeded", { ...half, customer: "cus_9" }, "evt_2", 1));
