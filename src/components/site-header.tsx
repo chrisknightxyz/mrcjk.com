@@ -12,7 +12,8 @@ const links = [
 ];
 
 // The header on every page: the wordmark and section links, a menu on phones, the theme switch and Book a call.
-export function SiteHeader() {
+// `quiet` turns its Build my website button white, for a page whose own main button is something else.
+export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
   const whatsapp = `https://wa.me/${contact.whatsapp}`;
   return (
     <header className="sticky top-0 z-20 border-b border-ink/5 bg-canvas/85 backdrop-blur-md">
@@ -32,7 +33,7 @@ export function SiteHeader() {
           <details className="group relative lg:hidden">
             <summary
               aria-label="Menu"
-              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full bg-card text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2),0_1px_2px_rgb(var(--ink)/0.06)] sm:w-auto sm:px-4"
+              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-card text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2),0_1px_2px_rgb(var(--ink)/0.06)] sm:w-auto sm:px-4"
             >
               <svg viewBox="0 0 16 16" className="h-4 w-4 sm:hidden" aria-hidden="true">
                 <path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -68,11 +69,11 @@ export function SiteHeader() {
             href={contact.calUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-card px-4 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2),0_1px_2px_rgb(var(--ink)/0.06)] hover:bg-surface md:inline-flex"
+            className="hidden h-11 items-center whitespace-nowrap rounded-full bg-card px-4 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2),0_1px_2px_rgb(var(--ink)/0.06)] hover:bg-surface md:inline-flex"
           >
             Book a call
           </a>
-          <a href="/start" className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-ink px-3 text-[15px] text-canvas hover:bg-ink/80 sm:px-4">
+          <a href="/start" className={`inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] ${quiet ? "bg-card text-ink shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2),0_1px_2px_rgb(var(--ink)/0.06)] hover:bg-surface" : "bg-ink text-canvas hover:bg-ink/80"}`}>
             Build my website
           </a>
         </div>

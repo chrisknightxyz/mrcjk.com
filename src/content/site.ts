@@ -8,7 +8,7 @@ export const site = {
   location: "United Kingdom",
 };
 
-// Where qualified leads go. Until these are set, /start offers email instead.
+// The other ways to reach Chris, offered beside the form and when it can't send.
 export const contact = {
   // WhatsApp number in international format, digits only, e.g. "447700900123".
   whatsapp: "14244662230",
@@ -33,18 +33,6 @@ export const projects = [
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 
-// Stripe Payment Links (Stripe Dashboard > Payment Links). Nothing is bought from the page: the website is
-// paid for after the first draft is approved, and hosting when the site goes live, so these links are sent
-// by hand. Kept here so they're in one place.
-// Test mode for now: swap in the live links (buy.stripe.com/...) before taking real payments.
-export const stripeLinks: Record<string, string> = {
-  build: "https://buy.stripe.com/test_5kQ28t4C8eRrbAyd3hfbq00",
-  care: "https://buy.stripe.com/test_3cI6oJfgM38JcEC4wLfbq01",
-  careQuarterly: "https://buy.stripe.com/test_28E3cxfgMaBb7ki9R5fbq02",
-  careYearly: "https://buy.stripe.com/test_14A00l8SoeRrdIG7IXfbq03",
-  ai: "",
-};
-
 export type Plan = {
   id: string;
   name: string;
@@ -58,7 +46,7 @@ export type Plan = {
   note: string;
   // Preselects the matching answer in the start flow.
   need: string;
-  // Where the button goes when it isn't a payment link (the AI work is scoped on a call).
+  // Where the button goes, when it isn't the start flow.
   href?: string;
   // The service the button ticks in the checklist before jumping to the request form.
   pick?: string;
@@ -133,7 +121,7 @@ export const plans: Plan[] = [
     blurb: "A review of how your business runs, and a written plan for where AI saves you time and money.",
     features: ["How you work, reviewed", "Where AI pays, in order", "Costs and timings", "Taken off a full AI build"],
     cta: "Add to basket",
-    note: "Pay online, no call needed",
+    note: "No call needed",
     need: "AI for my business",
     href: "/services?add=ai-plan#services",
   },
@@ -209,25 +197,28 @@ export type Service = {
   monthly?: number;
   from?: boolean;
   call?: string;
+  // Starts with a request, never paid online first: the website is paid for once the draft is
+  // approved, hosting starts when the site is live, and a "from" price isn't final until it's agreed.
+  request?: boolean;
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Your homepage draft in 24 hours", category: "Website and hosting", logos: ["figma", "google"], once: 999, from: true },
-  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: 99 },
-  { title: "Local SEO", body: "Higher on Google and Maps near you, every month", category: "Search", logos: ["google", "googlemaps"], monthly: 399 },
+  { title: "Website build", body: "Your homepage draft in 24 hours", category: "Website and hosting", logos: ["figma", "google"], once: 999, from: true, request: true },
+  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: 99, request: true },
+  { title: "Local SEO", body: "Monthly work on your Google and Maps ranking", category: "Search", logos: ["google", "googlemaps"], monthly: 399 },
   { title: "Google Business Profile", body: "Set up right: details, photos and hours", category: "Search", logos: ["google", "googlemaps"], once: 249 },
   { title: "Analytics and tracking", body: "Track calls, forms and sales", category: "Search", logos: ["googleanalytics"], once: 249 },
-  { title: "AEO", body: "ChatGPT, Gemini and Google AI suggest you", category: "AI search", logos: aiAssistants, monthly: 299 },
+  { title: "AEO", body: "Monthly work so AI assistants can recommend you", category: "AI search", logos: aiAssistants, monthly: 299 },
   { title: "AI visibility check", body: "What AI assistants say about you, in writing", category: "AI search", logos: aiAssistants, once: 149 },
   { title: "Google Ads", body: "Ads for people searching now; spend paid to Google", category: "Ads", logos: ["googleads"], once: 249, monthly: 299 },
   { title: "Meta Ads", body: "Facebook and Instagram; spend paid to Meta", category: "Ads", logos: ["meta", "instagram"], once: 249, monthly: 299 },
-  { title: "ChatGPT Ads", body: "New: ads in ChatGPT answers; spend paid to OpenAI", category: "Ads", logos: ["chatgpt"], once: 249, monthly: 299 },
+  { title: "ChatGPT Ads", body: "New: ads in ChatGPT; spend paid to OpenAI", category: "Ads", logos: ["chatgpt"], once: 249, monthly: 299 },
   { title: "Reviews and reputation", body: "More reviews, better replies", category: "Marketing", logos: ["google", "trustpilot", "tripadvisor"], monthly: 99 },
   { title: "Social media management", body: "Posts and replies, handled", category: "Marketing", logos: ["instagram", "meta", "tiktok"], monthly: 399 },
   { title: "Email newsletters", body: "Emails that bring customers back", category: "Marketing", logos: ["mailchimp"], monthly: 199 },
-  { title: "Branding and identity", body: "Logo, colours and tone of voice", category: "Marketing", logos: ["figma"], once: 495, from: true },
+  { title: "Branding and identity", body: "Logo, colours and tone of voice", category: "Marketing", logos: ["figma"], once: 495, from: true, request: true },
   { title: "Photo and video", body: "Shot at your business", category: "Marketing", logos: ["instagram", "tiktok", "youtube"], call: "Quoted on a call" },
-  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", logos: ["shopify"], once: 1999, from: true },
+  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", logos: ["shopify"], once: 1999, from: true, request: true },
   { title: "Online booking", body: "Fresha, Booksy, OpenTable and more", category: "Integrations", logos: ["fresha", "booksy", "opentable"], once: 249 },
   { title: "Online payments", body: "Stripe, Square, SumUp and more", category: "Integrations", logos: ["stripe", "square", "sumup"], once: 249 },
   { title: "Online ordering", body: "Deliveroo, Uber Eats and Just Eat", category: "Integrations", logos: ["deliveroo", "ubereats", "justeat"], once: 249 },
@@ -247,7 +238,7 @@ export const bundles: Bundle[] = [
   {
     id: "get-found",
     name: "Get found",
-    blurb: "A website, looked after, that ranks on Google and Maps near you.",
+    blurb: "A website, looked after, with monthly work on your Google and Maps ranking.",
     includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile"],
     once: 999,
     monthly: 449,
@@ -255,7 +246,7 @@ export const bundles: Bundle[] = [
   {
     id: "get-leads",
     name: "Get leads",
-    blurb: "Get found, plus AI search, Google Ads and an AI receptionist for every call. Setup fees included.",
+    blurb: "Get found, plus AI search, Google Ads and an AI receptionist for every call. One setup fee covers it all.",
     includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile", "AEO", "Google Ads", "AI receptionist"],
     once: 999,
     monthly: 999,
@@ -267,7 +258,7 @@ export const bundles: Bundle[] = [
     includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile", "AEO", "Google Ads", "Meta Ads", "ChatGPT Ads", "AI for your business"],
     once: 4999,
     monthly: 1999,
-    call: "From £4,999, then £1,999 a month",
+    call: "From £4,999, then from £1,999 a month",
   },
 ];
 
@@ -376,7 +367,7 @@ export const portfolio: { title: string; kind: string; source: string; url: stri
     url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom",
   },
   {
-    title: "Pepsi Max among first UK brands to use Snapchat Sponsored Lenses",
+    title: "Pepsi Max among first UK brands to embrace Snapchat Sponsored Lenses",
     kind: "Press",
     source: "The Drum",
     logo: "/press/thedrum.png",
@@ -404,8 +395,8 @@ export const caseStudies = [
     image: "/work/theprivateclubs.jpg",
     variant: "forest",
     sector: "Membership directory",
-    summary: "A directory of private membership clubs, with club profiles, maps, rankings and paid memberships.",
-    built: ["Design and build", "Maps and rankings", "Stripe payments", "AI assistant"],
+    summary: "A directory of private membership clubs, with club profiles, maps, and rankings.",
+    built: ["Design and build", "Maps and rankings", "AI assistant"],
   },
   {
     name: "CreatorBrands",
@@ -424,7 +415,7 @@ export const caseStudies = [
 export const steps = [
   {
     title: "Send your request",
-    body: "Tick your services below, then answer a few quick questions. About two minutes.",
+    body: "Pick your services, then answer two quick questions. About two minutes.",
   },
   {
     title: "Draft in 24 hours",
@@ -432,7 +423,7 @@ export const steps = [
   },
   {
     title: "Approve and pay",
-    body: "Approve the draft, pay the fixed price online, and I finish the rest.",
+    body: "Approve the draft, pay the fixed price, and I finish the rest.",
   },
   {
     title: "Connect your tools",
@@ -448,7 +439,7 @@ export const steps = [
   },
   {
     title: "Looked after, monthly",
-    body: "Hosting, updates, fixes and changes, plus a monthly SEO and AEO report. Cancel any time.",
+    body: "Hosting, updates and fixes, plus a monthly SEO and AEO report. Cancel any time.",
   },
 ];
 
@@ -473,7 +464,7 @@ export const faqs = [
   },
   {
     q: "When do I pay?",
-    a: "Two ways. Send a request and you pay after you've approved your first draft, with hosting starting when your site goes live. Or tick what you want on the services page and pay online: one-off items today, monthly services from today, renewing each month until you cancel. No VAT to add.",
+    a: "For your website, after you've approved your first draft, with hosting starting when your site goes live. For other services, once we've agreed what you need and the price. Monthly services renew each month until you cancel. No VAT to add.",
   },
   {
     q: "How fast is it?",
@@ -481,7 +472,7 @@ export const faqs = [
   },
   {
     q: "Why does it say “from £999”?",
-    a: "£999 covers a focused website for most local businesses. If you need more, like extra pages, online booking or a shop, you'll get a fixed price before any work starts.",
+    a: "£999 covers a focused website for most local businesses. If you need more, like extra pages, online booking or a shop, I'll give you a fixed price with your draft, before you pay anything.",
   },
   {
     q: "What do I get for £99 a month?",
@@ -493,7 +484,7 @@ export const faqs = [
   },
   {
     q: "What's AEO?",
-    a: "Answer engine optimisation. More people now ask AI assistants like ChatGPT, Claude, Gemini, Perplexity, Copilot, Grok, Meta AI and Muse for recommendations. AEO helps those assistants understand your business, so they suggest you.",
+    a: "Answer engine optimisation. More people now ask AI assistants like ChatGPT, Claude, Gemini, Perplexity, Copilot, Grok, Meta AI and Muse for recommendations. AEO helps those assistants understand your business, so they can suggest you.",
   },
   {
     q: "How is that different from SEO?",
@@ -501,7 +492,7 @@ export const faqs = [
   },
   {
     q: "How are the other services priced?",
-    a: "Every price is on the services page. Tick what you want and the total adds up as you go, then pay online, or send a request first. Photo and video and custom AI work are quoted on a call.",
+    a: "Every price is on the services page. Tick what you want and the total adds up as you go, then send your request. Photo and video and custom AI work are quoted on a call.",
   },
   {
     q: "Where does my ad spend go?",
@@ -513,7 +504,7 @@ export const faqs = [
   },
   {
     q: "What are ChatGPT Ads?",
-    a: "Ads shown inside ChatGPT answers, open to UK businesses since mid 2026. They're new, so I'd start with a small budget alongside Google, and see what they bring before spending more.",
+    a: "Ads shown in ChatGPT, labelled and kept separate from its answers, open to UK businesses since mid 2026. They're new, so I'd start with a small budget alongside Google, and see what they bring before spending more.",
   },
   {
     q: "Do I own the automations?",
@@ -533,7 +524,8 @@ export const faqs = [
   },
 ];
 
-// The /start questions. Each answer is added to the WhatsApp message and the call notes.
+// The /start questions. Each answer goes with the request. Someone who arrives with services already
+// picked skips the first.
 export type Question = {
   id: string;
   // Short label used in the WhatsApp message and call notes.
@@ -566,20 +558,3 @@ export const questions: Question[] = [
     options: ["As soon as possible", "In the next month", "In the next few months", "Just exploring"],
   },
 ];
-
-// Maps a service picked in the basket to the matching /start answer.
-export const serviceNeeds: Record<string, string> = {
-  "Website build": "New website",
-  "Hosting and care": "Hosting and care",
-  "AI receptionist": "AI for my business",
-  "Website chat and lead capture": "AI for my business",
-  "Quote and invoice automation": "AI for my business",
-  "AI admin automation": "AI for my business",
-  "AI training": "AI for my business",
-  "AI plan": "AI for my business",
-  "AI for your business": "AI for my business",
-  "Local SEO": "Get found on Google",
-  "Google Business Profile": "Get found on Google",
-  AEO: "Get recommended by AI",
-  "AI visibility check": "Get recommended by AI",
-};

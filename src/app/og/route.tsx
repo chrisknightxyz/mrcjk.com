@@ -6,6 +6,7 @@ import { plans } from "@/content/site";
 // Draws the share card for WhatsApp, iMessage, LinkedIn and X: the photo, the headline, one line
 // and the logos. The site serves a JPEG copy, public/og.jpg, because WhatsApp drops previews over
 // about 300 KB. After changing this card, open /og and save it over public/og.jpg as a JPEG.
+export const dynamic = "force-static"; // Drawn once at build, where its fonts and images are on disk.
 const size = { width: 1200, height: 630 };
 
 const root = process.cwd();
@@ -46,7 +47,7 @@ export async function GET() {
             <span>make you money</span>
           </div>
           <div style={{ marginTop: 24, fontSize: 25, lineHeight: 1.4, color: "#4E4E4E" }}>
-            {`Live in 24 hours. Found on Google, recommended by AI. From £${build.price}, then £${care.price} a month.`}
+            {`Your homepage draft in 24 hours. From £${build.price}, then £${care.price} a month.`}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: "auto" }}>
             {brands.map((src, i) => (

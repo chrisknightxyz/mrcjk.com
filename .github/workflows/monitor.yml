@@ -1,0 +1,17 @@
+name: Is the site working?
+# GitHub emails the owner when this fails. It only runs once the repository variable MONITOR is "on".
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: vars.MONITOR == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Home page opens
+        run: curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 20 -o /dev/null https://www.mrcjk.com/
+      - name: Enquiries can be saved and emailed
+        run: curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 20 https://www.mrcjk.com/api/health

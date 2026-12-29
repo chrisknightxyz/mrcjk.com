@@ -5,12 +5,13 @@ import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 import { About, LogoStrip, PressList, WorkCards } from "@/components/work";
 import { contact } from "@/content/site";
+import { pageMeta } from "@/lib/meta";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Websites designed and built by Chris Knight, past work for Nike, Google, Snapchat and Manchester City, and press.",
-  alternates: { canonical: "/work" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Work: websites designed and built by Chris Knight",
+  description: "Live websites designed and built by Chris Knight, past work for Nike, Google, Snapchat and Manchester City, and press.",
+  path: "/work",
+});
 
 // Everything behind the homepage's proof: the websites, past work and press, and who you'll work with.
 export default function WorkPage() {

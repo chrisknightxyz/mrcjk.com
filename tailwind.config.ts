@@ -19,6 +19,7 @@ export default {
         line: token("line"),
         canvas: token("canvas"),
         card: token("card"),
+        danger: token("danger"),
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],

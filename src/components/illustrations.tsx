@@ -3,9 +3,12 @@ import { aiAssistants, logos, plans } from "@/content/site";
 // Small product scenes, drawn as real UI rather than clip-art. They sit on
 // gradient art, so every surface is a white card with the site's soft shadow.
 
-const card = "theme-light rounded-2xl bg-white/95 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(30,20,10,0.18)]";
+const card = "theme-light rounded-2xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(30,20,10,0.18)]";
 
 /* How it works */
+
+const label = "flex items-center justify-between gap-2 text-[11px] text-muted";
+const Example = () => <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] text-muted">Example</span>;
 
 export function StepChoose() {
   const rows = [
@@ -15,7 +18,9 @@ export function StepChoose() {
   ] as const;
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
-      <p className="text-[11px] text-muted">Choose your services</p>
+      <p className={label}>
+        Choose your services <Example />
+      </p>
       <ul className="mt-2 divide-y divide-black/5 text-xs">
         {rows.map(([name, on]) => (
           <li key={name} className="flex items-center gap-2.5 py-2">
@@ -37,7 +42,9 @@ export function StepAsk() {
   const options = ["Barbers", "Plumbers", "Cafés"];
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
-      <p className="text-[11px] text-muted">Question 2 of 3</p>
+      <p className={label}>
+        Question 2 of 3 <Example />
+      </p>
       <p className="mt-1 text-sm">What kind of business?</p>
       <ul className="mt-3 grid gap-1.5 text-xs">
         {options.map((o, i) => (
@@ -56,16 +63,17 @@ export function StepAsk() {
 export function StepBuild() {
   return (
     <div className={`${card} w-full max-w-[17rem] overflow-hidden`}>
-      <div className="flex items-center gap-1 border-b border-black/5 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1 border-b border-black/5 px-3 py-2">
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
-        <span className="ml-2 font-mono text-[9px] text-muted">yourbusiness.co.uk</span>
+        <span className="ml-2 mr-auto font-mono text-[9px] text-muted">yourbusiness.co.uk</span>
+        <Example />
       </div>
       <div className="px-4 pb-4 pt-3">
         <p className="text-[9px] text-muted">Plumbing · Manchester</p>
         <p className="mt-1 font-display text-lg font-light leading-tight tracking-[-0.02em]">Same-day plumbers, across Manchester</p>
-        <div className="mt-3 flex gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5 whitespace-nowrap">
           <span className="rounded-full bg-ink px-2.5 py-1 text-[9px] text-white">Call now</span>
           <span className="rounded-full px-2.5 py-1 text-[9px] shadow-card">Get a quote</span>
         </div>
@@ -110,7 +118,7 @@ export function StepPay() {
         <span className="font-medium tabular-nums">£{plans[0].price?.toLocaleString("en-GB")}</span>
       </p>
       <p className="mt-3 flex items-center justify-between border-t border-black/5 pt-3 text-xs">
-        <span className="text-muted">Fixed price · paid online</span>
+        <span className="text-muted">Fixed price</span>
         <span className="rounded-full bg-[#e7f5ec] px-2 py-0.5 font-medium text-[#1d7a3e]">✓ Paid</span>
       </p>
     </div>
@@ -121,7 +129,9 @@ export function StepConnect() {
   const tools = ["Online booking", "Card payments", "WhatsApp chat", "Google reviews"];
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
-      <p className="text-[11px] text-muted">Integrations</p>
+      <p className={label}>
+        Integrations <Example />
+      </p>
       <ul className="mt-2 divide-y divide-black/5 text-xs">
         {tools.map((t) => (
           <li key={t} className="flex items-center justify-between py-2">
@@ -168,8 +178,8 @@ export function StepTune() {
 export function StepLive() {
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
-      <p className="flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 font-mono text-[10px] text-body">
-        <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
+      <p className="flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 font-mono max-[399px]:px-2 text-[10px] text-body">
+        <svg viewBox="0 0 16 16" className="h-3 w-3 shrink-0 max-[359px]:hidden" aria-hidden="true">
           <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
           <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
@@ -182,7 +192,9 @@ export function StepLive() {
         </span>
         Your site is live
       </p>
-      <p className="mt-1 text-xs text-muted">SSL on · every page tested</p>
+      <p className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted">
+        SSL on · every page tested <Example />
+      </p>
     </div>
   );
 }
@@ -205,7 +217,7 @@ export function GoogleResult() {
           <span className="text-[#f2a600]">★★★★★</span> 4.9 · Example
         </p>
       </div>
-      <div className="mt-5 border-t border-black/5 pt-5 opacity-60">
+      <div className="mt-5 border-t border-black/5 pt-5">
         <p className="text-xs text-muted">another-plumber.co.uk</p>
         <p className="mt-0.5 text-[17px] text-[#1a0dab]">Plumbers in Greater Manchester</p>
         <p className="mt-1 text-xs leading-relaxed text-body">Heating and plumbing services. Contact us for a quote.</p>
@@ -292,7 +304,7 @@ export function MapsCard() {
 
 export function EnquiryCard() {
   return (
-    <div className="theme-light flex w-56 items-center gap-3 rounded-full bg-white/95 py-2 pl-2 pr-4 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(30,20,10,0.18)]">
+    <div className="theme-light flex w-56 items-center gap-3 rounded-full bg-white py-2 pl-2 pr-4 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(30,20,10,0.18)]">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone">
         <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
           <rect x="2" y="3.5" width="12" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -371,8 +383,9 @@ export function AiReceptionist() {
           </p>
         ))}
       </div>
-      <p className="mt-4 border-t border-black/5 pt-4 text-xs">
-        <span className="rounded-full bg-[#e7f5ec] px-2.5 py-1 text-[#1d7a3e]">✓ Booked · Thu 10:00 · added to your calendar</span>
+      <p className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-4 text-xs">
+        <span className="whitespace-nowrap rounded-full bg-[#e7f5ec] px-2.5 py-1 text-[#1d7a3e]">✓ Booked · Thu 10:00</span>
+        <span className="whitespace-nowrap text-muted">Added to your calendar</span>
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { CalModal } from "@/components/cal-modal";
+import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
 import { contact, site } from "@/content/site";
 import "./globals.css";
@@ -27,20 +28,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <noscript>
+          <p className="bg-stone px-5 py-3 text-center text-[15px]">
+            The request form needs JavaScript, which is off in your browser. Email me at{" "}
+            <a href={`mailto:${site.email}`} className="underline">
+              {site.email}
+            </a>{" "}
+            or{" "}
+            <a href={`https://wa.me/${contact.whatsapp}`} className="underline">
+              message me on WhatsApp
+            </a>
+            .
+          </p>
+        </noscript>
         {children}
         {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
         <StartModal />
         <CalModal />
-        {/* WhatsApp on every page, after the floating voice-chat button on elevenlabs.io. */}
+        {/* WhatsApp on every page on desktop (smaller screens have it in the menu), after the floating voice-chat button on elevenlabs.io. */}
         <a
           href={`https://wa.me/${contact.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-5 right-5 z-20 hidden items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_12px_32px_rgba(30,20,10,0.14)] transition hover:-translate-y-0.5 sm:flex"
+          className="fixed bottom-5 right-5 z-10 hidden items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_12px_32px_rgba(30,20,10,0.14)] transition hover:-translate-y-0.5 lg:flex"
         >
           <span className="orb h-9 w-9 rounded-full" />
           Chat on WhatsApp
         </a>
+        {/* Visit counts with no cookies, once switched on in Vercel and here (NEXT_PUBLIC_ANALYTICS=on). */}
+        <Stats />
       </body>
     </html>
   );

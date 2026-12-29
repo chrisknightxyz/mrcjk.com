@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
-import { slug } from "@/content/site";
+import { site, slug } from "@/content/site";
 import { basketLines, findBundle } from "@/lib/basket";
+import { overLimit, visitor } from "@/lib/limit";
+import { checkoutOn, startsWithRequest, stripe } from "@/lib/stripe";
 
 // Turns a basket into a Stripe Checkout page. Prices come from content/site.ts, never from the
 // browser. One-off items are charged today; monthly items start a subscription that renews until
-// cancelled. Needs STRIPE_SECRET_KEY; without it this answers 503 and the page offers a request instead.
+// cancelled. Off until every setting in lib/stripe.ts is there; then this answers 503 and the page
+// offers a request instead.
 
 export async function POST(req: Request) {
   let body: { items?: unknown; bundle?: unknown };
   try {
-    body = await req.json();
+    const raw = await req.text();
+    if (raw.length > 20_000) return NextResponse.json({ error: "Too long" }, { status: 413 });
+    body = JSON.parse(raw) ?? {};
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
@@ -18,10 +23,12 @@ export async function POST(req: Request) {
   const lines = basketLines(items, bundle);
   if (!lines.length) return NextResponse.json({ error: "Nothing to pay for" }, { status: 400 });
 
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return NextResponse.json({ error: "Payments are not set up" }, { status: 503 });
+  if (startsWithRequest(items, bundle)) return NextResponse.json({ error: "This starts with a request" }, { status: 409 });
+  if (!checkoutOn()) return NextResponse.json({ error: "Payments are not set up" }, { status: 503 });
 
-  const origin = new URL(req.url).origin;
+  if (await overLimit(`checkout:${visitor(req.headers)}`, 10, 600)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+
+  const origin = process.env.VERCEL_ENV === "production" ? site.url : new URL(req.url).origin;
   const subscription = lines.some((l) => l.monthly);
   const back = new URLSearchParams();
   if (findBundle(bundle)) back.set("bundle", bundle!);
@@ -41,7 +48,8 @@ export async function POST(req: Request) {
     "custom_fields[0][type]": "text",
     "metadata[basket]": [findBundle(bundle)?.name, ...items].filter(Boolean).join(", ").slice(0, 500),
   });
-  if (!subscription) {
+  if (subscription) form.set("subscription_data[metadata][basket]", form.get("metadata[basket]")!);
+  else {
     form.set("customer_creation", "always");
     form.set("invoice_creation[enabled]", "true");
   }
@@ -54,16 +62,10 @@ export async function POST(req: Request) {
   });
 
   try {
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
-      body: form,
-    });
-    const session = await res.json().catch(() => null);
-    if (res.ok && session?.url) return NextResponse.json({ url: session.url });
-    console.error("Stripe checkout failed", res.status, session?.error?.message);
+    const session = await stripe("checkout/sessions", form);
+    if (session.url) return NextResponse.json({ url: session.url });
   } catch (e) {
-    console.error("Stripe checkout failed", e);
+    console.error("Checkout did not start", e instanceof Error ? e.message : "");
   }
   return NextResponse.json({ error: "Could not start checkout" }, { status: 502 });
 }

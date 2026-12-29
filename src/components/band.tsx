@@ -9,7 +9,7 @@ export const MUTED = "text-[15px] leading-[22px] tracking-[0.01em] text-muted";
 
 export function Band({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className="scroll-mt-16 border-t border-ink/5">
+    <section id={id} className="border-t border-ink/5">
       <div className={`relative mx-auto w-[calc(100%-2.5rem)] max-w-[1178px] border-x border-ink/5 ${className}`}>
         <span aria-hidden="true" className="absolute -left-[2px] -top-[2px] h-[3px] w-[3px] bg-ink/40" />
         <span aria-hidden="true" className="absolute -right-[2px] -top-[2px] h-[3px] w-[3px] bg-ink/40" />
@@ -88,7 +88,7 @@ export function Cells({ children, cols = 3, from = "md" }: { children: React.Rea
   );
 }
 
-// A page's opening: the small grey <h1>, the big display line, a short intro and the buttons.
+// A page's opening: one <h1> holding the small grey label and the big display line, a short intro and the buttons.
 // Split (text left, intro right) on /services; centred on index pages such as /work.
 export function PageHero({
   eyebrow,
@@ -107,8 +107,9 @@ export function PageHero({
   if (center) {
     return (
       <div className="px-5 pb-16 pt-20 text-center sm:px-8 lg:pb-20 lg:pt-24">
-        <h1 className="rise text-[15px] text-muted">{eyebrow}</h1>
-        <p className={`rise mx-auto max-w-2xl ${display}`}>{title}</p>
+        <h1 className="rise">
+          <span className="block text-[15px] text-muted">{eyebrow}</span> <span className={`mx-auto block max-w-2xl ${display}`}>{title}</span>
+        </h1>
         {intro && <p className={`rise mx-auto mt-4 max-w-md [animation-delay:120ms] ${LEAD}`}>{intro}</p>}
         {actions && <div className="rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">{actions}</div>}
       </div>
@@ -117,8 +118,9 @@ export function PageHero({
   return (
     <div className="grid gap-6 px-5 pb-14 pt-16 sm:px-8 lg:grid-cols-2 lg:items-end lg:gap-12 lg:pb-16 lg:pt-24">
       <div>
-        <h1 className="rise text-[15px] text-muted">{eyebrow}</h1>
-        <p className={`rise max-w-[34rem] ${display}`}>{title}</p>
+        <h1 className="rise">
+          <span className="block text-[15px] text-muted">{eyebrow}</span> <span className={`block max-w-[34rem] ${display}`}>{title}</span>
+        </h1>
       </div>
       <div>
         {intro && <p className={`rise max-w-lg [animation-delay:120ms] ${LEAD}`}>{intro}</p>}

@@ -5,7 +5,7 @@ import { contact, mailto, projects, site, social } from "@/content/site";
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   const external = href.startsWith("http");
   return (
-    <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })} className="whitespace-nowrap text-ink transition hover:text-muted">
+    <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })} className="text-ink transition hover:text-muted">
       {children}
     </a>
   );

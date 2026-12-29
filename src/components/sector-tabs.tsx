@@ -32,7 +32,7 @@ export function SectorTabs() {
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`shrink-0 whitespace-nowrap text-left transition max-lg:h-9 max-lg:rounded-full max-lg:px-4 max-lg:text-[15px] lg:text-[20px] lg:leading-7 ${
+            className={`shrink-0 whitespace-nowrap text-left transition max-lg:h-11 max-lg:rounded-full max-lg:px-4 max-lg:text-[15px] lg:text-[20px] lg:leading-7 ${
               i === active ? "text-ink max-lg:bg-card max-lg:shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_1px_2px_rgb(var(--ink)/0.06)]" : "text-muted hover:text-ink"
             }`}
           >
@@ -49,14 +49,14 @@ export function SectorTabs() {
           <span className="absolute left-4 top-4 rounded-full bg-card px-2.5 py-1 text-[13px] text-muted">Example homepage</span>
           <div key={active} className="theme-light rise w-full max-w-[30rem] overflow-hidden rounded-2xl bg-white text-[#000] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_16px_40px_rgba(30,20,10,0.12)]">
             <div className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-              <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-              <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-              <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-              <span className="ml-2 font-mono text-[10px] text-[#777169]">yourbusiness.co.uk</span>
+              <span className="h-2 w-2 rounded-full bg-line" />
+              <span className="h-2 w-2 rounded-full bg-line" />
+              <span className="h-2 w-2 rounded-full bg-line" />
+              <span className="ml-2 font-mono text-[10px] text-muted">yourbusiness.co.uk</span>
             </div>
             <div className="flex items-center justify-between gap-3 px-5 py-3 text-[12px]">
               <span className="whitespace-nowrap font-medium">{s.biz}</span>
-              <span className="hidden gap-3 text-[#777169] sm:flex">
+              <span className="hidden gap-3 text-muted sm:flex">
                 {s.tiles.map((t) => (
                   <span key={t} className="whitespace-nowrap">
                     {t}
@@ -66,12 +66,12 @@ export function SectorTabs() {
               <span className="whitespace-nowrap rounded-full bg-black px-2.5 py-1 text-white">{s.ctas[0]}</span>
             </div>
             <GradientArt variant={tileArt[active % 3]} lines className="mx-3 rounded-xl sm:mx-5">
-              <div className="flex h-36 flex-col justify-end p-4 text-white">
-                <p className="text-[12px] opacity-90">{s.tag}</p>
+              <div className="flex min-h-36 flex-col justify-end p-4 text-white">
+                <p className="text-[12px]">{s.tag}</p>
                 <p className="mt-1 font-display text-[22px] font-light leading-tight sm:text-[24px]">{s.title}</p>
               </div>
             </GradientArt>
-            <div className="flex gap-2 px-5 pb-5 pt-4">
+            <div className="flex flex-wrap gap-2 px-5 pb-5 pt-4">
               <span className="whitespace-nowrap rounded-full bg-black px-3 py-1.5 text-[12px] text-white">{s.ctas[0]}</span>
               <span className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.2)]">{s.ctas[1]}</span>
             </div>

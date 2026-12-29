@@ -43,7 +43,7 @@ export function IntegrationTabs() {
               setActive(i);
               setAll(false);
             }}
-            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] transition ${
+            className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] transition ${
               i === active ? "bg-card text-ink shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_1px_2px_rgb(var(--ink)/0.06)]" : "text-muted hover:text-ink"
             }`}
           >

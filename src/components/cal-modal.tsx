@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { contact } from "@/content/site";
+import { contact, site } from "@/content/site";
+import { track } from "@/lib/track";
 
 // Every link to the Cal.com booking page opens the calendar in a dialog over the page instead of
 // a new tab. Any query on the link (name, notes from the start flow) carries over to the booking.
@@ -12,6 +13,14 @@ export function CalModal() {
   const [link, setLink] = useState(contact.calUrl);
   const [height, setHeight] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The calendar says hello once it's running. If it doesn't, it's blocked or down: offer another way.
+  const [ready, setReady] = useState(false);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!src || ready) return;
+    const t = setTimeout(() => setLate(true), 8000);
+    return () => clearTimeout(t);
+  }, [src, ready]);
 
   useEffect(() => {
     if (!contact.calUrl) return;
@@ -23,6 +32,7 @@ export function CalModal() {
       const url = new URL(a.href);
       if (url.origin !== base.origin || url.pathname !== base.pathname) return;
       e.preventDefault();
+      track("call_opened");
       setLink(url.toString());
       url.searchParams.set("embed", "true");
       url.searchParams.set("embedType", "inline");
@@ -38,6 +48,7 @@ export function CalModal() {
     if (!contact.calUrl) return;
     const origin = new URL(contact.calUrl).origin;
     const onMessage = (e: MessageEvent) => {
+      if (e.origin === origin && e.data?.originator === "CAL") setReady(true);
       const h = e.origin === origin && e.data?.originator === "CAL" && e.data?.type === "__dimensionChanged" ? e.data.data?.iframeHeight : null;
       if (typeof h === "number" && h > 200) setHeight(Math.ceil(h));
     };
@@ -61,6 +72,8 @@ export function CalModal() {
         setSrc(null);
         setHeight(null);
         setLoaded(false);
+        setReady(false);
+        setLate(false);
         if (!document.querySelector("dialog[open]")) document.documentElement.style.overflow = "";
       }}
       onClick={(e) => e.target === e.currentTarget && close()}
@@ -70,16 +83,29 @@ export function CalModal() {
         <header className="flex items-center justify-between gap-4 border-b border-ink/5 px-5 py-3 sm:px-6">
           <p className="whitespace-nowrap text-[17px]">Book a call</p>
           <div className="flex items-center gap-2">
-            <a href={link} target="_blank" rel="noopener noreferrer" className="hidden whitespace-nowrap rounded-full text-[14px] text-muted underline underline-offset-4 hover:text-ink focus-visible:outline-offset-4 sm:inline">
+            <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center whitespace-nowrap px-2 text-[14px] text-muted underline underline-offset-4 hover:text-ink">
               Open in a new tab
             </a>
-            <button type="button" onClick={close} aria-label="Close" autoFocus className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-muted hover:text-ink">
+            <button type="button" onClick={close} aria-label="Close" autoFocus className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-muted hover:text-ink">
               ✕
             </button>
           </div>
         </header>
         <div className="relative min-h-[420px] flex-1 overflow-y-auto bg-card">
-          {!loaded && <p className="absolute inset-0 grid place-items-center text-[15px] text-muted">Loading the calendar…</p>}
+          {late && !ready && (
+            <p role="alert" className="relative m-5 rounded-2xl bg-stone p-4 text-[15px] text-body">
+              The calendar isn&apos;t showing.{" "}
+              <a href={link} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2">
+                Open it in a new tab
+              </a>{" "}
+              or email{" "}
+              <a href={`mailto:${site.email}`} className="text-ink underline underline-offset-2">
+                {site.email}
+              </a>
+              .
+            </p>
+          )}
+          {!loaded && !late && <p className="absolute inset-0 grid place-items-center text-[15px] text-muted">Loading the calendar…</p>}
           {src && (
             <iframe
               src={src}
