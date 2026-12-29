@@ -32,18 +32,19 @@ export function Footer() {
         { label: "AI for your business", href: "/ai" },
         { label: "Pricing", href: "/pricing" },
         { label: "Build my website", href: "/start" },
+        { label: "Log in", href: "/login" },
         { label: "Privacy", href: "/privacy" },
       ],
     },
   ].filter((c) => c.links.length);
 
   return (
-    <footer className="border-t border-ink/5">
+    <footer className="border-t border-ink/10">
       <div className="mx-auto w-[calc(100%-2.5rem)] max-w-[1280px]">
         <div className="grid grid-cols-2 gap-10 pb-16 pt-20 lg:pt-[110px] md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Wordmark />
-            <p className="mt-3 max-w-xs text-[15px] text-muted">Websites that make you money.</p>
+            <p className="mt-3 max-w-xs text-[15px] text-muted">{site.name}, {site.role}</p>
           </div>
           {columns.map((c) => (
             <div key={c.title}>

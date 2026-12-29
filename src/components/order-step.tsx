@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { basketLines, basketTotals, findService, usd, onceFrom, priceLabel } from "@/lib/basket";
+import { basketLines, basketTotals, findService, onceFrom, priceLabel, startsWithRequest, usd } from "@/lib/basket";
 import { budgetLimit, bundleFor } from "@/lib/order";
-import { track } from "@/lib/track";
+import { openCheckout } from "@/lib/open-checkout";
 
 // Prices for what was asked for, ready to order. With checkout on, anything that doesn't start with a
 // request can be paid for here; everything else carries on to the details step.
@@ -27,30 +27,15 @@ export function OrderStep({
   const [status, setStatus] = useState<"idle" | "opening" | "error">("idle");
   const bundle = bundleFor(chosen);
   const lines = basketLines(chosen, bundle?.id);
-  const { today, monthly } = basketTotals(lines);
-  const once = today - monthly;
+  const { once, monthly, today, monthlyNow } = basketTotals(lines);
   const from = onceFrom(lines) ? "From " : "";
   const limit = budgetLimit(budget);
-  const payNow = checkout && chosen.length > 0 && !chosen.some((t) => findService(t)?.request);
+  const payNow = checkout && chosen.length > 0 && !startsWithRequest(chosen, bundle?.id);
   const website = chosen.includes("Website build");
 
   async function pay() {
     setStatus("opening");
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: chosen, bundle: bundle?.id ?? null }),
-        signal: AbortSignal.timeout(20_000),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) {
-        track("checkout_opened");
-        window.location.href = data.url;
-        return;
-      }
-    } catch {}
-    setStatus("error");
+    if (!(await openCheckout(chosen, bundle?.id ?? null))) setStatus("error");
   }
 
   const pill = "inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-[16px] transition";
@@ -101,10 +86,10 @@ export function OrderStep({
         {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {usd(limit)} you had in mind. Untick anything that can wait.</p>}
         <p className="mt-2 text-[14px] text-muted">
           {payNow
-            ? `${usd(today)} today${monthly ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
+            ? `${usd(today)} today${website ? ", the first half. The rest when it's completed, and monthly from launch" : monthlyNow ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
             : website
-              ? "US dollars (USD). No payment now: for your website, half once you've approved the draft and half before launch."
-              : "US dollars (USD). No payment now."}
+              ? `US dollars (USD). For your website, ${usd(findService("Website build")!.once! / 2)} to start and the rest when it's completed.`
+              : "US dollars (USD)."}
         </p>
       </div>
       {status === "error" && (
@@ -124,7 +109,7 @@ export function OrderStep({
             </button>
           )}
           <button type="button" onClick={payNow ? pay : onNext} disabled={status === "opening"} className={`${pill} bg-ink text-canvas hover:bg-ink/80 disabled:opacity-50`}>
-            {status === "opening" ? "Opening checkout…" : payNow ? "Order and pay" : lines.length ? "Order" : "Continue"}
+            {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${usd(today)}` : lines.length ? "Order" : "Continue"}
           </button>
         </span>
       </div>

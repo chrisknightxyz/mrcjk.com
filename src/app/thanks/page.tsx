@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Band, PageHero } from "@/components/band";
 import { Button } from "@/components/button";
 import { EmptyBasket } from "@/components/empty-basket";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 import { contact, site } from "@/content/site";
 import { CountOnce } from "@/components/stats";
+import { PageTop, WRAP } from "@/components/ui";
 import { overLimit, visitor } from "@/lib/limit";
 import { stripe } from "@/lib/stripe";
 
@@ -31,10 +31,10 @@ async function findOrder(id: unknown): Promise<Order> {
 }
 
 const words = {
-  paid: { eyebrow: "Payment received", title: "Thank you. Your order is in." },
-  processing: { eyebrow: "Payment on its way", title: "Your order is in. Your bank is still sending the payment." },
-  unpaid: { eyebrow: "Not paid", title: "This order hasn't been paid" },
-  unknown: { eyebrow: "Your order", title: "I can't confirm a payment from this link" },
+  paid: { eyebrow: "Payment received", title: "Thank you", sub: "Your order is in" },
+  processing: { eyebrow: "Payment on its way", title: "Your order is in", sub: "Your bank is still sending the payment" },
+  unpaid: { eyebrow: "Not paid", title: "This order hasn't been paid", sub: "Nothing has been taken" },
+  unknown: { eyebrow: "Your order", title: "I can't confirm a payment", sub: "Not from this link" },
 };
 
 export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ session_id?: string | string[] }> }) {
@@ -46,37 +46,29 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       {order.state === "paid" && <CountOnce step="order_paid" />}
       {good && <EmptyBasket order={String(id)} />}
       <SiteHeader />
-      <main>
-        <Band>
-          <PageHero
-            center
-            {...words[order.state]}
-            intro={
-              order.state === "paid" ? (
-                <>
-                  You paid {order.total}
-                  {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started. Questions? Email {site.email}.
-                </>
-              ) : order.state === "processing" ? (
-                <>I&apos;ll email you once it arrives. Nothing else to do for now. Questions? Email {site.email}.</>
-              ) : order.state === "unpaid" ? (
-                <>Nothing has been taken. You can go back and try again, or email {site.email}.</>
-              ) : (
-                <>If you&apos;ve just paid, check your email for the receipt, or ask me at {site.email} and I&apos;ll check for you.</>
-              )
-            }
-            actions={
-              <>
-                <Button href={contact.calUrl} variant={good ? "primary" : "secondary"}>
-                  Book a call
-                </Button>
-                <Button href={good ? "/" : "/services#services"} variant={good ? "secondary" : "primary"}>
-                  {good ? "Back to the homepage" : "Back to services"}
-                </Button>
-              </>
-            }
-          />
-        </Band>
+      <main className="pb-28 lg:pb-52">
+        <PageTop {...words[order.state]}>
+          <Button href={contact.calUrl} variant={good ? "primary" : "secondary"}>
+            Book a call
+          </Button>
+          <Button href={good ? "/" : "/services#services"} variant={good ? "secondary" : "primary"}>
+            {good ? "Back to the homepage" : "Back to services"}
+          </Button>
+        </PageTop>
+        <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>
+          {order.state === "paid" ? (
+          <>
+            You paid {order.total}
+            {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started. Questions? Email {site.email}.
+          </>
+        ) : order.state === "processing" ? (
+          <>I&apos;ll email you once it arrives. Nothing else to do for now. Questions? Email {site.email}.</>
+        ) : order.state === "unpaid" ? (
+          <>You can go back and try again, or email {site.email}.</>
+        ) : (
+          <>If you&apos;ve just paid, check your email for the receipt, or ask me at {site.email} and I&apos;ll check for you.</>
+        )}
+        </p>
       </main>
       <Footer />
     </>

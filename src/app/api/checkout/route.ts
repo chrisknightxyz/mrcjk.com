@@ -5,7 +5,7 @@ import { overLimit, visitor } from "@/lib/limit";
 import { checkoutOn, startsWithRequest, stripe } from "@/lib/stripe";
 
 // Turns a basket into a Stripe Checkout page. Prices come from content/site.ts, never from the
-// browser. One-off items are charged today; monthly items start a subscription that renews until
+// browser. One-off items are charged today (a website, half of it); monthly items start a subscription that renews until
 // cancelled. Off until every setting in lib/stripe.ts is there; then this answers 503 and the page
 // offers a request instead.
 
@@ -20,7 +20,8 @@ export async function POST(req: Request) {
   }
   const items = Array.isArray(body.items) ? body.items.filter((t): t is string => typeof t === "string").slice(0, 40) : [];
   const bundle = typeof body.bundle === "string" ? body.bundle : null;
-  const lines = basketLines(items, bundle);
+  // Only what's due today: half of a website, and no hosting before launch.
+  const lines = basketLines(items, bundle).filter((l) => l.due > 0);
   if (!lines.length) return NextResponse.json({ error: "Nothing to pay for" }, { status: 400 });
 
   if (startsWithRequest(items, bundle)) return NextResponse.json({ error: "This starts with a request" }, { status: 409 });
@@ -56,8 +57,8 @@ export async function POST(req: Request) {
   lines.forEach((l, i) => {
     form.set(`line_items[${i}][quantity]`, "1");
     form.set(`line_items[${i}][price_data][currency]`, "usd");
-    form.set(`line_items[${i}][price_data][unit_amount]`, String(l.amount * 100));
-    form.set(`line_items[${i}][price_data][product_data][name]`, l.name);
+    form.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.due * 100)));
+    form.set(`line_items[${i}][price_data][product_data][name]`, l.due < l.amount ? `${l.name}, first half` : l.name);
     if (l.monthly) form.set(`line_items[${i}][price_data][recurring][interval]`, "month");
   });
 

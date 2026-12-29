@@ -37,8 +37,9 @@ describe("prices in the start flow", () => {
       if (b.monthly) expect(b.monthly).toBeLessThanOrEqual(parts.reduce((n, s) => n + (s.monthly ?? 0), 0));
     }
   });
-  it("only takes payment first for work with a fixed price and scope", () => {
+  it("only takes payment first for a website's first half and work with a fixed price and scope", () => {
     expect(services.filter((s) => !s.request).map((s) => s.title)).toEqual([
+      "Website build",
       "AEO and SEO setup",
       "Google Business Profile setup",
       "AI visibility check",
