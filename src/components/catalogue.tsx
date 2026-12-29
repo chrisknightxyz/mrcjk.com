@@ -359,7 +359,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                 {status === "sending" ? "Opening checkout…" : "Checkout"}
               </button>
               {status === "error" && <p role="alert" className="mt-3 text-[14px] text-danger">Checkout didn&apos;t open. Try again, or send a request below.</p>}
-              <p className="mt-3 text-center text-[13px] leading-5 text-muted">Today covers one-off items and your first month. Monthly services renew until you cancel. Secure payment by Stripe, in US dollars. No VAT to add.</p>
+              <p className="mt-3 text-center text-[13px] leading-5 text-muted">{monthly > 0 && "Today covers one-off items and your first month. Monthly services renew until you cancel. "}Secure payment by Stripe, in US dollars. No VAT to add.</p>
               <a
                 href={request}
                 className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-card px-5 text-[16px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2)] hover:bg-surface"
