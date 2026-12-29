@@ -339,6 +339,12 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
             <span className="text-[15px] text-muted">{checkout ? "Due today, USD" : "One-off, USD"}</span>
             <span className="text-[30px] leading-none tracking-[-0.02em] tabular-nums sm:text-[36px]">{onceFrom(lines) && !checkout ? "From " : ""}{usd(checkout ? today : once)}</span>
           </p>
+          {checkout && once > today - monthlyNow && (
+            <p className="mt-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
+              <span className="text-[15px] text-muted">When completed, USD</span>
+              <span className="text-[20px] tabular-nums">{usd(once - (today - monthlyNow))}</span>
+            </p>
+          )}
           {monthly > 0 && (
             <p className="mt-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
               <span className="text-[15px] text-muted">{checkout ? (hasWebsite ? "Monthly from launch, USD" : "Then monthly, USD") : "Monthly, USD"}</span>

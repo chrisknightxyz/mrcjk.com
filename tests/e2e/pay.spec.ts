@@ -63,7 +63,7 @@ test("a website is bought on the services page: half today, the rest shown befor
   // Pages are made at build time, so this needs a build with the three payment settings on.
   test.skip(!(await basket.getByRole("button", { name: "Checkout" }).isVisible()), "Built with payment off");
   await expect(basket.getByText("When completed, USD")).toBeVisible();
-  await expect(basket.getByText("Monthly once live, USD")).toBeVisible();
+  await expect(basket.getByText("Monthly from launch, USD")).toBeVisible();
   const today = await basket.getByText("Due today, USD").locator("xpath=following-sibling::*[1]").textContent();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await basket.getByRole("button", { name: "Checkout" }).click();
