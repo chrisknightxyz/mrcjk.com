@@ -284,7 +284,7 @@ describe("enquiry", () => {
     setup(EMAIL);
     await enquire({ ...good, services: ["Website build", "Hosting and maintenance"], bundle: "website" });
     expect(toOwner()[0].text).toContain("Package: Website");
-    expect(toOwner()[0].text).toContain("from $1,319 one-off, $135 a month (US dollars)");
+    expect(toOwner()[0].text).toContain("from $1,495 one-off, $135 a month (US dollars)");
   });
 });
 
@@ -324,9 +324,9 @@ describe("checkout", () => {
   it("charges the price on the site, whatever the browser says", async () => {
     setup(PAY);
     expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "128900", "line_items[0][price_data][currency]": "usd" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "132500", "line_items[0][price_data][currency]": "usd" });
   });
-  it.each([[{ items: ["Website build"] }, "65950"], [{ items: [], bundle: "website" }, "65950"], [{ items: ["Website build", "Hosting and maintenance"] }, "65950"], [{ items: [], bundle: "launch-and-grow" }, "86700"]])("charges the first half of a website, and nothing monthly before launch: %j", async (body, cents) => {
+  it.each([[{ items: ["Website build"] }, "74750"], [{ items: [], bundle: "website" }, "74750"], [{ items: ["Website build", "Hosting and maintenance"] }, "74750"], [{ items: [], bundle: "launch-and-grow" }, "96000"]])("charges the first half of a website, and nothing monthly before launch: %j", async (body, cents) => {
     setup(PAY);
     expect((await pay(body)).status).toBe(200);
     expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": cents });
@@ -336,8 +336,8 @@ describe("checkout", () => {
   it("says at checkout what's still to come, and keeps it for Chris's email", async () => {
     setup(PAY);
     await pay({ items: [], bundle: "website" });
-    expect(f.state.checkouts[0]).toMatchObject({ "metadata[website]": "Website package", "metadata[total]": "131900", "metadata[second]": "65950", "metadata[at_launch]": "13500" });
-    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toBe("The full price is $1,319 USD: half today and $659.50 USD when it's completed. Then $135 USD a month from launch, until you cancel. Only the first half is taken today.");
+    expect(f.state.checkouts[0]).toMatchObject({ "metadata[website]": "Website package", "metadata[total]": "149500", "metadata[second]": "74750", "metadata[at_launch]": "13500" });
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toBe("The full price is $1,495 USD: half today and $747.50 USD when it's completed. Then $135 USD a month from launch, until you cancel. Only the first half is taken today.");
   });
   it.each([[{ items: ["Hosting and maintenance"] }], [{ items: ["Website build", "Search growth"] }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
     setup(PAY);
@@ -347,7 +347,7 @@ describe("checkout", () => {
   it("adds other fixed-price work to a website in full", async () => {
     setup(PAY);
     expect((await pay({ items: ["Website build", "AI training"] })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[1][price_data][unit_amount]": "128900", "metadata[at_launch]": "0" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[1][price_data][unit_amount]": "132500", "metadata[at_launch]": "0" });
   });
   it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Local SEO"] }], ["null"]])("refuses %j", async (body) => {
     setup(PAY);

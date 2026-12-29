@@ -5,7 +5,7 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/option-2", "/option-3", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
@@ -56,7 +56,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["$1,319", "$135 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
+  for (const s of ["$1,495", "$135 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {
@@ -101,4 +101,22 @@ test("the moving picture stays inside the page and its words inside their cards"
       }
     }
   }
+});
+
+test("the order builder adds up, and the stack of websites can be stepped through", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/option-3");
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order.getByText("From $747.50")).toHaveCount(2);
+  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
+  await expect(order.getByText("From $1,172.50")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^SEO and AEO/ })).toBeDisabled();
+  await page.getByRole("button", { name: /^Website/ }).click();
+  await expect(order.getByText("$425")).toBeVisible();
+  await expect(order.getByRole("link")).toHaveAttribute("href", /Google%20Business%20Profile%20setup$/);
+
+  await page.goto("/option-2");
+  await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
+  await page.getByRole("button", { name: "HackHouse" }).click();
+  await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
 });

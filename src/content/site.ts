@@ -36,19 +36,35 @@ export const mailto = (subject: string, body = "") =>
 
 // The prices that sentences on the site quote. Every other price is on its service or bundle below.
 export const quoted = {
-  website: 1319,
+  website: 1495,
   care: 135,
-  seoSetup: 985,
-  profile: 415,
-  searchGrowth: 775,
-  aiPlan: 1549,
-  automation: 2579,
-  automationMonthly: 310,
-  receptionist: 519,
-  receptionistMonthly: 209,
-  ai: 7749,
-  aiMonthly: 775,
-  growMonthly: 825,
+  seoSetup: 1005,
+  profile: 425,
+  searchGrowth: 799,
+  aiPlan: 1585,
+  automation: 2639,
+  automationMonthly: 319,
+  receptionist: 535,
+  receptionistMonthly: 215,
+  ai: 7915,
+  aiMonthly: 799,
+  growMonthly: 849,
+};
+// The same prices in pounds, for visitors in the UK. A set list, not a daily exchange rate.
+export const quotedGbp: typeof quoted = {
+  website: 1035,
+  care: 105,
+  seoSetup: 775,
+  profile: 325,
+  searchGrowth: 615,
+  aiPlan: 1215,
+  automation: 2025,
+  automationMonthly: 245,
+  receptionist: 409,
+  receptionistMonthly: 165,
+  ai: 6065,
+  aiMonthly: 615,
+  growMonthly: 655,
 };
 const $ = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
 
@@ -218,6 +234,8 @@ export type Service = {
   logos?: LogoId[];
   once?: number;
   monthly?: number;
+  // The same prices in pounds, for UK visitors.
+  gbp?: { once?: number; monthly?: number };
   from?: boolean;
   call?: string;
   // Half is paid to start and half when it's completed.
@@ -228,26 +246,26 @@ export type Service = {
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, half: true },
-  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true },
-  { title: "AEO and SEO setup", body: "For the site you already have. Up to 10 pages", category: "Search", logos: aiAssistants, once: quoted.seoSetup },
-  { title: "Google Business Profile setup", body: "Details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 309 },
-  { title: "Search growth", body: "Monthly work on Google, Maps, AI and reviews", category: "Search", logos: ["google", "googlemaps", "chatgpt"], monthly: quoted.searchGrowth, request: true },
-  { title: "AI plan", body: "Where AI saves you time. Credited toward a build", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: quoted.aiPlan },
-  { title: "One automation", body: "Estimates, invoices, follow-ups, filing or reports", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, monthly: quoted.automationMonthly, from: true, request: true },
-  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI and automation", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: quoted.receptionist, monthly: quoted.receptionistMonthly, request: true },
-  { title: "AI transformation", body: "Up to 3 jobs automated, plus assistants and training", category: "AI and automation", logos: ["chatgpt", "claude", "gemini", "grok"], once: quoted.ai, monthly: quoted.aiMonthly, from: true, request: true },
-  { title: "AI training", body: "Half a day, up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1289 },
-  { title: "Website chat", body: "Answers visitors and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 619, monthly: 105, request: true },
-  { title: "Ads", body: "Google, Meta or ChatGPT. Per platform, plus ad spend", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 519, monthly: 619, request: true },
-  { title: "Branding", body: "Logo, colors and tone of voice", category: "Extras", logos: ["figma"], once: 989, from: true, request: true },
-  { title: "Shopify store", body: "Storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3615, from: true, request: true },
-  { title: "Connect a tool", body: "One booking, payment or ordering tool", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 365 },
+  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, gbp: { once: quotedGbp.website }, from: true, half: true },
+  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, gbp: { monthly: quotedGbp.care }, request: true },
+  { title: "AEO and SEO setup", body: "For the site you already have. Up to 10 pages", category: "Search", logos: aiAssistants, once: quoted.seoSetup, gbp: { once: quotedGbp.seoSetup } },
+  { title: "Google Business Profile setup", body: "Details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile, gbp: { once: quotedGbp.profile } },
+  { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 319, gbp: { once: 245 } },
+  { title: "Search growth", body: "Monthly work on Google, Maps, AI and reviews", category: "Search", logos: ["google", "googlemaps", "chatgpt"], monthly: quoted.searchGrowth, gbp: { monthly: quotedGbp.searchGrowth }, request: true },
+  { title: "AI plan", body: "Where AI saves you time. Credited toward a build", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: quoted.aiPlan, gbp: { once: quotedGbp.aiPlan } },
+  { title: "One automation", body: "Estimates, invoices, follow-ups, filing or reports", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, monthly: quoted.automationMonthly, gbp: { once: quotedGbp.automation, monthly: quotedGbp.automationMonthly }, from: true, request: true },
+  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI and automation", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: quoted.receptionist, monthly: quoted.receptionistMonthly, gbp: { once: quotedGbp.receptionist, monthly: quotedGbp.receptionistMonthly }, request: true },
+  { title: "AI transformation", body: "Up to 3 jobs automated, plus assistants and training", category: "AI and automation", logos: ["chatgpt", "claude", "gemini", "grok"], once: quoted.ai, monthly: quoted.aiMonthly, gbp: { once: quotedGbp.ai, monthly: quotedGbp.aiMonthly }, from: true, request: true },
+  { title: "AI training", body: "Half a day, up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1325, gbp: { once: 1015 } },
+  { title: "Website chat", body: "Answers visitors and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 635, monthly: 109, gbp: { once: 489, monthly: 85 }, request: true },
+  { title: "Ads", body: "Google, Meta or ChatGPT. Per platform, plus ad spend", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 535, monthly: 639, gbp: { once: 409, monthly: 489 }, request: true },
+  { title: "Branding", body: "Logo, colors and tone of voice", category: "Extras", logos: ["figma"], once: 1005, gbp: { once: 775 }, from: true, request: true },
+  { title: "Shopify store", body: "Storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3695, gbp: { once: 2835 }, from: true, request: true },
+  { title: "Connect a tool", body: "One booking, payment or ordering tool", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 375, gbp: { once: 285 } },
 ];
 
 // Packages: several services for less than their parts. Picking one ticks what it includes.
-export type Bundle = { id: string; name: string; blurb: string; includes: string[]; once: number; monthly: number; call?: string };
+export type Bundle = { id: string; name: string; blurb: string; includes: string[]; once: number; monthly: number; gbp: { once: number; monthly: number }; call?: string };
 
 export const bundles: Bundle[] = [
   {
@@ -257,6 +275,7 @@ export const bundles: Bundle[] = [
     includes: ["Website build", "Hosting and maintenance"],
     once: quoted.website,
     monthly: quoted.care,
+    gbp: { once: quotedGbp.website, monthly: quotedGbp.care },
   },
   {
     id: "launch-and-grow",
@@ -265,6 +284,7 @@ export const bundles: Bundle[] = [
     includes: ["Website build", "Google Business Profile setup", "Hosting and maintenance", "Search growth"],
     once: quoted.website + quoted.profile,
     monthly: quoted.growMonthly,
+    gbp: { once: quotedGbp.website + quotedGbp.profile, monthly: quotedGbp.growMonthly },
   },
 ];
 

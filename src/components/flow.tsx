@@ -10,7 +10,7 @@ export type FlowSet = { name: string; asks: [string, string][]; outs: [string, s
 const SECONDS = 9;
 const ys = (n: number, from: number, step: number) => Array.from({ length: n }, (_, i) => from + i * step);
 
-function Lines({ paths, delay }: { paths: string[]; delay: number }) {
+export function Lines({ paths, delay }: { paths: string[]; delay: number }) {
   return paths.map((d, i) => (
     <g key={d} fill="none" stroke="currentColor">
       <path d={d} pathLength={1} className="flow-line" strokeWidth={1} opacity={0.4} style={{ animationDelay: `${delay + i * 90}ms` }} />
