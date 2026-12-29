@@ -12,5 +12,5 @@ export function likelyCode(languages: readonly string[]) {
     const found = countries.find((c) => c.cc === cc);
     if (found) return `${found.cc} ${found.dial}`;
   }
-  return "GB +44";
+  return "US +1";
 }

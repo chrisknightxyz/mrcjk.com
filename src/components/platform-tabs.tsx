@@ -7,9 +7,9 @@ import { LogoStack } from "@/components/logos";
 import { aiAssistants, type LogoId } from "@/content/site";
 
 const items: { title: string; body: string; Scene: () => React.JSX.Element; logos: LogoId[] }[] = [
-  { title: "Google search", body: "Pages built to rank for what your customers type.", Scene: GoogleResult, logos: ["google"] },
-  { title: "Google Maps", body: "A complete Business Profile, so you show up nearby.", Scene: MapsResults, logos: ["googlemaps", "google"] },
-  { title: "AI assistants", body: "Clear answers every AI assistant can quote.", Scene: AiAnswer, logos: aiAssistants },
+  { title: "Google search", body: "Rank for what customers search.", Scene: GoogleResult, logos: ["google"] },
+  { title: "Google Maps", body: "Show up nearby.", Scene: MapsResults, logos: ["googlemaps", "google"] },
+  { title: "AI assistants", body: "Be easy to recommend.", Scene: AiAnswer, logos: aiAssistants },
 ];
 const STEP_MS = 6000;
 

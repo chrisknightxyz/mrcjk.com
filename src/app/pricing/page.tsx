@@ -14,8 +14,8 @@ import { faqJsonLd, pageMeta } from "@/lib/meta";
 const [build, care] = plans;
 
 export const metadata: Metadata = pageMeta({
-  title: "Website pricing for businesses worldwide",
-  description: `Fixed prices in US dollars. A website is ${usd(build.price!)}, then ${usd(care.price!)} a month for hosting and care. What you get, how it works and common questions.`,
+  title: "Website pricing for US businesses",
+  description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(build.price!)}, then ${usd(care.price!)} a month for hosting and maintenance. See your homepage draft in 24 hours.`,
   path: "/pricing",
 });
 
@@ -31,12 +31,12 @@ const jsonLd = {
 
 // Three steps, the whole offer in one line each.
 const howItWorks = [
-  { title: "Pick a package, send a short brief", body: "A few quick questions about your business, about two minutes. No call needed." },
-  { title: "See your draft within 24 hours", body: "Your homepage, designed and written for your business, ready to look over." },
-  { title: "Approve it, then go live", body: "Pay half once you've approved the draft. I finish the rest, and you pay the other half before launch." },
+  { title: "Tell me about your business", body: "Two minutes. No call needed." },
+  { title: "See your homepage", body: "Your draft arrives within 24 hours." },
+  { title: "Go live", body: "Pay half on approval, half at launch." },
 ];
-const packages = ["build", "launch", "grow"].map((id) => plans.find((p) => p.id === id)!);
-const planArt: GradientVariant[] = ["paper", "dusk", "paper"];
+const packages = ["build", "grow", "automation"].map((id) => plans.find((p) => p.id === id)!);
+const planArt: GradientVariant[] = ["dusk", "paper", "paper"];
 // What can be bought without a website.
 const single = services.filter((s) => ["Search", "AI and automation"].includes(s.category));
 
@@ -51,8 +51,8 @@ export default function PricingPage() {
         <Band>
           <PageHero
             eyebrow="Website pricing"
-            title="Pick a package, see your homepage draft in 24 hours"
-            intro="Fixed prices in US dollars (USD), and a short brief instead of a call. Pay half when you approve your homepage draft, and half before launch."
+            title={`Websites from ${usd(build.price!)}`}
+            intro="See your homepage in 24 hours. Pay when you approve it. Prices in US dollars (USD)."
             actions={
               <>
                 <Button href="/start">Build my website</Button>
@@ -72,12 +72,12 @@ export default function PricingPage() {
             ))}
           </Cells>
           <p className="border-t border-ink/5 px-5 py-6 text-center text-[14px] leading-6 text-muted sm:px-8">
-            All prices in US dollars (USD). No VAT to add. With Website or Launch, hosting and care is {usd(care.price!)} a month from the day you go live.
+            All prices in US dollars (USD). Hosting and maintenance is {usd(care.price!)} a month from the day you go live. Cancel anytime.
           </p>
         </Band>
 
         <Band id="single">
-          <BandHead title="Or order one thing" intro="All prices in US dollars (USD). No new website needed." action={<Button href="/services#services" variant="secondary">Every service</Button>} />
+          <BandHead title="Or order one thing" intro="No new website needed. Prices in US dollars (USD)." action={<Button href="/services#services" variant="secondary">Every service</Button>} />
           <ul className="px-5 pb-10 sm:px-8 lg:pb-16">
             {single.map((s) => (
               <li key={s.title} className="border-t border-ink/10">
@@ -97,7 +97,6 @@ export default function PricingPage() {
         <Band id="how-it-works">
           <BandHead
             title="How it works"
-            intro="One fixed price, agreed before you pay anything."
             action={<Button href="/start">Build my website</Button>}
           />
           <Cells from="lg">
@@ -114,8 +113,8 @@ export default function PricingPage() {
         {/* What your draft looks like: an example homepage for each kind of business. */}
         <Band>
           <BandHead
-            title="What your draft looks like"
-            intro="A homepage written for your business, your city and your customers. These are examples; yours is written for your business."
+            title="Made for your business"
+            intro="Built around what your customers ask. These are examples."
           />
           <SectorTabs />
         </Band>
@@ -144,7 +143,7 @@ export default function PricingPage() {
           </div>
         </Band>
 
-        <CtaBand title="Start your website in two minutes">
+        <CtaBand title="See your homepage in 24 hours">
           <Button href={contact.calUrl} variant="secondary">
             Book a call
           </Button>

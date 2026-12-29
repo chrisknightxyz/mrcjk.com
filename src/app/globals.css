@@ -19,13 +19,13 @@ html {
 /* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
 :root,
 .theme-light {
-  --ink: 0 0 0;
-  --body: 78 78 78;
-  --muted: 107 101 94;
-  --surface: 245 245 245;
-  --stone: 245 242 239;
+  --ink: 10 10 10;
+  --body: 74 74 74;
+  --muted: 107 107 107;
+  --surface: 242 242 242;
+  --stone: 245 245 245;
   --line: 229 229 229;
-  --canvas: 253 252 252;
+  --canvas: 255 255 255;
   --card: 255 255 255;
   --danger: 180 35 24;
 }
@@ -34,14 +34,14 @@ html {
 }
 .dark {
   color-scheme: dark;
-  --ink: 242 240 237;
-  --body: 186 181 174;
-  --muted: 156 150 142;
-  --surface: 20 19 18;
-  --stone: 34 31 28;
-  --line: 58 55 51;
+  --ink: 255 255 255;
+  --body: 190 190 190;
+  --muted: 140 140 140;
+  --surface: 33 33 33;
+  --stone: 18 18 18;
+  --line: 48 48 48;
   --canvas: 10 10 10;
-  --card: 26 25 24;
+  --card: 24 24 24;
   --danger: 255 140 128;
 }
 /* Product scenes stay light in both modes, like real screens. */
@@ -96,7 +96,7 @@ summary::-webkit-details-marker {
   to { stroke-dashoffset: 0; }
 }
 
-/* Entrances follow theprivateclubs.com: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
+/* Entrances: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
 .progress { animation: progress linear forwards; }
 .marquee { animation: marquee 60s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
@@ -162,4 +162,11 @@ html:not(.js) .draw * {
 /* The homepage has its form on the page, where the floating button would cover its own. */
 body:has(#start) .whatsapp {
   display: none;
+}
+
+/* The hero picture is 1280px wide and shrinks as one piece to fit the page (which has 20px either side). */
+.hero-scene { zoom: min(1, tan(atan2(100vw - 40px, 1280px))); }
+/* Phones see the website itself, large enough to read. */
+@media (max-width: 639px) {
+  .hero-scene { zoom: tan(atan2(100vw - 40px, 850px)); margin-left: -196px; }
 }

@@ -1,21 +1,29 @@
 "use client";
 
-import { Fragment, useState } from "react";
-import { GradientArt, type GradientVariant } from "@/components/gradient-art";
+import { useState } from "react";
 
-const tileArt: GradientVariant[] = ["dusk", "ocean", "ember"];
+// One deep colour each, so the pages look like different businesses.
+const tones = [
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#3f63d6,#16234f_45%,#0c0f1a_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#2b8a86,#0f3a3d_45%,#0b1213_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#8a6a3a,#3a2a14_45%,#13100b_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#a2647c,#43222f_45%,#140c0f_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#b0552f,#46200f_45%,#140d0a_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#5a5fc0,#24265a_45%,#0e0e18_80%)]",
+  "bg-[radial-gradient(90%_130%_at_85%_10%,#4b8a4f,#1d3f20_45%,#0b120c_80%)]",
+];
 
-// A homepage drawn for each kind of business, after the tabbed workflow demo on elevenlabs.io:
+// A homepage drawn for each kind of business:
 // the sectors as a list on the left, the matching site in a panel on the right.
-// The same seven kinds of business, in the same order, as the integrations below.
+// What a customer asks, and the page that answers it. The same seven kinds of business, in the same order, as the integrations below.
 const sectors = [
-  { name: "Restaurants and cafés", biz: "Morning Room", line: "Menus, table bookings and delivery, so people book before they arrive.", tag: "Café · Melbourne", title: "Breakfast, brunch and proper coffee", ctas: ["Book a table", "See the menu"], tiles: ["Breakfast", "Lunch", "Coffee"] },
-  { name: "Gyms and studios", biz: "Northside Gym", line: "Timetables and class booking, so new members sign up online.", tag: "Gym · Toronto", title: "Classes that fit your week", ctas: ["Book a class", "Timetable"], tiles: ["Strength", "Yoga", "Spin"] },
-  { name: "Nails and beauty", biz: "Polished", line: "Treatments, prices and online booking, so your diary fills itself.", tag: "Nail salon · London", title: "Nails, brows and lashes, done right", ctas: ["Book online", "Prices"], tiles: ["Gel nails", "Brows", "Lashes"] },
-  { name: "Barbers", biz: "Sharp Cuts", line: "Prices, walk-in times and booking, so chairs stay full.", tag: "Barber · New York", title: "Sharp cuts, walk-ins welcome", ctas: ["Book online", "Prices"], tiles: ["Cuts", "Beards", "Kids"] },
-  { name: "Clinics and health", biz: "Move Physio", line: "Treatments and appointments, so patients book without calling.", tag: "Physio · Singapore", title: "Back on your feet, faster", ctas: ["Book now", "Treatments"], tiles: ["Sports", "Back pain", "Rehab"] },
-  { name: "Trades", biz: "Dale Plumbing", line: "Click-to-call and quote requests, so jobs come straight to your phone.", tag: "Plumbing · Manchester", title: "Same-day plumbers, across Manchester", ctas: ["Call now", "Get a quote"], tiles: ["Boilers", "Leaks", "Bathrooms"] },
-  { name: "Shops", biz: "Bloom & Co", line: "Products, opening hours and delivery, so people buy or visit.", tag: "Florist · Dublin", title: "Fresh flowers, delivered today", ctas: ["Shop now", "Visit us"], tiles: ["Bouquets", "Weddings", "Plants"] },
+  { name: "Home services", biz: "Your Plumbing Co.", ask: "Who can fix a burst pipe in Austin tonight?", tag: "Plumbing · Austin, TX", title: "Burst pipe? We're on our way", ctas: ["Call now", "Get an estimate"], tiles: ["Repairs", "Drains", "Heaters"] },
+  { name: "Dentists and medical", biz: "Your Dental Office", ask: "Which dentist in Denver takes new patients?", tag: "Dentist · Denver, CO", title: "New patients welcome", ctas: ["Book a visit", "Insurance"], tiles: ["Cleanings", "Implants", "Kids"] },
+  { name: "Law firms", biz: "Your Law Firm", ask: "Who's a good car accident lawyer in Tampa?", tag: "Injury law · Tampa, FL", title: "Hurt in a crash? Talk to a lawyer today", ctas: ["Call now", "Our attorneys"], tiles: ["Car", "Truck", "Motorcycle"] },
+  { name: "Salons and med spas", biz: "Your Med Spa", ask: "Where can I get a facial in Scottsdale?", tag: "Med spa · Scottsdale, AZ", title: "Good skin starts here", ctas: ["Book now", "Prices"], tiles: ["Facials", "Peels", "Laser"] },
+  { name: "Restaurants", biz: "Your Restaurant", ask: "Where's good for brunch in Nashville?", tag: "Restaurant · Nashville, TN", title: "Brunch, all weekend", ctas: ["Reserve", "See the menu"], tiles: ["Brunch", "Dinner", "Bar"] },
+  { name: "Gyms and studios", biz: "Your Gym", ask: "What's a good gym for beginners in San Diego?", tag: "Gym · San Diego, CA", title: "Your first class starts here", ctas: ["Book a class", "Schedule"], tiles: ["Strength", "Yoga", "Spin"] },
+  { name: "Stores", biz: "Your Flower Shop", ask: "Who delivers flowers in Chicago today?", tag: "Florist · Chicago, IL", title: "Order by 2. Delivered today", ctas: ["Shop now", "Visit us"], tiles: ["Bouquets", "Weddings", "Plants"] },
 ];
 
 export function SectorTabs() {
@@ -23,57 +31,51 @@ export function SectorTabs() {
   const s = sectors[active];
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] border-t border-ink/5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="flex flex-col px-5 py-6 sm:px-8 lg:py-16">
-      <div role="tablist" aria-label="Kinds of business" className="flex gap-1 overflow-x-auto max-lg:w-fit max-lg:max-w-full max-lg:rounded-full max-lg:bg-stone max-lg:p-1 max-lg:[mask-image:linear-gradient(90deg,#000_85%,transparent)] lg:flex-col lg:gap-4 lg:overflow-visible">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
+      <div role="tablist" aria-label="Kinds of business" className="flex gap-1 overflow-x-auto max-lg:[mask-image:linear-gradient(90deg,#000_85%,transparent)] lg:flex-col lg:gap-0 lg:overflow-visible">
         {sectors.map((x, i) => (
-          <Fragment key={x.name}>
           <button
+            key={x.name}
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`shrink-0 whitespace-nowrap text-left transition max-lg:h-11 max-lg:rounded-full max-lg:px-4 max-lg:text-[15px] lg:text-[20px] lg:leading-7 ${
-              i === active ? "text-ink max-lg:bg-card max-lg:shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_1px_2px_rgb(var(--ink)/0.06)]" : "text-muted hover:text-ink"
-            }`}
+            className={`h-11 shrink-0 whitespace-nowrap text-left text-[16px] transition max-lg:rounded-full max-lg:px-4 lg:text-[22px] ${i === active ? "text-ink max-lg:bg-surface" : "text-muted hover:text-ink"}`}
           >
             {x.name}
           </button>
-          {i === active && <p className="-mt-2 hidden max-w-sm text-[15px] leading-[22px] text-muted lg:block">{x.line}</p>}
-          </Fragment>
         ))}
       </div>
-        <p className="mt-4 text-[15px] leading-[22px] text-muted lg:hidden">{s.line}</p>
-      </div>
-      <div className="p-3 sm:p-4">
-        <div className="relative grid min-h-[22rem] place-items-center overflow-hidden rounded-[20px] bg-stone px-4 pb-10 pt-14 ring-[0.5px] ring-ink/10 sm:px-10 lg:pb-14">
-          <span className="absolute left-4 top-4 rounded-full bg-card px-2.5 py-1 text-[13px] text-muted">Example homepage</span>
-          <div key={active} className="theme-light rise w-full max-w-[30rem] overflow-hidden rounded-2xl bg-white text-[#000] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_16px_40px_rgba(30,20,10,0.12)]">
-            <div className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-              <span className="h-2 w-2 rounded-full bg-line" />
-              <span className="h-2 w-2 rounded-full bg-line" />
-              <span className="h-2 w-2 rounded-full bg-line" />
-              <span className="ml-2 font-mono text-[10px] text-muted">yourbusiness.co.uk</span>
-            </div>
-            <div className="flex items-center justify-between gap-3 px-5 py-3 text-[12px]">
-              <span className="whitespace-nowrap font-medium">{s.biz}</span>
-              <span className="hidden gap-3 text-muted sm:flex">
+      <div className="dark relative h-[460px] overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--surface)),rgb(var(--stone))_60%)] text-ink sm:h-[560px]">
+        <div className="relative z-10 flex items-start justify-between gap-4 p-5 sm:p-8">
+          <p className="w-fit rounded-2xl rounded-bl-md bg-ink/10 px-4 py-2.5 text-[16px] leading-6 backdrop-blur">{s.ask}</p>
+          <span className="rounded-full bg-canvas/60 px-3 py-1 text-[13px] text-body">Example</span>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 top-[112px] [perspective:1400px] sm:top-[128px]">
+          <div key={active} className="rise h-full">
+            <div className="absolute left-[8%] top-0 h-[560px] w-[620px] origin-top-left overflow-hidden rounded-[22px] border-l-2 border-t-2 border-white/60 bg-canvas shadow-[-30px_40px_90px_#000] [transform:rotateY(-14deg)_rotateX(6deg)] sm:w-[820px]">
+              <div className="flex items-center gap-6 px-6 py-5 text-[13px] sm:px-8">
+                <span className="mr-auto whitespace-nowrap text-[16px]">{s.biz}</span>
                 {s.tiles.map((t) => (
-                  <span key={t} className="whitespace-nowrap">
+                  <span key={t} className="hidden text-muted sm:block">
                     {t}
                   </span>
                 ))}
-              </span>
-              <span className="whitespace-nowrap rounded-full bg-black px-2.5 py-1 text-white">{s.ctas[0]}</span>
-            </div>
-            <GradientArt variant={tileArt[active % 3]} lines className="mx-3 rounded-xl sm:mx-5">
-              <div className="flex min-h-36 flex-col justify-end p-4 text-white">
-                <p className="text-[12px]">{s.tag}</p>
-                <p className="mt-1 font-display text-[22px] font-light leading-tight sm:text-[24px]">{s.title}</p>
               </div>
-            </GradientArt>
-            <div className="flex flex-wrap gap-2 px-5 pb-5 pt-4">
-              <span className="whitespace-nowrap rounded-full bg-black px-3 py-1.5 text-[12px] text-white">{s.ctas[0]}</span>
-              <span className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.2)]">{s.ctas[1]}</span>
+              <div className={`mx-4 rounded-xl px-6 pb-9 pt-16 sm:mx-6 sm:px-9 sm:pt-24 ${tones[active % tones.length]}`}>
+                <p className="text-[13px] text-white/80">{s.tag}</p>
+                <p className="mt-2 max-w-[230px] text-[28px] leading-[32px] tracking-[-0.02em] sm:max-w-[400px] sm:text-[42px] sm:leading-[46px]">{s.title}</p>
+                <p className="mt-6 flex gap-2 text-[13px] font-medium">
+                  <span className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-canvas">{s.ctas[0]}</span>
+                  <span className="whitespace-nowrap rounded-full bg-ink/15 px-4 py-2">{s.ctas[1]}</span>
+                </p>
+              </div>
+              <div className="mx-4 mt-3 grid grid-cols-3 gap-3 text-[14px] sm:mx-6">
+                {s.tiles.map((t) => (
+                  <p key={t} className="h-40 rounded-xl bg-ink/5 p-4">
+                    {t}
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
         </div>

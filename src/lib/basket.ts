@@ -25,6 +25,8 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
     if (bundle.monthly) lines.push({ name: `${bundle.name} package`, amount: bundle.monthly, monthly: true });
   }
   const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
+  // A new website already comes with its AEO and SEO.
+  if (titles.includes("Website build") || bundle?.includes.includes("Website build")) covered.add("AEO and SEO setup");
   for (const title of Array.from(new Set(titles))) {
     if (covered.has(title) || !buyable(title)) continue;
     const s = findService(title)!;

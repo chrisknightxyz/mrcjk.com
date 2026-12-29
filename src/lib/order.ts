@@ -4,18 +4,20 @@ import { basketLines, basketTotals } from "@/lib/basket";
 // What someone asked for in the start flow, as services with prices. `core` is ticked for them;
 // `more` is offered beside it, never ticked. A need with no `core` is priced by reply.
 const SUGGEST: Record<string, { core: string[]; more: string[] }> = {
-  "New website": { core: ["Website build", "Hosting and care"], more: ["AEO and SEO setup", "Google Business Profile setup", "Connect a tool"] },
-  "Redesign my website": { core: ["Website build", "Hosting and care"], more: ["AEO and SEO setup", "Google Business Profile setup", "Connect a tool"] },
+  "New website": { core: ["Website build", "Hosting and maintenance"], more: ["Google Business Profile setup", "Connect a tool"] },
+  "Redesign my website": { core: ["Website build", "Hosting and maintenance"], more: ["Google Business Profile setup", "Connect a tool"] },
   "SEO and AEO": { core: ["AEO and SEO setup"], more: ["Search growth", "AI visibility check"] },
   "Google Business Profile": { core: ["Google Business Profile setup"], more: [] },
   "AI transformation": { core: ["AI plan"], more: ["AI transformation", "AI training"] },
   Automation: { core: ["One automation"], more: ["AI receptionist", "Website chat"] },
-  "Hosting and care": { core: ["Hosting and care"], more: [] },
+  "Hosting and maintenance": { core: ["Hosting and maintenance"], more: [] },
 };
 const flat = (needs: string[], k: "core" | "more") => needs.flatMap((n) => SUGGEST[n]?.[k] ?? []);
 
 export function suggest(needs: string[]) {
-  const core = Array.from(new Set(flat(needs, "core")));
+  const all = Array.from(new Set(flat(needs, "core")));
+  // A new website already comes with its AEO and SEO.
+  const core = all.includes("Website build") ? all.filter((t) => t !== "AEO and SEO setup") : all;
   return { core, more: Array.from(new Set(flat(needs, "more"))).filter((t) => !core.includes(t)) };
 }
 export const unpriced = (needs: string[]) => needs.filter((n) => !SUGGEST[n]?.core.length);

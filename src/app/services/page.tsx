@@ -13,7 +13,7 @@ import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Services and prices: websites, SEO, ads and AI",
-  description: "Websites, AEO and SEO setup, Google Business Profile setup, AI and automation for businesses worldwide, with prices in US dollars.",
+  description: "Websites, AEO and SEO setup, Google Business Profile setup, AI and automation for US businesses, with prices in US dollars.",
   path: "/services",
 });
 
@@ -29,8 +29,8 @@ export default function ServicesPage() {
         <Band id="platforms">
           <PageHero
             eyebrow="Services"
-            title="Found on Google, Maps and AI assistants"
-            intro="More customers ask ChatGPT or Google's AI before they call. I set up your site and Google profile so they can tell people what you do and where."
+            title="Websites, search and AI"
+            intro="Every service, every price."
             actions={
               <>
                 <Button href="/start">Build my website</Button>
@@ -49,7 +49,7 @@ export default function ServicesPage() {
         <Band id="services">
           <BandHead
             title="Choose your services"
-            intro="All prices are in US dollars (USD). Pick a package, or tick what you want. Monthly services have no contract."
+            intro="Prices in US dollars (USD). No contracts."
           />
           <div className="border-t border-ink/5 px-5 py-12 sm:px-8 lg:py-16">
             {/* Checkout shows once every payment setting is there (lib/stripe.ts), read when the site is built; until then the basket goes to a request. */}
@@ -59,8 +59,8 @@ export default function ServicesPage() {
 
         <Band id="integrations">
           <BandHead
-            title="Works with the tools you already use"
-            intro="Bookings, orders, storefronts and payments, connected to your new site. Pick your kind of business to see what I set up."
+            title="Works with your tools"
+            intro="Booking, ordering and payments, connected."
           />
           <IntegrationTabs />
         </Band>
@@ -68,7 +68,7 @@ export default function ServicesPage() {
         <HowIWork />
 
         <Band className="grid gap-8 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pb-[120px] lg:pt-[160px]">
-          <h2 className={H2}>Questions about services</h2>
+          <h2 className={H2}>Questions</h2>
           <div>
             {questions.map((f) => (
               <details key={f.q} className="group border-b border-dashed border-ink/15">
@@ -84,7 +84,7 @@ export default function ServicesPage() {
           </div>
         </Band>
 
-        <CtaBand title="Start your website in two minutes">
+        <CtaBand title="See your homepage in 24 hours">
           <Button href={contact.calUrl} variant="secondary">
             Book a call
           </Button>

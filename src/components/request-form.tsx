@@ -24,12 +24,12 @@ function keepLast(v: { id: string; what: string } | null) {
 }
 
 export type Details = { business: string; town: string; name: string; email: string; code: string; phone: string; website: string };
-export const EMPTY: Details = { business: "", town: "", name: "", email: "", code: "GB +44", phone: "", website: "" };
+export const EMPTY: Details = { business: "", town: "", name: "", email: "", code: "US +1", phone: "", website: "" };
 
 const FIELD = "ring-1 ring-inset ring-ink/20 outline-none transition placeholder:text-muted focus:ring-2 focus:ring-ink";
 const ERRORS: Record<string, string> = {
   business: "Add your business name.",
-  town: "Add your city and country.",
+  town: "Add your city and state.",
   name: "Add your name.",
   email: "Add an email address I can reply to, like name@example.com.",
 };
@@ -177,7 +177,7 @@ export function RequestForm({
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label="Business name" name="business" maxLength={120} value={form.business} onChange={set("business")} error={errors.business} autoComplete="organization" required />
-        <Field label="City and country" name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="off" required={draft} />
+        <Field label="City and state" name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="off" required={draft} />
         <Field label="Your name" name="name" maxLength={100} value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
         <Field label="Email" name="email" maxLength={200} type="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" autoCapitalize="none" spellCheck={false} required />
         <PhoneField code={form.code} onCode={(code) => onDetails({ ...form, code })} value={form.phone} onChange={set("phone")} />

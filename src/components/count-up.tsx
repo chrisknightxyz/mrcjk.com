@@ -33,7 +33,7 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1400 }: { to:
   return (
     <span ref={ref} className="tabular-nums">
       {prefix}
-      {n.toLocaleString("en-GB")}
+      {n.toLocaleString("en-US")}
       {suffix}
     </span>
   );

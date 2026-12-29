@@ -139,7 +139,7 @@ const linkedin = social.find((s) => s.name === "LinkedIn")?.url;
 export function About() {
   return (
     <Band id="about">
-      <BandHead title="Who you'll work with" intro="One person, start to finish. No account managers, no handovers, no outsourcing." />
+      <BandHead title="Who you'll work with" intro="One person, start to finish." />
       <Cells cols={2} from="lg">
         <div className="p-3 sm:p-4 lg:h-full">
           <Image
@@ -153,9 +153,7 @@ export function About() {
         </div>
         <div className="flex flex-col px-5 py-10 sm:px-8 lg:px-12">
           <p className={LEAD}>
-            Hi, I&apos;m Chris. I design, build and look after every site myself. I&apos;ve made digital work for Nike,
-            Google, Snapchat and Manchester City, and I build my own products too, like Private Clubs and
-            CreatorBrands. Now I bring that same standard to businesses worldwide, at a fixed price, with your homepage draft in 24 hours.
+            I&apos;m Chris. I design, write and build every website myself. Before this, I made digital work for Nike, Google and Snapchat.
           </p>
           <dl className="mt-8 divide-y divide-ink/5 border-y border-ink/5 text-[15px]">
             {about.map(([label, items]) => (

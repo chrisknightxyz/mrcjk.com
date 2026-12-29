@@ -82,7 +82,6 @@ export function StartFlow({
     if (inline && body.current && body.current.getBoundingClientRect().top < 0) document.getElementById("start")?.scrollIntoView();
   }, [step, sent, inline]);
 
-  const progress = sent ? 1 : (step + 1) / (asked.length + 3);
   // What they asked for, as services with prices. Someone from the basket has seen theirs.
   const needs = answers.needs ?? [];
   const offer = suggest(services.length ? [] : needs);
@@ -91,6 +90,8 @@ export function StartFlow({
   const wants = services.length ? services : chosen.length ? [...chosen, ...unpriced(needs)] : needs;
   const sendBundle = services.length ? bundle : (bundleFor(chosen)?.id ?? null);
   const detailsStep = asked.length + (priced ? 1 : 0);
+  // Full only once it's sent, so the details screen sits one step short.
+  const progress = sent ? 1 : (step + 1) / (detailsStep + 2);
   const draft = wants.some((w) => WEBSITE.includes(w));
   const notes = asked.filter((q) => q.id !== "needs" && answers[q.id]?.length).map((q) => [q.label, answers[q.id].join(", ")] as [string, string]);
   const picked = bundles.find((b) => b.id === bundle);

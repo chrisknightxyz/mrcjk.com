@@ -70,8 +70,8 @@ export function HowIWork() {
   return (
     <Band id="how-it-works">
       <BandHead
-        title="Draft in 24 hours, then built and looked after"
-        intro="Your homepage draft within 24 hours. Then one fixed price, one person from start to finish, and one monthly fee once you're live."
+        title="How it works"
+        intro="One person. One fixed price."
       />
       <div className="grid grid-cols-[minmax(0,1fr)] border-t border-ink/5 lg:grid-cols-2 lg:divide-x lg:divide-ink/5">
         <div className="hidden p-4 lg:block">

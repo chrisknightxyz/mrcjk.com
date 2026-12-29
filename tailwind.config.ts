@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Tokens follow the ElevenLabs benchmark: near-white warm canvas, achromatic
-// palette, whisper-level layered shadows, pill buttons. Colours are CSS
+// Near-black canvas, white ink and greys, hairlines and pill buttons; light mode swaps them. Colours are CSS
 // variables (globals.css) so light and dark mode swap in one place.
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -22,7 +21,7 @@ export default {
         danger: token("danger"),
       },
       fontFamily: {
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },

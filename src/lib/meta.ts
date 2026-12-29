@@ -8,7 +8,7 @@ export function pageMeta({ title, description, path, share = title }: { title: s
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { siteName: site.name, locale: "en_GB", type: "website", url: path, title: share, description, images },
+    openGraph: { siteName: site.name, locale: "en_US", type: "website", url: path, title: share, description, images },
     twitter: { card: "summary_large_image", title: share, description, images: ["/og.jpg"] },
   };
 }

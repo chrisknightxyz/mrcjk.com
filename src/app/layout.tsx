@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { CalModal } from "@/components/cal-modal";
 import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
@@ -7,8 +7,8 @@ import { contact, site } from "@/content/site";
 import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
-const display = Geist({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--font-display" });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// One grotesque for everything. Headings and text share the file; only the size changes.
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-US" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Marks JavaScript as available (so scroll reveals only hide what they can show again), sets the theme, and closes the phone menu when one of its links is tapped. */}
+        {/* Marks JavaScript as available (so scroll reveals only hide what they can show again), sets the theme (dark unless the visitor picked light), and closes the phone menu when one of its links is tapped. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "var d=document.documentElement;d.classList.add('js');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('details[open] a');if(a)a.closest('details').removeAttribute('open')});try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark')}catch(e){}",
+              "var d=document.documentElement;d.classList.add('js');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('details[open] a');if(a)a.closest('details').removeAttribute('open')});try{var t=localStorage.getItem('theme');if(t!=='light')d.classList.add('dark')}catch(e){d.classList.add('dark')}",
           }}
         />
       </head>
