@@ -33,6 +33,26 @@ export const projects = [
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 
+// The prices that sentences on the site quote. Every other price is on its service or bundle below.
+export const quoted = {
+  website: 1950,
+  website10: 3500,
+  care: 129,
+  seoSetup: 950,
+  profile: 399,
+  searchGrowth: 750,
+  aiPlan: 1500,
+  automation: 2500,
+  automationMonthly: 300,
+  receptionist: 500,
+  receptionistMonthly: 199,
+  ai: 7500,
+  aiMonthly: 750,
+  launch: 2900,
+  growMonthly: 799,
+};
+const $ = (n: number) => `$${n.toLocaleString("en-US")}`;
+
 export type Plan = {
   id: string;
   name: string;
@@ -56,28 +76,28 @@ export const plans: Plan[] = [
   {
     id: "build",
     name: "Website",
-    price: 999,
-    prefix: "from",
+    price: quoted.website,
+    prefix: "",
     period: "one-off",
     blurb: "A custom website that turns visitors into calls, bookings and enquiries.",
     features: [
       "Homepage draft in 24 hours",
-      "Custom, not a template",
-      "Built for every phone",
-      "Loads fast",
-      "Ready for Google and AI",
-      "Click-to-call and forms",
+      `Up to 5 pages, or up to 10 for ${$(quoted.website10)}`,
+      "Custom design, not a template",
+      "Every word written for you",
+      "Contact form and click-to-call",
+      "One booking or payment link",
       "Yours to keep",
     ],
-    cta: "Build my website",
-    note: "Pay after your first draft",
+    cta: "Choose Website",
+    note: "Half on approving the draft, half before launch",
     need: "New website",
     href: "/start?need=New%20website",
   },
   {
     id: "care",
     name: "Hosting and care",
-    price: 99,
+    price: quoted.care,
     prefix: "",
     period: "a month",
     blurb: "Everything that keeps your site online, safe and working. Handled for you.",
@@ -95,48 +115,93 @@ export const plans: Plan[] = [
   },
   {
     id: "ai",
-    name: "AI for your business",
-    price: 4999,
+    name: "AI transformation",
+    price: quoted.ai,
     prefix: "from",
-    period: "one-off",
+    period: `then ${$(quoted.aiMonthly)} a month`,
     blurb: "I add AI to how your business runs, so you and your team get more done and save money.",
-    features: [
-      "A review of how you work",
-      "AI assistants for your team",
-      "Automated follow-ups",
-      "AI receptionist and chat",
-      "Training for your team",
-    ],
+    features: ["A review of how you work", "Up to 3 jobs automated", "AI assistants for your team", "Training for your team", "Looked after every month"],
     cta: "Book a call",
-    note: "Scoped on a call, then £399 a month",
-    need: "AI for my business",
+    note: "Price agreed before any work starts",
+    need: "AI transformation",
     href: contact.calUrl,
   },
   {
     id: "aiplan",
     name: "AI plan",
-    price: 995,
+    price: quoted.aiPlan,
     prefix: "",
     period: "one-off",
     blurb: "A review of how your business runs, and a written plan for where AI saves you time and money.",
-    features: ["How you work, reviewed", "Where AI pays, in order", "Costs and timings", "Taken off a full AI build"],
+    features: ["How you work, reviewed", "Where AI pays, in order", "Costs and timings", "Taken off the price of a build"],
     cta: "Add to basket",
     note: "No call needed",
-    need: "AI for my business",
+    need: "AI transformation",
     href: "/services?add=ai-plan#services",
+  },
+  {
+    id: "automation",
+    name: "One automation",
+    price: quoted.automation,
+    prefix: "from",
+    period: `then ${$(quoted.automationMonthly)} a month`,
+    blurb: "One job that eats your week, done for you: quotes, invoices, chasing, filing or reports.",
+    features: ["One job, start to finish", "Connected to your tools", "Checked and fixed every month", "Yours, not rented back to you"],
+    cta: "Add to basket",
+    note: "Price agreed before any work starts",
+    need: "Automation",
+    href: "/services?add=one-automation#services",
   },
   {
     id: "receptionist",
     name: "AI receptionist",
-    price: 149,
+    price: quoted.receptionist,
     prefix: "",
-    period: "a month",
+    period: `then ${$(quoted.receptionistMonthly)} a month`,
     blurb: "Answers every call as your business, 24/7, books into your calendar and texts back missed calls.",
-    features: ["Answers as your business", "Books into your calendar", "Texts back missed calls", "Monthly report", "No contract"],
+    features: ["Answers as your business", "Books into your calendar", "Texts back missed calls", "Calls reviewed, with changes made", "Monthly report"],
     cta: "Add to basket",
-    note: "Plus £999 setup",
-    need: "AI for my business",
+    note: "Cancel any time",
+    need: "Automation",
     href: "/services?add=ai-receptionist#services",
+  },
+  {
+    id: "launch",
+    name: "Launch",
+    price: quoted.launch,
+    prefix: "",
+    period: "one-off",
+    blurb: `A website that's set up to be found from day one. ${$(quoted.website + quoted.seoSetup + quoted.profile)} bought separately.`,
+    features: [
+      "Everything in Website",
+      "AEO and SEO setup",
+      "Google Business Profile setup",
+      "Calls and forms tracked",
+      "A written before and after",
+    ],
+    cta: "Choose Launch",
+    note: "Half on approving the draft, half before launch",
+    need: "New website",
+    href: "/start?services=Website%20build%7CAEO%20and%20SEO%20setup%7CGoogle%20Business%20Profile%20setup&bundle=launch",
+  },
+  {
+    id: "grow",
+    name: "Launch and grow",
+    price: quoted.launch,
+    prefix: "",
+    period: `then ${$(quoted.growMonthly)} a month`,
+    blurb: `Launch, then looked after and improved every month. The monthly part is ${$(quoted.care + quoted.searchGrowth)} bought separately.`,
+    features: [
+      "Everything in Launch",
+      "Hosting and care",
+      "Monthly work on Google, Maps and AI search",
+      "Reviews asked for and answered",
+      "Monthly report",
+    ],
+    cta: "Choose Launch and grow",
+    note: "Monthly part starts at launch. Cancel any time",
+    need: "New website",
+    href: "/start?services=Website%20build%7CAEO%20and%20SEO%20setup%7CGoogle%20Business%20Profile%20setup%7CHosting%20and%20care%7CSearch%20growth&bundle=launch-and-grow",
   },
 ];
 
@@ -186,7 +251,7 @@ export const aiAssistants: LogoId[] = ["chatgpt", "claude", "gemini", "perplexit
 
 // The catalogue, grouped by category in this order, with every price on the site. The basket on
 // /services adds these up and /api/checkout charges them, so this list is the one source of truth.
-// once: one-off (or setup) in pounds; monthly: per month, renewing until cancelled; from: the
+// once: one-off (or setup) in US dollars; monthly: per month, renewing until cancelled; from: the
 // starting price for a standard job; call: scoped on a call, so it isn't sold online.
 export type Service = {
   title: string;
@@ -197,72 +262,54 @@ export type Service = {
   monthly?: number;
   from?: boolean;
   call?: string;
-  // Starts with a request, never paid online first: the website is paid for once the draft is
-  // approved, hosting starts when the site is live, and a "from" price isn't final until it's agreed.
+  // Starts with a request, never paid online first: the website is paid for in halves, on approving
+  // the draft and before launch, hosting starts when the site is live, and a "from" price isn't final until it's agreed.
   request?: boolean;
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Your homepage draft in 24 hours", category: "Website and hosting", logos: ["figma", "google"], once: 999, from: true, request: true },
-  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: 99, request: true },
-  { title: "Local SEO", body: "Monthly work on your Google and Maps ranking", category: "Search", logos: ["google", "googlemaps"], monthly: 399 },
-  { title: "Google Business Profile", body: "Set up right: details, photos and hours", category: "Search", logos: ["google", "googlemaps"], once: 249 },
-  { title: "Analytics and tracking", body: "Track calls, forms and sales", category: "Search", logos: ["googleanalytics"], once: 249 },
-  { title: "AEO", body: "Monthly work so AI assistants can recommend you", category: "AI search", logos: aiAssistants, monthly: 299 },
-  { title: "AI visibility check", body: "What AI assistants say about you, in writing", category: "AI search", logos: aiAssistants, once: 149 },
-  { title: "Google Ads", body: "Ads for people searching now; spend paid to Google", category: "Ads", logos: ["googleads"], once: 249, monthly: 299 },
-  { title: "Meta Ads", body: "Facebook and Instagram; spend paid to Meta", category: "Ads", logos: ["meta", "instagram"], once: 249, monthly: 299 },
-  { title: "ChatGPT Ads", body: "New: ads in ChatGPT; spend paid to OpenAI", category: "Ads", logos: ["chatgpt"], once: 249, monthly: 299 },
-  { title: "Reviews and reputation", body: "More reviews, better replies", category: "Marketing", logos: ["google", "trustpilot", "tripadvisor"], monthly: 99 },
-  { title: "Social media management", body: "Posts and replies, handled", category: "Marketing", logos: ["instagram", "meta", "tiktok"], monthly: 399 },
-  { title: "Email newsletters", body: "Emails that bring customers back", category: "Marketing", logos: ["mailchimp"], monthly: 199 },
-  { title: "Branding and identity", body: "Logo, colours and tone of voice", category: "Marketing", logos: ["figma"], once: 495, from: true, request: true },
-  { title: "Photo and video", body: "Shot at your business", category: "Marketing", logos: ["instagram", "tiktok", "youtube"], call: "Quoted on a call" },
-  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", logos: ["shopify"], once: 1999, from: true, request: true },
-  { title: "Online booking", body: "Fresha, Booksy, OpenTable and more", category: "Integrations", logos: ["fresha", "booksy", "opentable"], once: 249 },
-  { title: "Online payments", body: "Stripe, Square, SumUp and more", category: "Integrations", logos: ["stripe", "square", "sumup"], once: 249 },
-  { title: "Online ordering", body: "Deliveroo, Uber Eats, Just Eat and more", category: "Integrations", logos: ["deliveroo", "ubereats", "justeat"], once: 249 },
-  { title: "AI plan", body: "Where AI saves you time, in writing; taken off a full AI build", category: "AI", logos: ["chatgpt", "claude", "gemini"], once: 995 },
-  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: 999, monthly: 149 },
-  { title: "Website chat and lead capture", body: "Answers visitors, qualifies them and books calls", category: "AI", logos: ["chatgpt", "claude", "googlecalendar"], once: 499, monthly: 79 },
-  { title: "Quote and invoice automation", body: "Same-day quotes, chased, then invoiced", category: "AI", logos: ["chatgpt", "zapier", "stripe"], once: 1495, monthly: 99 },
-  { title: "AI admin automation", body: "Rekeying, chasing, filing and reports, removed", category: "AI", logos: ["zapier", "googlecalendar", "whatsapp"], call: "From £1,495, quoted on a call" },
-  { title: "AI training", body: "Half a day with your team, plus a follow-up", category: "AI", logos: ["chatgpt", "claude", "gemini"], once: 695 },
-  { title: "AI for your business", body: "Assistants, automation and training for your team", category: "AI", logos: ["chatgpt", "claude", "gemini", "grok"], call: "From £4,999, then £399 a month" },
+  { title: "Website build", body: `Up to 5 pages, with your homepage draft in 24 hours. Up to 10 pages is ${$(quoted.website10)}`, category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, request: true },
+  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true },
+  { title: "AEO and SEO setup", body: "Up to 10 pages set up for Google and AI, with tracking and a written before and after", category: "Search", logos: aiAssistants, once: quoted.seoSetup },
+  { title: "Google Business Profile setup", body: "Claimed or repaired: details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
+  { title: "AI visibility check", body: "What AI assistants say about you, in writing; taken off the setup", category: "Search", logos: aiAssistants, once: 299 },
+  { title: "Search growth", body: "Monthly work on Google, Maps, AI search and your reviews", category: "Search", logos: ["google", "googlemaps", "chatgpt"], monthly: quoted.searchGrowth, request: true },
+  { title: "AI plan", body: "Where AI saves you time, in writing; taken off the price of a build", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: quoted.aiPlan },
+  { title: "One automation", body: "One job done for you: quotes, invoices, chasing, filing or reports", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, monthly: quoted.automationMonthly, from: true, request: true },
+  { title: "AI receptionist", body: "Answers calls and books, 24/7, with calls reviewed every month", category: "AI and automation", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: quoted.receptionist, monthly: quoted.receptionistMonthly, request: true },
+  { title: "AI transformation", body: "Up to 3 jobs automated, assistants and training for your team", category: "AI and automation", logos: ["chatgpt", "claude", "gemini", "grok"], once: quoted.ai, monthly: quoted.aiMonthly, from: true, request: true },
+  { title: "AI training", body: "Half a day with your team, for up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1250 },
+  { title: "Website chat", body: "Answers visitors, qualifies them and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 600, monthly: 99, request: true },
+  { title: "Ads", body: "Google, Meta or ChatGPT. Price per platform; spend paid to them", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 500, monthly: 600, request: true },
+  { title: "Branding", body: "Logo, colours and tone of voice", category: "Extras", logos: ["figma"], once: 950, from: true, request: true },
+  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3500, from: true, request: true },
+  { title: "Connect a tool", body: "One booking, payment or ordering tool, connected to your site", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 349 },
 ];
 
-// Bundles: several services for less than their parts. Picking one ticks what it includes.
+// Packages: several services for less than their parts. Picking one ticks what it includes.
 export type Bundle = { id: string; name: string; blurb: string; includes: string[]; once: number; monthly: number; call?: string };
 
+const launch = ["Website build", "AEO and SEO setup", "Google Business Profile setup"];
 export const bundles: Bundle[] = [
   {
-    id: "get-found",
-    name: "Get found",
-    blurb: "A website, looked after, with monthly work on your Google and Maps ranking.",
-    includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile"],
-    once: 999,
-    monthly: 449,
+    id: "launch",
+    name: "Launch",
+    blurb: "A website of up to 5 pages, set up for Google and AI, with your Google Business Profile done.",
+    includes: launch,
+    once: quoted.launch,
+    monthly: 0,
   },
   {
-    id: "get-leads",
-    name: "Get leads",
-    blurb: "Get found, plus AI search, Google Ads and an AI receptionist for every call. One setup fee covers it all.",
-    includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile", "AEO", "Google Ads", "AI receptionist"],
-    once: 999,
-    monthly: 999,
-  },
-  {
-    id: "everything",
-    name: "Everything",
-    blurb: "AI across your business, your website, SEO and AEO, and Google, Meta and ChatGPT Ads.",
-    includes: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile", "AEO", "Google Ads", "Meta Ads", "ChatGPT Ads", "AI for your business"],
-    once: 4999,
-    monthly: 1999,
-    call: "From £4,999, then from £1,999 a month",
+    id: "launch-and-grow",
+    name: "Launch and grow",
+    blurb: "Launch, then hosting and care, and monthly work on Google, Maps, AI search and your reviews.",
+    includes: [...launch, "Hosting and care", "Search growth"],
+    once: quoted.launch,
+    monthly: quoted.growMonthly,
   },
 ];
 
-// A link-safe id for a service, used in basket links such as /services?add=local-seo,aeo.
+// A link-safe id for a service, used in basket links such as /services?add=ai-plan,connect-a-tool.
 export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 // Booking, ordering and payment tools that businesses already use, by kind of business.
@@ -432,8 +479,8 @@ export const steps = [
     body: "I design your homepage, written for your business, and send it to you within 24 hours.",
   },
   {
-    title: "Approve and pay",
-    body: "Approve the draft, pay the fixed price, and I finish the rest.",
+    title: "Approve and pay half",
+    body: "Approve the draft, pay half the fixed price, and I finish the rest.",
   },
   {
     title: "Connect your tools",
@@ -441,15 +488,15 @@ export const steps = [
   },
   {
     title: "Tune for Google and AI",
-    body: "Speed, SEO and AEO, checked page by page, so Google and AI assistants know what you do and where.",
+    body: "Speed and the SEO and AEO basics, checked page by page, so Google and AI assistants know what you do and where.",
   },
   {
     title: "Go live",
-    body: "Your domain connected, SSL switched on and every page tested. Then your site goes live.",
+    body: "Every page tested and your domain connected. You pay the second half, and your site goes live.",
   },
   {
     title: "Looked after, monthly",
-    body: "Hosting, updates and fixes, plus a monthly SEO and AEO report. Cancel any time.",
+    body: "Hosting, updates and fixes, plus a monthly report. Cancel any time.",
   },
 ];
 
@@ -465,27 +512,27 @@ export const audiences = [
 ];
 
 // Questions about the extra services; the homepage leaves these to /services.
-export const servicesFaq = (q: string) => /AEO|SEO|other services|ad spend|ad accounts|ChatGPT Ads|bundle|automations/.test(q);
+export const servicesFaq = (q: string) => /AEO|SEO|other services|ad spend|ad accounts|ChatGPT Ads|package|automations/.test(q);
 
 export const faqs = [
   {
     q: "What happens after I send my request?",
-    a: "I design your homepage and send you the draft within 24 hours. You approve it, pay, and I finish and launch your website.",
+    a: "I design your homepage and send you the draft within 24 hours. You approve it and pay half, I finish your website, and you pay the other half before it goes live.",
   },
   {
     q: "When do I pay?",
-    a: "For your website, after you've approved your first draft, with hosting starting when your site goes live. For other services, once we've agreed what you need and the price. Monthly services renew each month until you cancel. No VAT to add.",
+    a: "For your website, half once you've approved your homepage draft and half before launch, with hosting starting when your site goes live. For other services, once we've agreed what you need and the price. Prices are in US dollars. Monthly services renew each month until you cancel. No VAT to add.",
   },
   {
     q: "How fast is it?",
     a: "Your homepage draft arrives within 24 hours. Once you approve it, you get a go-live date with your fixed price. Bigger sites, with extra pages, online booking or a shop, take longer.",
   },
   {
-    q: "Why does it say “from £999”?",
-    a: "£999 covers a focused website for most small businesses. If you need more, like extra pages, online booking or a shop, I'll give you a fixed price with your draft, before you pay anything.",
+    q: `What do I get for ${$(quoted.website)}?`,
+    a: `A custom website of up to 5 pages: design, copy, a contact form, click-to-call and one booking or payment link. Up to 10 pages is ${$(quoted.website10)}. If you need more, like a shop, I'll give you a fixed price with your draft, before you pay anything.`,
   },
   {
-    q: "What do I get for £99 a month?",
+    q: `What do I get for ${$(quoted.care)} a month?`,
     a: "Hosting, an SSL certificate, security updates and fixes, and a monthly report on how you're doing on Google and in AI answers.",
   },
   {
@@ -498,11 +545,11 @@ export const faqs = [
   },
   {
     q: "How is that different from SEO?",
-    a: "SEO, or search engine optimisation, helps you rank on Google and Google Maps. AEO helps you appear in AI answers. They work together, and every website I build is set up for both.",
+    a: "SEO, or search engine optimisation, helps you rank on Google and Google Maps. AEO helps you appear in AI answers. They work together. Every website I build has the basics of both; the AEO and SEO setup adds the check, the tracking and a written before and after.",
   },
   {
     q: "How are the other services priced?",
-    a: "Every price is on the services page. Tick what you want and the total adds up as you go, then send your request. Photo and video and custom AI work are quoted on a call.",
+    a: "Every price is on the services page, in US dollars. Tick what you want and the total adds up as you go, then send your request. Where a price says “from”, I confirm it before any work starts.",
   },
   {
     q: "Where does my ad spend go?",
@@ -521,8 +568,8 @@ export const faqs = [
     a: "Yes. The automations, chat and receptionist set up for you are yours, not rented back to you. Where one runs on a third-party tool, like a phone or calendar service, that tool has its own fee and I'll name it before you buy.",
   },
   {
-    q: "What's in a bundle?",
-    a: "Several services for less than buying them one by one. Get found is your website, hosting, local SEO and Google Business Profile. Get leads adds AEO, Google Ads and an AI receptionist, with the setup fees included.",
+    q: "What's in a package?",
+    a: "Several services for less than buying them one by one. Launch is a website of up to 5 pages, the AEO and SEO setup and your Google Business Profile setup. Launch and grow adds hosting and care, and monthly work on Google, Maps, AI search and your reviews.",
   },
   {
     q: "Will I own my website?",
@@ -553,7 +600,7 @@ export const questions: Question[] = [
     title: "What can I help with?",
     hint: "Choose all that apply.",
     multi: true,
-    options: ["New website", "Redesign my website", "Get found on Google", "Get recommended by AI", "Hosting and care", "AI for my business", "Something else"],
+    options: ["New website", "Redesign my website", "SEO and AEO", "Google Business Profile", "AI transformation", "Automation", "Hosting and care", "Something else"],
   },
   {
     id: "business",
@@ -565,8 +612,8 @@ export const questions: Question[] = [
     id: "budget",
     label: "Budget",
     title: "What do you want to spend to start?",
-    hint: "It helps me suggest the right size of job. Monthly costs are separate.",
-    options: ["Under £1,000", "£1,000 to £5,000", "More than £5,000", "Not sure yet"],
+    hint: "It helps me suggest the right size of job. In US dollars. Monthly costs are separate.",
+    options: ["Under $2,000", "$2,000 to $7,500", "More than $7,500", "Not sure yet"],
   },
   {
     id: "timing",

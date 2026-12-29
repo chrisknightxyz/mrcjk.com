@@ -21,8 +21,8 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
   const bundle = findBundle(bundleId);
   const lines: Line[] = [];
   if (bundle && !bundle.call) {
-    lines.push({ name: `${bundle.name} bundle`, amount: bundle.once, monthly: false, from: bundleFrom(bundle) });
-    lines.push({ name: `${bundle.name} bundle`, amount: bundle.monthly, monthly: true });
+    lines.push({ name: `${bundle.name} package`, amount: bundle.once, monthly: false, from: bundleFrom(bundle) });
+    if (bundle.monthly) lines.push({ name: `${bundle.name} package`, amount: bundle.monthly, monthly: true });
   }
   const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
   for (const title of Array.from(new Set(titles))) {
@@ -42,15 +42,14 @@ export function basketTotals(lines: Line[]) {
   return { today: lines.filter((l) => !l.monthly).reduce((n, l) => n + l.amount, 0) + monthly, monthly };
 }
 
-export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
 
-// A service's price as one short label, e.g. "£299/mo + £249 setup" or "From £999".
+// A service's price as one short label, e.g. "$500, then $199 a month" or "From $950".
 export function priceLabel(s: Service) {
   if (s.call) return s.call;
-  const monthly = s.monthly !== undefined ? `${gbp(s.monthly)}/mo` : "";
-  if (s.once !== undefined && monthly) return `${monthly} + ${gbp(s.once)} setup`;
-  if (s.once !== undefined) return `${s.from ? "From " : ""}${gbp(s.once)}`;
-  return monthly;
+  const once = s.once !== undefined ? `${s.from ? "From " : ""}${usd(s.once)}` : "";
+  const monthly = s.monthly !== undefined ? `${usd(s.monthly)} a month` : "";
+  return [once, monthly].filter(Boolean).join(", then ");
 }

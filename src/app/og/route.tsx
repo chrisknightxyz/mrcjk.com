@@ -47,7 +47,7 @@ export async function GET() {
             <span>make you money</span>
           </div>
           <div style={{ marginTop: 24, fontSize: 25, lineHeight: 1.4, color: "#4E4E4E" }}>
-            {`Your homepage draft in 24 hours. From £${build.price}, then £${care.price} a month.`}
+            {`Your homepage draft in 24 hours. From $${build.price!.toLocaleString("en-US")} USD, then $${care.price} a month.`}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: "auto" }}>
             {brands.map((src, i) => (

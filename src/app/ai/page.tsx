@@ -8,21 +8,22 @@ import { PlanCard } from "@/components/plan-card";
 import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
 import { LogoStack } from "@/components/logos";
-import { contact, plans, projects, services, slug } from "@/content/site";
+import { contact, plans, projects, services, slug, quoted } from "@/content/site";
 import { priceLabel } from "@/lib/basket";
 import { pageMeta } from "@/lib/meta";
+import { usd } from "@/lib/basket";
 
 const ai = plans.find((p) => p.id === "ai")!;
 const aiPlan = plans.find((p) => p.id === "aiplan")!;
+const automation = plans.find((p) => p.id === "automation")!;
 const receptionist = plans.find((p) => p.id === "receptionist")!;
 const privateClubs = projects.find((p) => p.name === "Private Clubs")?.url ?? "https://www.theprivateclubs.com";
-const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
-// The single AI services, beyond the three plans above.
-const addOns = services.filter((s) => s.category === "AI" && !["AI plan", "AI receptionist", "AI for your business"].includes(s.title));
+// The single AI services, beyond the four plans above.
+const addOns = services.filter((s) => s.category === "AI and automation" && !["AI plan", "One automation", "AI receptionist", "AI transformation"].includes(s.title));
 
 export const metadata: Metadata = pageMeta({
   title: "AI for your business: receptionist, chat and automation",
-  description: `AI that answers calls, books jobs and does the admin for businesses worldwide. Full builds from ${gbp(ai.price!)}, then £399 a month.`,
+  description: `AI that answers calls, books jobs and does the admin for businesses worldwide. An AI plan is ${usd(aiPlan.price!)}; full builds from ${usd(ai.price!)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
   path: "/ai",
 });
 
@@ -84,8 +85,8 @@ export default function AiPage() {
             title={<>Stop missing calls and chasing follow&#8209;ups</>}
             intro={
               <>
-                I add AI to how your business runs: answering calls, booking, follow-ups and the admin that eats your week. From{" "}
-                {gbp(ai.price!)}, then £399 a month, scoped on a call.
+                I add AI to how your business runs: answering calls, booking, follow-ups and the admin that eats your week. Start with
+                a plan for {usd(aiPlan.price!)} (USD), taken off the price of a build.
               </>
             }
             actions={<Button href={contact.calUrl}>Book a call</Button>}
@@ -148,11 +149,12 @@ export default function AiPage() {
         <Band id="pricing">
           <BandHead
             title="Start small, or go all in"
-            intro="Request the plan or the receptionist online. The full build is priced after a call. No VAT to add."
+            intro="Four steps, each worth doing on its own. All prices in US dollars (USD). No VAT to add."
           />
-          <Cells from="lg">
-            <PlanCard plan={aiPlan} href={aiPlan.href!} variant="paper" delay={0} />
-            <PlanCard plan={receptionist} href={receptionist.href!} variant="dusk" delay={80} />
+          <Cells cols={2} from="lg">
+            <PlanCard plan={aiPlan} href={aiPlan.href!} variant="dusk" delay={0} />
+            <PlanCard plan={automation} href={automation.href!} variant="paper" delay={80} />
+            <PlanCard plan={receptionist} href={receptionist.href!} variant="paper" delay={80} />
             <PlanCard plan={ai} href={contact.calUrl} variant="ember" delay={160} />
           </Cells>
         </Band>

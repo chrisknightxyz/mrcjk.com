@@ -1,30 +1,25 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { bundles, contact, faqs, plans, services, servicesFaq, site, social, type Plan } from "@/content/site";
-import { Band, BandHead, Cells, CtaBand, H2, LEAD, MUTED } from "@/components/band";
+import { plans, quoted, services, site, social } from "@/content/site";
+import { Band, BandHead, H2, LEAD } from "@/components/band";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
-import { type GradientVariant } from "@/components/gradient-art";
-import { StepAsk, StepBuild, StepPay } from "@/components/illustrations";
-import { PlanCard } from "@/components/plan-card";
-import { Reveal } from "@/components/reveal";
+import { HomeForm } from "@/components/home-form";
 import { SiteHeader } from "@/components/site-header";
-import { SectorTabs } from "@/components/sector-tabs";
-import { LogoStrip, WorkCards } from "@/components/work";
-import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
+import { LogoStrip, WorkPictures } from "@/components/work";
+import { offersJsonLd, pageMeta } from "@/lib/meta";
+import { checkoutOn } from "@/lib/stripe";
+import { usd } from "@/lib/basket";
 
 const [build, care] = plans;
-const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
 export const metadata: Metadata = pageMeta({
   title: "Websites for businesses worldwide",
   share: "Websites that make you money",
-  description: `Your homepage draft within 24 hours. From ${gbp(build.price!)} to finish and launch, then ${gbp(care.price!)} a month. You pay once you've approved the draft.`,
+  description: `Your homepage draft within 24 hours. From ${usd(build.price!)} (US dollars), then ${usd(care.price!)} a month. Pay half on approving the draft, half before launch.`,
   path: "/",
 });
 
-const planHref = (p: Plan) => p.href || `/start?need=${encodeURIComponent(p.need)}`;
-const homeFaqs = faqs.filter((f) => !servicesFaq(f.q));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -40,22 +35,20 @@ const jsonLd = {
       knowsAbout: ["Web design", "Search engine optimisation", "Answer engine optimisation"],
       hasOfferCatalog: offersJsonLd("Websites", services.filter((s) => s.category === "Website and hosting")),
     },
-    faqJsonLd(homeFaqs),
   ],
 };
 
-// Three steps, the whole offer in one line each.
-const howItWorks = [
-  { title: "Tell me about your business", body: "A few quick questions, about two minutes. No call needed." },
-  { title: "See your draft within 24 hours", body: "Your homepage, designed and written for your business, ready to look over." },
-  { title: "Approve it, pay, then go live", body: `One fixed price, from ${gbp(build.price!)}. Then ${gbp(care.price!)} a month keeps it fast, safe and found.` },
+// The five main services, in Chris's order.
+const offer = [
+  ["Website", `Designed, written and built for you. Hosting and care is ${usd(quoted.care)} a month`, `From ${usd(quoted.website)}`, "/pricing"],
+  ["AEO and SEO setup", "Found on Google and recommended by AI assistants", usd(quoted.seoSetup), "/services?add=aeo-and-seo-setup#services"],
+  ["Google Business Profile setup", "Details, photos, hours and a review link, done right", usd(quoted.profile), "/services?add=google-business-profile-setup#services"],
+  ["AI transformation", "Assistants, automation and training for your team", `From ${usd(quoted.ai)}`, "/ai"],
+  ["Automation", "One job done for you: quotes, invoices, chasing or reports", `From ${usd(quoted.automation)}`, "/ai#pricing"],
 ];
-const sellPlans = plans.filter((p) => p.id === "build" || p.id === "care");
-const planArt: GradientVariant[] = ["dusk", "paper"];
-const stepScenes = [StepAsk, StepBuild, StepPay];
 
-// The homepage sells one thing to a business owner: a website they see before they pay.
-// Everything else lives on /services, /ai and /work.
+// A quiet homepage: one line about the offer, the work, the request form and the prices.
+// How it works, example drafts and common questions are on /pricing.
 export default function HomePage() {
   return (
     <>
@@ -63,179 +56,71 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        {/* Hero: the offer on the left, the person behind it on the right. */}
-        <Band className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
-          <div className="flex flex-col justify-center px-5 pb-12 pt-14 sm:px-8 lg:py-20">
-            <h1 className="rise">
-              <span className="block text-[14px] text-muted sm:text-[15px]">Websites for businesses worldwide</span>{" "}
-              <span className="mt-3 block font-display text-[36px] font-light leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">Websites that make you money</span>
-            </h1>
-            <p className={`rise mt-5 max-w-md [animation-delay:120ms] ${LEAD}`}>
-              I&apos;m Chris. Tell me about your business and I&apos;ll send your homepage draft within 24 hours. Your website is
-              from {gbp(build.price!)} to finish and launch, then {gbp(care.price!)} a month. You pay once you&apos;ve approved the draft.
-            </p>
-            <div className="rise mt-8 flex flex-wrap gap-3 [animation-delay:240ms]">
-              <Button href="/start">Build my website</Button>
-              <Button href={contact.calUrl} variant="secondary">
-                Book a call
-              </Button>
-            </div>
-            <ul className="rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted [animation-delay:360ms] max-sm:[&>li:nth-child(3)]:hidden">
-              {["Draft in 24 hours", "Fixed price", "One person, start to finish"].map((t) => (
-                <li key={t} className="flex items-center gap-2 whitespace-nowrap">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-ink">
-                    <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {t}
-                </li>
-              ))}
-            </ul>
+        <Band className="px-5 pb-20 pt-24 sm:px-8 lg:pb-32 lg:pt-44">
+          <h1 className="rise">
+            <span className="block text-[14px] text-muted sm:text-[15px]">Websites for businesses worldwide</span>{" "}
+            <span className="mt-4 block max-w-[13ch] text-balance font-display text-[44px] font-light leading-[1.05] tracking-[-0.03em] sm:text-[64px] lg:text-[80px]">
+              Websites that make you money
+            </span>
+          </h1>
+          <p className={`rise mt-7 max-w-md [animation-delay:120ms] ${LEAD}`}>Your homepage draft within 24 hours. Pay half when you approve it, half before launch.</p>
+          <div className="rise mt-8 [animation-delay:240ms]">
+            <Button href="/start">Build my website</Button>
           </div>
-          <div className="p-3 sm:p-4">
-            <div className="relative h-full overflow-hidden rounded-[20px] bg-stone ring-[0.5px] ring-ink/10">
-              <Image
-                src="/chris-knight.jpg"
-                alt="Chris Knight"
-                width={1518}
-                height={1012}
-                priority
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="h-full min-h-[22rem] w-full object-cover object-[50%_20%] mix-blend-multiply dark:mix-blend-normal dark:brightness-[.82] dark:contrast-[1.05]"
-              />
-              <div className="theme-light absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 text-[#000] shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_8px_24px_rgba(30,20,10,0.12)] backdrop-blur sm:left-auto sm:max-w-xs">
-                <span className="min-w-0">
-                  <span className="block text-[15px]">Chris Knight</span>
-                  <span className="block text-[13px] text-body">Designer and developer</span>
-                </span>
-                <a href="/work" className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-surface px-4 text-[13px] text-ink hover:bg-line">
-                  My work
+        </Band>
+
+        <Band id="work" className="px-5 py-14 sm:px-8 lg:py-20">
+          <div className="mb-10 flex items-center justify-between gap-4 lg:mb-14">
+            <h2 className={H2}>Recent work</h2>
+            <Button href="/work" variant="secondary">
+              See all
+            </Button>
+          </div>
+          <WorkPictures />
+        </Band>
+
+        <LogoStrip link={false} />
+
+        {/* The request form, one question at a time, ending with prices. */}
+        <Band id="start" className="grid grid-cols-[minmax(0,1fr)] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:py-28">
+          <div>
+            <p className={H2}>Start your website</p>
+            <p className={`mt-4 max-w-sm ${LEAD}`}>A few short questions, then your price. About two minutes.</p>
+            <div className="mt-10 flex items-center gap-4 max-lg:hidden">
+              <Image src="/chris-knight.jpg" alt="" width={1518} height={1012} sizes="150px" className="h-14 w-14 rounded-full object-cover object-[50%_10%]" />
+              <p className="text-[15px]">
+                Chris Knight
+                <span className="block text-muted">Designer and developer</span>
+              </p>
+            </div>
+          </div>
+          <HomeForm checkout={checkoutOn()} />
+        </Band>
+
+        <Band id="prices">
+          <BandHead title="Services and prices" intro="All prices in US dollars (USD). No VAT to add." />
+          <ul className="px-5 pb-6 sm:px-8">
+            {offer.map(([name, line, price, href]) => (
+              <li key={name} className="border-t border-ink/10">
+                <a href={href} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-6 sm:py-7">
+                  <span className="text-[18px]">
+                    <span className="group-hover:underline group-hover:underline-offset-4">{name}</span>
+                    <span className="block text-[15px] text-muted">{line}</span>
+                  </span>
+                  <span className="font-display text-[24px] font-light tracking-[-0.02em] sm:text-[30px]">{price}</span>
                 </a>
-              </div>
-            </div>
-          </div>
-        </Band>
-
-        {/* The brands, straight under the hero as on elevenlabs.io. */}
-        <LogoStrip />
-
-        {/* How it works, in three steps, each with its screen. */}
-        <Band id="how-it-works">
-          <BandHead
-            title="How it works"
-            intro={`Your homepage draft within 24 hours, then one fixed price, from ${gbp(build.price!)}, to finish and launch.`}
-            action={<Button href="/start">Build my website</Button>}
-          />
-          <Cells from="lg">
-            {howItWorks.map((s, i) => {
-              const Scene = stepScenes[i];
-              return (
-                <Reveal key={s.title} delay={i * 80} className="flex flex-col p-3 sm:p-4">
-                  <div className="grid min-h-[220px] place-items-center rounded-2xl bg-stone px-4 py-8 lg:aspect-[4/3] ring-[0.5px] ring-ink/10">
-                    <Scene />
-                  </div>
-                  <div className="px-2 pb-6 pt-5 sm:px-4">
-                    <p className="text-[14px] tabular-nums text-muted">0{i + 1}</p>
-                    <h3 className="mt-1 text-[16px] leading-6">{s.title}</h3>
-                    <p className={`mt-1 ${MUTED}`}>{s.body}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </Cells>
-        </Band>
-
-        {/* What your draft looks like: an example homepage for each kind of business. */}
-        <Band>
-          <BandHead
-            title="What your draft looks like"
-            intro="A homepage written for your business, your city and your customers. These are examples; yours is written for your business."
-          />
-          <SectorTabs />
-        </Band>
-
-        {/* Proof: live websites. */}
-        <Band id="work">
-          <BandHead
-            title="Recent websites"
-            intro="Live sites, designed by me. Open any of them."
-            action={
-              <Button href="/work" variant="secondary">
-                See all my work
-              </Button>
-            }
-          />
-          <WorkCards />
-        </Band>
-
-        {/* Pricing: the website and its upkeep. */}
-        <Band id="pricing">
-          <BandHead
-            title={
-              <>
-                From {gbp(build.price!)} to build,
-                <br />
-                {gbp(care.price!)} a month to run
-              </>
-            }
-            intro="You pay for your website after approving the first draft, and hosting starts when you go live."
-          />
-          <Cells cols={2}>
-            {sellPlans.map((plan, i) => (
-              <PlanCard key={plan.id} plan={plan} href={planHref(plan)} variant={planArt[i]} delay={i * 80} />
+              </li>
             ))}
-          </Cells>
-          <p className="border-t border-ink/5 px-5 py-6 text-center text-[14px] leading-6 text-muted sm:px-8">
-            No VAT to add. Need more?{" "}
-            <a href="/services" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
-              Add SEO, ads and booking →
+          </ul>
+          <div className="px-5 pb-16 text-[16px] sm:px-8 lg:pb-24">
+            <a href="/services#services" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-muted">
+              Every service and price
             </a>
-            {" "}
-            <span className="px-1 max-sm:hidden">·</span>{" "}
-            <a href="/services?bundle=get-found#services" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
-              Bundles from {gbp(bundles[0].monthly)} a month, plus setup →
-            </a>
-            {" "}
-            <span className="px-1 max-sm:hidden">·</span>{" "}
-            <a href="/ai" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
-              AI for your business, from £4,999, then £399 a month →
-            </a>
-          </p>
-        </Band>
-
-        {/* FAQ */}
-        <Band id="faq" className="grid gap-8 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pb-[120px] lg:pt-[160px]">
-          <div>
-            <h2 className={H2}>
-              Frequently
-              <br />
-              asked questions
-            </h2>
-          </div>
-          <div>
-            {homeFaqs.map((f) => (
-              <details key={f.q} className="group border-b border-dashed border-ink/15">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px]">
-                  {f.q}
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition group-open:rotate-180">
-                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </summary>
-                <p className={`pb-5 pr-10 ${MUTED}`}>{f.a}</p>
-              </details>
-            ))}
           </div>
         </Band>
-
-        <CtaBand title="Start your website in two minutes">
-          <Button href={contact.calUrl} variant="secondary">
-            Book a call
-          </Button>
-          <Button href="/start">Build my website</Button>
-        </CtaBand>
       </main>
 
       <Footer />
-
     </>
   );
 }

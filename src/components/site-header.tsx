@@ -7,8 +7,8 @@ const links = [
   ["Work", "/work"],
   ["Services", "/services"],
   ["AI", "/ai"],
-  ["Pricing", "/#pricing"],
-  ["FAQ", "/#faq"],
+  ["Pricing", "/pricing"],
+  ["FAQ", "/pricing#faq"],
 ];
 
 // The header on every page: the wordmark and section links, a menu on phones, the theme switch and Book a call.

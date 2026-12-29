@@ -3,8 +3,8 @@ import { Button } from "@/components/button";
 import { GradientArt, type GradientVariant } from "@/components/gradient-art";
 import { Reveal } from "@/components/reveal";
 import type { Plan } from "@/content/site";
+import { usd } from "@/lib/basket";
 
-const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
 function Check() {
   return (
@@ -29,7 +29,7 @@ export function PlanCard({ plan, href, variant, delay }: { plan: Plan; href: str
             ) : (
               <>
                 {plan.prefix && <span className="text-[15px]">{plan.prefix}</span>}
-                <span className="font-display text-[36px] font-light leading-none tracking-[-0.02em] sm:text-[48px]">{gbp(plan.price)}</span>
+                <span className="font-display text-[36px] font-light leading-none tracking-[-0.02em] sm:text-[48px]">{usd(plan.price)}</span>
                 <span className="text-[15px]">{plan.period}</span>
               </>
             )}

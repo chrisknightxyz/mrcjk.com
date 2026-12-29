@@ -1,4 +1,3 @@
-import { AskAi } from "@/components/ask-ai";
 import { Wordmark } from "@/components/wordmark";
 import { contact, mailto, projects, site, social } from "@/content/site";
 
@@ -30,7 +29,7 @@ export function Footer() {
         { label: "Work", href: "/work" },
         { label: "Services", href: "/services" },
         { label: "AI for your business", href: "/ai" },
-        { label: "Pricing", href: "/#pricing" },
+        { label: "Pricing", href: "/pricing" },
         { label: "Build my website", href: "/start" },
         { label: "Privacy", href: "/privacy" },
       ],
@@ -59,7 +58,6 @@ export function Footer() {
           ))}
         </div>
         <div className="flex flex-col gap-5 border-t border-ink/5 px-5 py-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pb-24">
-          <AskAi />
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
