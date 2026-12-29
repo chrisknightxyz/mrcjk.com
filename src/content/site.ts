@@ -5,7 +5,7 @@ export const site = {
   name: "Chris Knight",
   url: "https://www.mrcjk.com",
   email: "chris@mrcjk.com",
-  location: "United Kingdom",
+  serves: "Worldwide",
 };
 
 // The other ways to reach Chris, offered beside the form and when it can't send.
@@ -221,7 +221,7 @@ export const services: Service[] = [
   { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", logos: ["shopify"], once: 1999, from: true, request: true },
   { title: "Online booking", body: "Fresha, Booksy, OpenTable and more", category: "Integrations", logos: ["fresha", "booksy", "opentable"], once: 249 },
   { title: "Online payments", body: "Stripe, Square, SumUp and more", category: "Integrations", logos: ["stripe", "square", "sumup"], once: 249 },
-  { title: "Online ordering", body: "Deliveroo, Uber Eats and Just Eat", category: "Integrations", logos: ["deliveroo", "ubereats", "justeat"], once: 249 },
+  { title: "Online ordering", body: "Deliveroo, Uber Eats, Just Eat and more", category: "Integrations", logos: ["deliveroo", "ubereats", "justeat"], once: 249 },
   { title: "AI plan", body: "Where AI saves you time, in writing; taken off a full AI build", category: "AI", logos: ["chatgpt", "claude", "gemini"], once: 995 },
   { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: 999, monthly: 149 },
   { title: "Website chat and lead capture", body: "Answers visitors, qualifies them and books calls", category: "AI", logos: ["chatgpt", "claude", "googlecalendar"], once: 499, monthly: 79 },
@@ -265,7 +265,7 @@ export const bundles: Bundle[] = [
 // A link-safe id for a service, used in basket links such as /services?add=local-seo,aeo.
 export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-// Booking, ordering and payment tools that local businesses already use, by kind of business.
+// Booking, ordering and payment tools that businesses already use, by kind of business.
 // Logos are each brand's own icon (public/integrations); they show what I can connect, not a partnership.
 export type Tool = { name: string; url: string; logo: string };
 const tool = (name: string, url: string, logo: string): Tool => ({ name, url, logo: `/integrations/${logo}` });
@@ -482,7 +482,7 @@ export const faqs = [
   },
   {
     q: "Why does it say “from £999”?",
-    a: "£999 covers a focused website for most local businesses. If you need more, like extra pages, online booking or a shop, I'll give you a fixed price with your draft, before you pay anything.",
+    a: "£999 covers a focused website for most small businesses. If you need more, like extra pages, online booking or a shop, I'll give you a fixed price with your draft, before you pay anything.",
   },
   {
     q: "What do I get for £99 a month?",
@@ -514,7 +514,7 @@ export const faqs = [
   },
   {
     q: "What are ChatGPT Ads?",
-    a: "Ads shown in ChatGPT, labelled and kept separate from its answers, open to UK businesses since mid 2026. They're new, so I'd start with a small budget alongside Google, and see what they bring before spending more.",
+    a: "Ads shown in ChatGPT, labelled and kept separate from its answers. They're new and not open in every country yet, so I check yours first. I'd start with a small budget alongside Google, and see what they bring before spending more.",
   },
   {
     q: "Do I own the automations?",

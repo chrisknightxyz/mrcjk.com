@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
+const PAGES = ["/", "/services", "/ai", "/work", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
@@ -73,7 +73,7 @@ test("every internal link goes somewhere", async ({ page, request }) => {
 });
 
 // The accessibility check can't judge text over a gradient, so this measures the pixels behind it.
-for (const path of ["/pricing", "/ai"]) {
+for (const path of ["/", "/ai"]) {
   test(`white text on coloured art is readable in light: ${path}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
@@ -103,7 +103,7 @@ for (const path of ["/pricing", "/ai"]) {
 
 test("own title or not, example screens stay whole on narrow phones", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/pricing", "/services", "/ai"]) {
+  for (const path of ["/", "/services", "/ai"]) {
     await page.goto(path);
     for (const width of [320, 330, 360, 768]) {
       await page.setViewportSize({ width, height: 900 });

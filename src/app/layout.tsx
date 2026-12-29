@@ -4,7 +4,6 @@ import { CalModal } from "@/components/cal-modal";
 import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
 import { contact, site } from "@/content/site";
-import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
 const display = Geist({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--font-display" });
@@ -44,14 +43,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         {children}
         {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
-        <StartModal checkout={checkoutOn()} />
+        <StartModal />
         <CalModal />
-        {/* WhatsApp on every page but the homepage on desktop (smaller screens have it in the menu), after the floating voice-chat button on elevenlabs.io. */}
+        {/* WhatsApp on every page on desktop (smaller screens have it in the menu), after the floating voice-chat button on elevenlabs.io. */}
         <a
           href={`https://wa.me/${contact.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="whatsapp fixed bottom-5 right-5 z-10 hidden items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_12px_32px_rgba(30,20,10,0.14)] transition hover:-translate-y-0.5 lg:flex"
+          className="fixed bottom-5 right-5 z-10 hidden items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_12px_32px_rgba(30,20,10,0.14)] transition hover:-translate-y-0.5 lg:flex"
         >
           <span className="orb h-9 w-9 rounded-full" />
           Chat on WhatsApp

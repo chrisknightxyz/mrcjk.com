@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { isEmail } from "@/lib/is-email";
+import { countries, flag } from "@/lib/countries";
 import { fullPhone } from "@/lib/phone";
 import { contact, mailto } from "@/content/site";
 import { track } from "@/lib/track";
@@ -28,7 +29,7 @@ export const EMPTY: Details = { business: "", town: "", name: "", email: "", cod
 const FIELD = "ring-1 ring-inset ring-ink/20 outline-none transition placeholder:text-muted focus:ring-2 focus:ring-ink";
 const ERRORS: Record<string, string> = {
   business: "Add your business name.",
-  town: "Add your town or city.",
+  town: "Add your city and country.",
   name: "Add your name.",
   email: "Add an email address I can reply to, like name@example.com.",
 };
@@ -78,7 +79,7 @@ export function RequestForm({
     `Hi Chris, I'm ${form.name}.`,
     "",
     `Business: ${form.business}`,
-    `Town: ${form.town || "-"}`,
+    `Location: ${form.town || "-"}`,
     `Looking for: ${services.join(", ")}`,
     ...notes.map(([k, v]) => `${k}: ${v}`),
     `Email: ${form.email}`,
@@ -176,7 +177,7 @@ export function RequestForm({
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label="Business name" name="business" maxLength={120} value={form.business} onChange={set("business")} error={errors.business} autoComplete="organization" required />
-        <Field label="Town or city" name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="address-level2" required={draft} />
+        <Field label="City and country" name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="off" required={draft} />
         <Field label="Your name" name="name" maxLength={100} value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
         <Field label="Email" name="email" maxLength={200} type="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" autoCapitalize="none" spellCheck={false} required />
         <PhoneField code={form.code} onCode={(code) => onDetails({ ...form, code })} value={form.phone} onChange={set("phone")} />
@@ -259,24 +260,8 @@ function Field({ label, error, required, className = "", ...props }: { label: st
   );
 }
 
-// Calling codes, the UK first. The visitor picks one; it's sent with the number.
-const codes = [
-  ["GB", "+44"],
-  ["IE", "+353"],
-  ["US", "+1"],
-  ["CA", "+1"],
-  ["AU", "+61"],
-  ["FR", "+33"],
-  ["DE", "+49"],
-  ["ES", "+34"],
-  ["IT", "+39"],
-  ["NL", "+31"],
-  ["AE", "+971"],
-  ["ZA", "+27"],
-  ["IN", "+91"],
-  ["TH", "+66"],
-] as const;
-const flag = (cc: string) => String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0)));
+const countryName = new Intl.DisplayNames(["en"], { type: "region" });
+const codes = countries.map((c) => ({ ...c, name: countryName.of(c.cc) ?? c.cc })).sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 function PhoneField({ code, onCode, ...props }: { code: string; onCode: (v: string) => void } & React.InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -286,19 +271,18 @@ function PhoneField({ code, onCode, ...props }: { code: string; onCode: (v: stri
         Phone<span className="text-muted"> (optional)</span>
       </label>
       <div className={`flex h-11 items-center rounded-xl bg-card ${FIELD} focus-within:ring-2 focus-within:ring-ink`}>
-        <select
-          aria-label="Country code"
-          value={code}
-          onChange={(e) => onCode(e.target.value)}
-          className="h-full shrink-0 cursor-pointer appearance-none rounded-l-xl bg-transparent pl-4 pr-2 text-[16px] outline-none focus-visible:underline"
-        >
-          {codes.map(([cc, dial]) => (
-            <option key={cc} value={`${cc} ${dial}`}>
-              {flag(cc)} {dial}
-            </option>
-          ))}
-          <option value="Other">Other</option>
-        </select>
+        {/* The list names every country; closed, it shows just the flag and code. */}
+        <span className="relative flex h-full shrink-0 items-center rounded-l-xl pl-4 pr-2 text-[16px] focus-within:underline">
+          <span aria-hidden="true">{code === "Other" ? code : `${flag(code.slice(0, 2))} ${code.slice(3)}`}</span>
+          <select aria-label="Country code" value={code} onChange={(e) => onCode(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer text-[16px] text-ink opacity-0 [&>option]:bg-card">
+            {codes.map(({ cc, dial, name }) => (
+              <option key={cc} value={`${cc} ${dial}`}>
+                {name} ({dial})
+              </option>
+            ))}
+            <option value="Other">Other</option>
+          </select>
+        </span>
         <span aria-hidden="true" className="h-6 w-px bg-ink/10" />
         <input {...props} id={id} name="phone" type="tel" maxLength={30} autoComplete="tel-national" className="h-full min-w-0 flex-1 rounded-r-xl bg-transparent px-3 text-[16px] outline-none" />
       </div>

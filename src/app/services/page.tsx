@@ -13,7 +13,7 @@ import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Services and prices: websites, SEO, ads and AI",
-  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI for UK local businesses, with prices.",
+  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI for businesses worldwide, with prices.",
   path: "/services",
 });
 

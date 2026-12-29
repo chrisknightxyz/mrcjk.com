@@ -18,7 +18,7 @@ const sections: [string, string[]][] = [
   [
     "What I collect",
     [
-      "When you send a request: your business name, name, email, your answers and the services you picked, and, if you add them, your town, phone number and website.",
+      "When you send a request: your business name, name, email, your answers and the services you picked, and, if you add them, your city and country, phone number and website.",
       "Requests are kept in a database run by Upstash and emailed to me by Resend. Bookings are handled by Cal.com, and payments by Stripe. I never see your card details. The site is hosted by Vercel, and my email is with Google. If you message me on WhatsApp, WhatsApp handles it. Some of these companies store data outside the UK.",
       "When you buy online: your name, email, phone number and business name, what you bought and whether it was paid.",
       "To stop spam, the site counts requests from each connection for a short time, and confirmation emails to each address for a day, using scrambled codes instead of your IP or email address.",

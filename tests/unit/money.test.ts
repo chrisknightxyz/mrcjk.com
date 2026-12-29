@@ -487,9 +487,21 @@ describe("phone numbers", () => {
     ["IT +39", "06 1234 5678", "+39 06 1234 5678"],
     ["GB +44", "447700900123", "+447700900123"],
     ["Other", "512 345 678", "512 345 678"],
+    ["US +1", "1 (415) 555-0100", "+1 (415) 555-0100"],
+    ["US +1", "(415) 555-0100", "+1 (415) 555-0100"],
+    ["AU +61", "0412 345 678", "+61 412 345 678"],
+    ["CI +225", "07 12 34 56 78", "+225 07 12 34 56 78"],
+    ["KZ +7", "8 701 123 4567", "+7 701 123 4567"],
+    ["HU +36", "06 20 123 4567", "+36 20 123 4567"],
     ["GB +44", " ", ""],
   ])("%s %s", async (country, typed, want) => {
     expect((await import("@/lib/phone")).fullPhone(country, typed)).toBe(want);
+  });
+});
+
+describe("starting country", () => {
+  it.each([[["en-US", "en"], "US +1"], [["pt-BR"], "BR +55"], [["zh-Hant-TW"], "TW +886"], [["en"], "GB +44"], [["en-ZZ", "fr-FR"], "FR +33"]])("%s", async (languages, want) => {
+    expect((await import("@/lib/countries")).likelyCode(languages)).toBe(want);
   });
 });
 

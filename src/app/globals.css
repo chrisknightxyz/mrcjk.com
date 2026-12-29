@@ -57,11 +57,6 @@ body {
   @apply bg-canvas font-sans tracking-body text-ink antialiased transition-colors duration-300;
 }
 
-/* The homepage stays one quiet screen: no floating button. */
-body:has([data-quiet]) .whatsapp {
-  display: none;
-}
-
 summary::-webkit-details-marker {
   display: none;
 }

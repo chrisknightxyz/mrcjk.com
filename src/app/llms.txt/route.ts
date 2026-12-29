@@ -8,7 +8,7 @@ export function GET() {
   const [build, care] = plans;
   const text = `# ${site.name} (MRCJK)
 
-> ${site.name} designs, builds and looks after websites for UK local businesses: trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. One person, start to finish. A website is from ${gbp(build.price!)} one-off, then ${gbp(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays once they've approved it. The finished website takes longer than 24 hours.
+> ${site.name} designs, builds and looks after websites for businesses worldwide, including trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. Prices are in pounds sterling (GBP). One person, start to finish. A website is from ${gbp(build.price!)} one-off, then ${gbp(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays once they've approved it. The finished website takes longer than 24 hours.
 
 ## How to buy
 - Request a website: ${site.url}/start (a few questions, about two minutes, no payment)
@@ -17,8 +17,7 @@ export function GET() {
 - WhatsApp: +${contact.whatsapp}
 
 ## Pages
-- [Start](${site.url}/): the request form
-- [Website pricing](${site.url}/pricing): the website offer, how it works and common questions
+- [Websites and pricing](${site.url}/): the website offer
 - [Services](${site.url}/services): every service with its price
 - [AI for your business](${site.url}/ai): AI receptionist, website chat, automation and training
 - [Work](${site.url}/work): recent websites, past work and press

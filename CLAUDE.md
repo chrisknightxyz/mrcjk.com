@@ -1,6 +1,6 @@
 # mrcjk.com
 
-Next.js 15 site for Chris Knight's web design business, hosted on Vercel. A push to `main` goes live, so work on a branch and ask Chris first.
+Next.js 15 site for Chris Knight's web design business, for businesses worldwide, hosted on Vercel. A push to `main` goes live, so work on a branch and ask Chris first.
 
 - Prices, services and copy: `src/content/site.ts`. UK English, pounds.
 - Enquiries: `src/app/api/enquiry` saves, emails Chris, then confirms to the visitor (`src/lib/enquiries.ts`). It only says "sent" if the enquiry was saved or emailed. `/api/cron/enquiries` retries failed emails.

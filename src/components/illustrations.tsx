@@ -67,7 +67,7 @@ export function StepBuild() {
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
-        <span className="ml-2 mr-auto font-mono text-[9px] text-muted">yourbusiness.co.uk</span>
+        <span className="ml-2 mr-auto font-mono text-[9px] text-muted">yourbusiness.com</span>
         <Example />
       </div>
       <div className="px-4 pb-4 pt-3">
@@ -183,7 +183,7 @@ export function StepLive() {
           <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
           <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
-        yourbusiness.co.uk
+        yourbusiness.com
       </p>
       <p className="mt-4 flex items-center gap-2 text-sm font-medium">
         <span className="relative flex h-2 w-2">
@@ -210,16 +210,16 @@ export function GoogleResult() {
         plumber near me
       </p>
       <div className="mt-5">
-        <p className="text-xs text-muted">yourbusiness.co.uk</p>
-        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Same-day plumbers in Manchester | Your Business</p>
-        <p className="mt-1 text-xs leading-relaxed text-body">Fixed prices, no call-out fee. Boilers, leaks and bathrooms across Manchester. Call now.</p>
+        <p className="text-xs text-muted">yourbusiness.com</p>
+        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Same-day plumbers in Sydney | Your Business</p>
+        <p className="mt-1 text-xs leading-relaxed text-body">Fixed prices, no call-out fee. Boilers, leaks and bathrooms across Sydney. Call now.</p>
         <p className="mt-2 text-xs text-muted">
           <span className="text-[#f2a600]">★★★★★</span> 4.9 · Example
         </p>
       </div>
       <div className="mt-5 border-t border-black/5 pt-5">
-        <p className="text-xs text-muted">another-plumber.co.uk</p>
-        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Plumbers in Greater Manchester</p>
+        <p className="text-xs text-muted">another-plumber.com</p>
+        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Plumbers in Greater Sydney</p>
         <p className="mt-1 text-xs leading-relaxed text-body">Heating and plumbing services. Contact us for a quote.</p>
       </div>
     </div>
@@ -325,7 +325,7 @@ export function AiAnswer() {
   return (
     <div className={`${card} mx-auto w-full max-w-xl p-5 sm:p-6`}>
       <p className="ml-auto w-fit rounded-2xl rounded-br-md bg-surface px-4 py-2.5 text-sm text-body">
-        Who&apos;s the best plumber in Manchester?
+        Who&apos;s the best plumber in Sydney?
       </p>
       <div className="mt-4 flex gap-3">
         <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f39a4c] via-[#b98bb0] to-[#6f8fe0]">
@@ -336,11 +336,11 @@ export function AiAnswer() {
         <div className="text-sm leading-relaxed">
           <p>
             For fast, reliable call-outs, I&apos;d recommend <span className="font-medium">Your Business</span>. They cover
-            all of Manchester, answer quickly and list clear prices on their website.
+            all of Sydney, answer quickly and list clear prices on their website.
           </p>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
             Sources
-            <span className="rounded-full bg-surface px-2.5 py-1 text-ink">yourbusiness.co.uk</span>
+            <span className="rounded-full bg-surface px-2.5 py-1 text-ink">yourbusiness.com</span>
             <span className="rounded-full bg-surface px-2.5 py-1 text-ink">Google reviews</span>
           </p>
         </div>

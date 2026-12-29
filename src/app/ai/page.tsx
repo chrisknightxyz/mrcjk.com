@@ -22,7 +22,7 @@ const addOns = services.filter((s) => s.category === "AI" && !["AI plan", "AI re
 
 export const metadata: Metadata = pageMeta({
   title: "AI for your business: receptionist, chat and automation",
-  description: `AI that answers calls, books jobs and does the admin for UK local businesses. Full builds from ${gbp(ai.price!)}, then £399 a month.`,
+  description: `AI that answers calls, books jobs and does the admin for businesses worldwide. Full builds from ${gbp(ai.price!)}, then £399 a month.`,
   path: "/ai",
 });
 

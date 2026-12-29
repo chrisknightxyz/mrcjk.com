@@ -17,7 +17,7 @@ export type Enquiry = {
   phone: string;
   website: string;
   business: string;
-  town: string;
+  town: string; // city and country
   services: string[];
   bundle: string | null;
   notes: Row[];
@@ -84,7 +84,7 @@ export function ownerRows(e: Enquiry): Row[] {
   const monthly = lines.filter((l) => l.monthly).reduce((n, l) => n + l.amount, 0);
   return [
     ["Business", e.business],
-    ["Town", e.town || "-"],
+    ["Location", e.town || "-"],
     ["Name", e.name],
     ["Email", e.email],
     ["Phone", e.phone || "-"],

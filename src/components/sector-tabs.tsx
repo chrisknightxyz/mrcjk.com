@@ -9,13 +9,13 @@ const tileArt: GradientVariant[] = ["dusk", "ocean", "ember"];
 // the sectors as a list on the left, the matching site in a panel on the right.
 // The same seven kinds of business, in the same order, as the integrations below.
 const sectors = [
-  { name: "Restaurants and cafés", biz: "Morning Room", line: "Menus, table bookings and delivery, so people book before they arrive.", tag: "Café · Bristol", title: "Breakfast, brunch and proper coffee", ctas: ["Book a table", "See the menu"], tiles: ["Breakfast", "Lunch", "Coffee"] },
-  { name: "Gyms and studios", biz: "Northside Gym", line: "Timetables and class booking, so new members sign up online.", tag: "Gym · Manchester", title: "Classes that fit your week", ctas: ["Book a class", "Timetable"], tiles: ["Strength", "Yoga", "Spin"] },
+  { name: "Restaurants and cafés", biz: "Morning Room", line: "Menus, table bookings and delivery, so people book before they arrive.", tag: "Café · Melbourne", title: "Breakfast, brunch and proper coffee", ctas: ["Book a table", "See the menu"], tiles: ["Breakfast", "Lunch", "Coffee"] },
+  { name: "Gyms and studios", biz: "Northside Gym", line: "Timetables and class booking, so new members sign up online.", tag: "Gym · Toronto", title: "Classes that fit your week", ctas: ["Book a class", "Timetable"], tiles: ["Strength", "Yoga", "Spin"] },
   { name: "Nails and beauty", biz: "Polished", line: "Treatments, prices and online booking, so your diary fills itself.", tag: "Nail salon · London", title: "Nails, brows and lashes, done right", ctas: ["Book online", "Prices"], tiles: ["Gel nails", "Brows", "Lashes"] },
-  { name: "Barbers", biz: "Sharp Cuts", line: "Prices, walk-in times and booking, so chairs stay full.", tag: "Barber · Liverpool", title: "Sharp cuts, walk-ins welcome", ctas: ["Book online", "Prices"], tiles: ["Cuts", "Beards", "Kids"] },
-  { name: "Clinics and health", biz: "Move Physio", line: "Treatments and appointments, so patients book without calling.", tag: "Physio · Brighton", title: "Back on your feet, faster", ctas: ["Book now", "Treatments"], tiles: ["Sports", "Back pain", "Rehab"] },
+  { name: "Barbers", biz: "Sharp Cuts", line: "Prices, walk-in times and booking, so chairs stay full.", tag: "Barber · New York", title: "Sharp cuts, walk-ins welcome", ctas: ["Book online", "Prices"], tiles: ["Cuts", "Beards", "Kids"] },
+  { name: "Clinics and health", biz: "Move Physio", line: "Treatments and appointments, so patients book without calling.", tag: "Physio · Singapore", title: "Back on your feet, faster", ctas: ["Book now", "Treatments"], tiles: ["Sports", "Back pain", "Rehab"] },
   { name: "Trades", biz: "Dale Plumbing", line: "Click-to-call and quote requests, so jobs come straight to your phone.", tag: "Plumbing · Manchester", title: "Same-day plumbers, across Manchester", ctas: ["Call now", "Get a quote"], tiles: ["Boilers", "Leaks", "Bathrooms"] },
-  { name: "Shops", biz: "Bloom & Co", line: "Products, opening hours and delivery, so people buy or visit.", tag: "Florist · York", title: "Fresh flowers, delivered today", ctas: ["Shop now", "Visit us"], tiles: ["Bouquets", "Weddings", "Plants"] },
+  { name: "Shops", biz: "Bloom & Co", line: "Products, opening hours and delivery, so people buy or visit.", tag: "Florist · Dublin", title: "Fresh flowers, delivered today", ctas: ["Shop now", "Visit us"], tiles: ["Bouquets", "Weddings", "Plants"] },
 ];
 
 export function SectorTabs() {
