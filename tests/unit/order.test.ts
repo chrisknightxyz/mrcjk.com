@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bundles, questions, services } from "@/content/site";
-import { findService } from "@/lib/basket";
+import { basketLines, findService } from "@/lib/basket";
 import { budgetLimit, bundleFor, suggest, unpriced } from "@/lib/order";
 
 describe("prices in the start flow", () => {
@@ -19,17 +19,22 @@ describe("prices in the start flow", () => {
     expect(new Set([...core, ...more]).size).toBe(core.length + more.length);
   });
   it("uses a bundle only when it covers everything and costs less", () => {
-    expect(bundleFor(["Website build", "Hosting and care"])).toBeUndefined();
-    expect(bundleFor(suggest(["New website", "SEO and AEO", "Google Business Profile"]).core)?.id).toBe("launch");
+    expect(bundleFor(["Website build", "Hosting and maintenance"])).toBeUndefined();
+    expect(bundleFor(suggest(["New website", "Google Business Profile"]).core)).toBeUndefined();
+    expect(bundleFor(["Website build", "Google Business Profile setup", "Hosting and maintenance", "Search growth"])?.id).toBe("launch-and-grow");
+  });
+  it("never charges for AEO and SEO on top of a new website", () => {
+    expect(suggest(["New website", "SEO and AEO"]).core).toEqual(["Website build", "Hosting and maintenance"]);
+    expect(basketLines(["Website build", "AEO and SEO setup"]).map((l) => l.name)).toEqual(["Website build"]);
   });
   it("reads the budget answers", () => {
     expect(questions.find((q) => q.id === "budget")!.options.map(budgetLimit)).toEqual([2000, 7500, undefined, undefined]);
   });
-  it("sells a package for less than its parts", () => {
+  it("never sells a package for more than its parts", () => {
     for (const b of bundles) {
       const parts = b.includes.map((t) => findService(t)!);
-      expect(b.once).toBeLessThan(parts.reduce((n, s) => n + (s.once ?? 0), 0));
-      if (b.monthly) expect(b.monthly).toBeLessThan(parts.reduce((n, s) => n + (s.monthly ?? 0), 0));
+      expect(b.once).toBeLessThanOrEqual(parts.reduce((n, s) => n + (s.once ?? 0), 0));
+      if (b.monthly) expect(b.monthly).toBeLessThanOrEqual(parts.reduce((n, s) => n + (s.monthly ?? 0), 0));
     }
   });
   it("only takes payment first for work with a fixed price and scope", () => {

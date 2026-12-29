@@ -18,7 +18,7 @@ const order = (page: Page) => page.getByRole("button", { name: "Order", exact: t
 async function toDetails(page: Page) {
   await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Under $2,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).click();
   await order(page).click();
@@ -26,7 +26,7 @@ async function toDetails(page: Page) {
 }
 async function fill(page: Page) {
   await page.getByLabel("Business name").fill("Dale & Sons");
-  await page.getByLabel("City and country").fill("Leeds, UK");
+  await page.getByLabel("City and state").fill("Leeds, UK");
   await page.getByLabel("Your name").fill("Sam Dale");
   await page.getByLabel("Email").fill("sam@example.com");
 }
@@ -42,7 +42,7 @@ test("a website request reaches Chris and is confirmed", async ({ page }) => {
   await expect(page.getByText("I've emailed you a confirmation")).toBeVisible();
   const [mail] = await ownerMail(page);
   expect(mail.subject).toBe("Website request: Dale & Sons");
-  expect(mail.text).toContain("Business: Trades");
+  expect(mail.text).toContain("Business: Home services");
   expect(mail.text).toContain("Budget: Under $2,000");
   expect((await state(page)).emails.map((e) => e.to)).toEqual(["chris@mrcjk.com", "sam@example.com"]);
 });
@@ -56,7 +56,7 @@ test.describe("from another country", () => {
     await expect(code).toHaveValue("AU +61");
     await code.selectOption({ label: "Brazil (+55)" });
     await fill(page);
-    await page.getByLabel("City and country").fill("São Paulo, Brazil");
+    await page.getByLabel("City and state").fill("São Paulo, Brazil");
     await page.locator('[name="phone"]').fill("11 91234 5678");
     await send(page).click();
     await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
@@ -68,22 +68,21 @@ test.describe("from another country", () => {
 
 test("the homepage form goes from questions to prices and an order", async ({ page }) => {
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "Build my website" }).click();
+  await page.locator("main").getByRole("link", { name: "Build my website" }).first().click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "What can I help with?" })).toBeInViewport();
   await page.getByRole("button", { name: "SEO and AEO" }).click();
   await page.getByRole("button", { name: "Google Business Profile" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Under $2,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).click();
-  await expect(page.getByText("$2,900, then $129 a month")).toBeVisible();
-  await expect(page.getByText("Launch package")).toBeVisible();
+  await expect(page.getByText("$1,698, then $129 a month")).toBeVisible();
   // An extra is offered, never ticked for them.
   const extra = page.getByRole("checkbox", { name: /Connect a tool/ });
   await expect(extra).not.toBeChecked();
   await extra.click();
-  await expect(page.getByText("$3,249, then $129 a month")).toBeVisible();
+  await expect(page.getByText("$2,047, then $129 a month")).toBeVisible();
   await expect(page.getByText("over the $2,000 you had in mind")).toBeVisible();
   await order(page).click();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeInViewport();
@@ -91,30 +90,30 @@ test("the homepage form goes from questions to prices and an order", async ({ pa
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeInViewport();
   const [mail] = await ownerMail(page);
-  for (const t of ["Website build", "Connect a tool", "Launch", "Budget: Under $2,000"]) expect(mail.text).toContain(t);
+  for (const t of ["Website build", "Connect a tool", "Budget: Under $2,000"]) expect(mail.text).toContain(t);
 });
 
 test("choosing a package goes to a short brief", async ({ page }) => {
   await page.goto("/pricing");
-  await page.getByRole("link", { name: "Choose Launch", exact: true }).click();
-  await expect(page.getByText("You picked: Launch package")).toBeVisible();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("link", { name: "Choose Website", exact: true }).click();
+  await expect(page.getByText("You picked: Website package")).toBeVisible();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await fill(page);
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  expect((await ownerMail(page))[0].text).toContain("$2,900 one-off (US dollars)");
+  expect((await ownerMail(page))[0].text).toContain("from $1,299 one-off, $129 a month (US dollars)");
 });
 
 test("automation is priced beside a website", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Automation" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Not sure yet" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await expect(page.getByRole("checkbox", { name: /AI receptionist/ })).not.toBeChecked();
-  await expect(page.getByText("From $4,450, then $429 a month")).toBeVisible();
+  await expect(page.getByText("From $3,799, then $429 a month")).toBeVisible();
   await order(page).click();
   await fill(page);
   await send(page).click();
@@ -127,7 +126,7 @@ test("something without a price goes straight to the details", async ({ page }) 
   await page.getByRole("button", { name: "New website" }).click();
   await page.getByRole("button", { name: "Something else" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Not sure yet" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
@@ -145,7 +144,7 @@ test("someone buying the AI plan isn't promised a homepage", async ({ page }) =>
   await expect(basket.getByText("AI plan")).toBeVisible();
   await basket.getByRole("link", { name: "Send my request" }).click();
   await expect(page.getByText("You picked: AI plan")).toBeVisible();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await page.getByLabel("Business name").fill("Dale & Sons");
   await page.getByLabel("Your name").fill("Sam Dale");
@@ -168,7 +167,7 @@ test("starting prices say From in the basket", async ({ page }) => {
   const basket = page.locator("#basket");
   await expect(basket.getByRole("listitem").filter({ hasText: "Shopify store" })).toContainText("From $3,500");
   await expect(basket.getByRole("listitem").filter({ hasText: "AI training" })).not.toContainText("From");
-  await expect(basket.getByText("From $6,700")).toBeVisible();
+  await expect(basket.getByText("From $6,049")).toBeVisible();
 });
 
 test("the basket survives a refresh, leaving and coming back", async ({ page }) => {
@@ -255,7 +254,7 @@ test("double clicks on a slow connection send one request", async ({ page }) => 
   await page.goto("/work");
   await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Trades" }).dblclick();
+  await page.getByRole("button", { name: "Home services" }).dblclick();
   await expect(page.getByText("Question 3 of 4")).toBeVisible();
   await page.getByRole("button", { name: "Under $2,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).dblclick();
@@ -271,7 +270,7 @@ test("missing details are named and focused", async ({ page }) => {
   await toDetails(page);
   await send(page).click();
   await expect(page.getByText("Add your business name.")).toBeVisible();
-  await expect(page.getByText("Add your city and country.")).toBeVisible();
+  await expect(page.getByText("Add your city and state.")).toBeVisible();
   await expect(page.getByLabel("Business name")).toBeFocused();
   const [bar, field] = await Promise.all([page.getByRole("dialog").locator("header").boundingBox(), page.getByText("Business name", { exact: true }).boundingBox()]);
   expect(field!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
@@ -309,7 +308,7 @@ test("the whole request works by keyboard", async ({ page, isMobile }) => {
   };
   await press("Build my website", "link");
   await press("Continue");
-  await press("Trades");
+  await press("Home services");
   await expect(page.getByText("Question 3 of 4")).toBeVisible();
   await press("Under $2,000");
   await press("As soon as possible");
@@ -350,7 +349,7 @@ test("adding from another page keeps what was already picked", async ({ page }) 
   await expect(basket.getByText("AI receptionist", { exact: true })).toBeVisible();
   await expect(basket.getByText("Website chat", { exact: true })).toBeVisible();
   await expect(basket.getByText("Website build")).toHaveCount(0);
-  await page.goto("/services?bundle=launch");
+  await page.goto("/services?bundle=website");
   await expect(basket.getByText("AI receptionist", { exact: true })).toBeVisible();
 });
 
@@ -375,7 +374,7 @@ test("the basket empties once it's paid for or sent, and only then", async ({ pa
 
   await page.goto("/services?add=ai-plan");
   await page.locator("#basket").getByRole("link", { name: "Send my request" }).click();
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await page.getByLabel("Business name").fill("Dale & Sons");
   await page.getByLabel("Your name").fill("Sam Dale");
@@ -417,7 +416,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
   expect(await walk("Tab", 45)).toEqual([]);
   expect(await walk("Shift+Tab", 40)).toEqual([]);
   await page.goto("/start?services=AI%20plan");
-  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await send(page).focus();
   expect(await walk("Shift+Tab", 8)).toEqual([]);

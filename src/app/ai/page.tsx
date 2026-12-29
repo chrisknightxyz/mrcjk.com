@@ -23,14 +23,14 @@ const addOns = services.filter((s) => s.category === "AI and automation" && !["A
 
 export const metadata: Metadata = pageMeta({
   title: "AI for your business: receptionist, chat and automation",
-  description: `AI that answers calls, books jobs and does the admin for businesses worldwide. An AI plan is ${usd(aiPlan.price!)}; full builds from ${usd(ai.price!)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
+  description: `AI that answers calls, books jobs and does the admin for US businesses. An AI plan is ${usd(aiPlan.price!)}; full builds from ${usd(ai.price!)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
   path: "/ai",
 });
 
 const steps = [
-  { title: "A review of how you work", body: "We go through your week: calls, bookings, admin, follow-ups. I find where AI saves the most time." },
-  { title: "AI set up where it pays", body: "Assistants for your team, an AI receptionist and chat, and the admin that should run itself." },
-  { title: "Your team trained", body: "Everyone knows how to use it on day one, and I stay on hand while it beds in." },
+  { title: "Find the busywork", body: "I review how you work." },
+  { title: "Automate it", body: "Calls, booking, follow-ups and admin." },
+  { title: "Train your team", body: "Ready to use on day one." },
 ];
 
 // One line drawing per step, after the three benefit columns on elevenlabs.io. They draw in on scroll.
@@ -82,11 +82,10 @@ export default function AiPage() {
         <Band>
           <PageHero
             eyebrow="AI for your business"
-            title={<>Stop missing calls and chasing follow&#8209;ups</>}
+            title={<>Let AI do the busywork</>}
             intro={
               <>
-                I add AI to how your business runs: answering calls, booking, follow-ups and the admin that eats your week. Start with
-                a plan for {usd(aiPlan.price!)} (USD), taken off the price of a build.
+                It answers calls, books jobs and follows up. Start with a plan for {usd(aiPlan.price!)} (USD).
               </>
             }
             actions={<Button href={contact.calUrl}>Book a call</Button>}
@@ -103,7 +102,7 @@ export default function AiPage() {
         </Band>
 
         <Band>
-          <BandHead title="How it works" intro="Three steps, with the price agreed before any work starts." />
+          <BandHead title="How it works" intro="You approve the price first." />
           <Cells>
             {steps.map((s, i) => {
               const Drawing = drawings[i];
@@ -123,7 +122,7 @@ export default function AiPage() {
         <Band>
           <BandHead
             title="See it working"
-            intro="The AI assistant I built for Private Clubs answers members' questions and recommends clubs."
+            intro="I built this assistant for Private Clubs."
             action={
               <Button href={privateClubs} variant="secondary">
                 Try it on Private Clubs ↗
@@ -149,7 +148,7 @@ export default function AiPage() {
         <Band id="pricing">
           <BandHead
             title="Start small, or go all in"
-            intro="Four steps, each worth doing on its own. All prices in US dollars (USD). No VAT to add."
+            intro="Prices in US dollars (USD)."
           />
           <Cells cols={2} from="lg">
             <PlanCard plan={aiPlan} href={aiPlan.href!} variant="dusk" delay={0} />
@@ -161,7 +160,7 @@ export default function AiPage() {
 
         {/* One piece at a time: each goes into the basket on /services, or to a call if it needs scoping. */}
         <Band>
-          <BandHead title="Or add one piece" intro="Each of these works on its own. You own what's set up, with no contract on the monthly part." />
+          <BandHead title="Or add one piece" intro="You own it. No contracts." />
           <ul className="border-t border-ink/5">
             {addOns.map((s) => (
               <li key={s.title} className="border-b border-ink/5 last:border-0">
@@ -191,7 +190,7 @@ export default function AiPage() {
           </ul>
         </Band>
 
-        <CtaBand title="Find out where AI saves you time">
+        <CtaBand title="Get your time back">
           <Button href="/start" variant="secondary">
             Build my website
           </Button>

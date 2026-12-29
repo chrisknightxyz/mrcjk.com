@@ -101,10 +101,10 @@ export function OrderStep({
         {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {usd(limit)} you had in mind. Untick anything that can wait.</p>}
         <p className="mt-2 text-[14px] text-muted">
           {payNow
-            ? `${usd(today)} today${monthly ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD), no VAT to add.`
+            ? `${usd(today)} today${monthly ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
             : website
-              ? "US dollars (USD), no VAT to add. No payment now: for your website, half once you've approved the draft and half before launch."
-              : "US dollars (USD), no VAT to add. No payment now."}
+              ? "US dollars (USD). No payment now: for your website, half once you've approved the draft and half before launch."
+              : "US dollars (USD). No payment now."}
         </p>
       </div>
       {status === "error" && (

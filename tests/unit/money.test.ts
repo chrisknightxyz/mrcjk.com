@@ -282,9 +282,9 @@ describe("enquiry", () => {
 
   it("carries the bundle and its price", async () => {
     setup(EMAIL);
-    await enquire({ ...good, services: ["Website build", "Hosting and care", "AEO and SEO setup", "Google Business Profile setup"], bundle: "launch" });
-    expect(toOwner()[0].text).toContain("Package: Launch");
-    expect(toOwner()[0].text).toContain("$2,900 one-off, $129 a month (US dollars)");
+    await enquire({ ...good, services: ["Website build", "Hosting and maintenance"], bundle: "website" });
+    expect(toOwner()[0].text).toContain("Package: Website");
+    expect(toOwner()[0].text).toContain("from $1,299 one-off, $129 a month (US dollars)");
   });
 });
 
@@ -326,7 +326,7 @@ describe("checkout", () => {
     expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
     expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "125000", "line_items[0][price_data][currency]": "usd" });
   });
-  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "launch" }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
+  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "website" }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
     setup(PAY);
     expect((await pay(body)).status).toBe(409);
     expect(f.state.checkouts).toHaveLength(0);
@@ -586,7 +586,7 @@ describe("phone numbers", () => {
 });
 
 describe("starting country", () => {
-  it.each([[["en-US", "en"], "US +1"], [["pt-BR"], "BR +55"], [["zh-Hant-TW"], "TW +886"], [["en"], "GB +44"], [["en-ZZ", "fr-FR"], "FR +33"]])("%s", async (languages, want) => {
+  it.each([[["en-US", "en"], "US +1"], [["pt-BR"], "BR +55"], [["zh-Hant-TW"], "TW +886"], [["en"], "US +1"], [["en-ZZ", "fr-FR"], "FR +33"]])("%s", async (languages, want) => {
     expect((await import("@/lib/countries")).likelyCode(languages)).toBe(want);
   });
 });

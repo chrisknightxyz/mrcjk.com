@@ -8,7 +8,7 @@ export function GET() {
   const [build, care] = plans;
   const text = `# ${site.name} (MRCJK)
 
-> ${site.name} designs, builds and looks after websites for businesses worldwide, including trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. Prices are in US dollars (USD). One person, start to finish. A website of up to 5 pages is ${usd(build.price!)} one-off, then ${usd(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays half once they've approved it and half before launch. The finished website takes longer than 24 hours.
+> ${site.name} designs, builds and looks after AEO and SEO optimized websites for businesses across the US, including home services, dentists, law firms, med spas, salons, restaurants, gyms and stores. Prices are in US dollars (USD). One person, start to finish. A website of up to 5 pages, with SEO and AEO included, is from ${usd(build.price!)}, then ${usd(care.price!)} a month for hosting and maintenance. The homepage draft arrives within 24 hours of a request, and the customer pays half once they've approved it and half before launch. The finished website takes longer than 24 hours.
 
 ## How to buy
 - Request a website: ${site.url}/start (a few questions, about two minutes, no payment)

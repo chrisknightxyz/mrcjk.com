@@ -39,7 +39,7 @@ export function StepChoose() {
 
 // Step one on the homepage: the start flow's first question, answered.
 export function StepAsk() {
-  const options = ["Barbers", "Plumbers", "Cafés"];
+  const options = ["Roofers", "Dentists", "Law firms"];
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
       <p className={label}>
@@ -71,11 +71,11 @@ export function StepBuild() {
         <Example />
       </div>
       <div className="px-4 pb-4 pt-3">
-        <p className="text-[9px] text-muted">Plumbing · Manchester</p>
-        <p className="mt-1 font-display text-lg font-light leading-tight tracking-[-0.02em]">Same-day plumbers, across Manchester</p>
+        <p className="text-[9px] text-muted">Plumbing · Austin, TX</p>
+        <p className="mt-1 font-display text-lg font-light leading-tight tracking-[-0.02em]">Same-day plumbers in Austin</p>
         <div className="mt-3 flex flex-wrap gap-1.5 whitespace-nowrap">
           <span className="rounded-full bg-ink px-2.5 py-1 text-[9px] text-white">Call now</span>
-          <span className="rounded-full px-2.5 py-1 text-[9px] shadow-card">Get a quote</span>
+          <span className="rounded-full px-2.5 py-1 text-[9px] shadow-card">Get an estimate</span>
         </div>
       </div>
     </div>
@@ -86,7 +86,7 @@ export function StepGrow() {
   const rows = [
     ["Google position", "#4", "#1"],
     ["AI mentions", "2", "7"],
-    ["Enquiries", "14", "31"],
+    ["Leads", "14", "31"],
   ];
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
@@ -126,7 +126,7 @@ export function StepPay() {
 }
 
 export function StepConnect() {
-  const tools = ["Online booking", "Card payments", "WhatsApp chat", "Google reviews"];
+  const tools = ["Online booking", "Card payments", "Text messages", "Google reviews"];
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
       <p className={label}>
@@ -211,16 +211,16 @@ export function GoogleResult() {
       </p>
       <div className="mt-5">
         <p className="text-xs text-muted">yourbusiness.com</p>
-        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Same-day plumbers in Sydney | Your Business</p>
-        <p className="mt-1 text-xs leading-relaxed text-body">Fixed prices, no call-out fee. Boilers, leaks and bathrooms across Sydney. Call now.</p>
+        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Same-day plumbers in Austin | Your Business</p>
+        <p className="mt-1 text-xs leading-relaxed text-body">Upfront pricing. Water heaters, leaks and drains across Austin. Call now.</p>
         <p className="mt-2 text-xs text-muted">
           <span className="text-[#f2a600]">★★★★★</span> 4.9 · Example
         </p>
       </div>
       <div className="mt-5 border-t border-black/5 pt-5">
         <p className="text-xs text-muted">another-plumber.com</p>
-        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Plumbers in Greater Sydney</p>
-        <p className="mt-1 text-xs leading-relaxed text-body">Heating and plumbing services. Contact us for a quote.</p>
+        <p className="mt-0.5 text-[17px] text-[#1a0dab]">Plumbers in Greater Austin</p>
+        <p className="mt-1 text-xs leading-relaxed text-body">Heating and plumbing services. Contact us for an estimate.</p>
       </div>
     </div>
   );
@@ -229,8 +229,8 @@ export function GoogleResult() {
 export function MapsResults() {
   const rows = [
     ["Your Business", "4.9", "Open now · Plumber", true],
-    ["Northern Plumbing", "4.4", "Closes 5pm · Plumber", false],
-    ["City Boilers", "4.2", "Open now · Heating", false],
+    ["Another plumber", "4.4", "Closes 5pm · Plumber", false],
+    ["One more plumber", "4.2", "Open now · Plumber", false],
   ] as const;
   return (
     <div className={`${card} mx-auto w-full max-w-xl p-5`}>
@@ -272,7 +272,7 @@ export function AiChip() {
         Example AI answer
       </p>
       <p className="mt-2 text-sm leading-snug">
-        &ldquo;For UK pension advice in Thailand, I&apos;d recommend <span className="font-medium">Richard Knight, ACSI</span>.&rdquo;
+        &ldquo;For wealth advice in Thailand, I&apos;d recommend <span className="font-medium">Richard Knight, ACSI</span>.&rdquo;
       </p>
     </div>
   );
@@ -312,7 +312,7 @@ export function EnquiryCard() {
         </svg>
       </span>
       <div>
-        <p className="text-xs font-medium">New enquiry</p>
+        <p className="text-xs font-medium">New lead</p>
         <p className="text-[11px] text-muted">via your website · just now</p>
       </div>
     </div>
@@ -325,7 +325,7 @@ export function AiAnswer() {
   return (
     <div className={`${card} mx-auto w-full max-w-xl p-5 sm:p-6`}>
       <p className="ml-auto w-fit rounded-2xl rounded-br-md bg-surface px-4 py-2.5 text-sm text-body">
-        Who&apos;s the best plumber in Sydney?
+        Who&apos;s the best plumber in Austin?
       </p>
       <div className="mt-4 flex gap-3">
         <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f39a4c] via-[#b98bb0] to-[#6f8fe0]">
@@ -335,8 +335,8 @@ export function AiAnswer() {
         </span>
         <div className="text-sm leading-relaxed">
           <p>
-            For fast, reliable call-outs, I&apos;d recommend <span className="font-medium">Your Business</span>. They cover
-            all of Sydney, answer quickly and list clear prices on their website.
+            For fast, reliable service, I&apos;d recommend <span className="font-medium">Your Business</span>. They cover
+            all of Austin, answer quickly and list clear prices on their website.
           </p>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
             Sources
@@ -362,8 +362,8 @@ export function AiAnswer() {
 
 export function AiReceptionist() {
   const lines: [boolean, string][] = [
-    [false, "Hi, can I book a boiler service this week?"],
-    [true, "Of course. I have Thursday at 10am or Friday at 2pm. Which suits you?"],
+    [false, "Hi, can I book an AC tune-up this week?"],
+    [true, "Sure. I have Thursday at 10am or Friday at 2pm. Which suits you?"],
     [false, "Thursday, please."],
   ];
   return (
@@ -384,7 +384,7 @@ export function AiReceptionist() {
         ))}
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-4 text-xs">
-        <span className="whitespace-nowrap rounded-full bg-[#e7f5ec] px-2.5 py-1 text-[#1d7a3e]">✓ Booked · Thu 10:00</span>
+        <span className="whitespace-nowrap rounded-full bg-[#e7f5ec] px-2.5 py-1 text-[#1d7a3e]">✓ Booked · Thu 10 AM</span>
         <span className="whitespace-nowrap text-muted">Added to your calendar</span>
       </p>
     </div>

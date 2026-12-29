@@ -5,13 +5,14 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/version-a", "/version-b", "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(e.message));
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
       await page.goto(path);
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -55,7 +56,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["$1,950", "$129 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
+  for (const s of ["$1,299", "$129 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {
@@ -76,6 +77,7 @@ test("every internal link goes somewhere", async ({ page, request }) => {
 for (const path of ["/pricing", "/ai"]) {
   test(`white text on coloured art is readable in light: ${path}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => localStorage.setItem("theme", "light"));
     await page.goto(path);
     const text = page.locator('[style*="multiply"] :is(h3, p > span, p:not(:has(span)))');
     expect(await text.count()).toBeGreaterThan(2);

@@ -10,7 +10,7 @@ export const MUTED = "text-[15px] leading-[22px] tracking-[0.01em] text-muted";
 export function Band({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} className="border-t border-ink/5">
-      <div className={`relative mx-auto w-[calc(100%-2.5rem)] max-w-[1178px] border-x border-ink/5 ${className}`}>
+      <div className={`relative mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] border-x border-ink/5 ${className}`}>
         <span aria-hidden="true" className="absolute -left-[2px] -top-[2px] h-[3px] w-[3px] bg-ink/40" />
         <span aria-hidden="true" className="absolute -right-[2px] -top-[2px] h-[3px] w-[3px] bg-ink/40" />
         {children}

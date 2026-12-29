@@ -82,7 +82,8 @@ export const untoldCount = () => redis<number>("SCARD", UNTOLD);
 function quoteFor(e: Enquiry): Quote {
   const lines = basketLines(e.services, e.bundle);
   const sum = (monthly: boolean) => lines.filter((l) => l.monthly === monthly).reduce((n, l) => n + l.amount, 0) * 100;
-  const what = [findBundle(e.bundle)?.name, ...e.services].filter(Boolean).join(", ") || "Website";
+  const bundle = findBundle(e.bundle);
+  const what = [bundle?.name, ...e.services.filter((t) => !bundle?.includes.includes(t))].filter(Boolean).join(", ") || "Website";
   return { kind: "quote", id: e.id, business: e.business, what: what.slice(0, 120), once: sum(false), monthly: sum(true), halves: e.draft };
 }
 
