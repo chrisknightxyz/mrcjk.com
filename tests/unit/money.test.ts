@@ -344,6 +344,17 @@ describe("checkout", () => {
     expect((await pay(body)).status).toBe(409);
     expect(f.state.checkouts).toHaveLength(0);
   });
+  it("charges the list they were shown, and only the two there are", async () => {
+    setup(PAY);
+    const { bundles } = await import("@/content/site");
+    const { once, monthly } = bundles.find((b) => b.id === "website")!.gbp!;
+    await pay({ items: [], bundle: "website", currency: "gbp" });
+    expect(f.state.checkouts[0]).toMatchObject({ "line_items[0][price_data][currency]": "gbp", "line_items[0][price_data][unit_amount]": String(once! * 50), "metadata[at_launch]": String(monthly! * 100) });
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toContain("£");
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).not.toMatch(/USD|\$/);
+    await pay({ items: ["AI plan"], currency: "jpy" });
+    expect(f.state.checkouts[1]["line_items[0][price_data][currency]"]).toBe("usd");
+  });
   it("adds other fixed-price work to a website in full", async () => {
     setup(PAY);
     expect((await pay({ items: ["Website build", "AI training"] })).status).toBe(200);
@@ -357,7 +368,7 @@ describe("checkout", () => {
 
 describe("payment links", () => {
   const lib = () => import("@/lib/pay-link");
-  const job = { kind: "quote" as const, id: ID, business: "Dale & Sons", what: "Website", once: 195001, monthly: 12900, halves: true };
+  const job = { kind: "quote" as const, id: ID, business: "Dale & Sons", currency: "usd" as const, what: "Website", once: 195001, monthly: 12900, halves: true };
   const press = async (token: string) => {
     const res = await (await import("@/app/api/pay/route")).POST(new Request("http://localhost/api/pay", { method: "POST", headers: { "x-real-ip": `10.0.0.${ip}` }, body: new URLSearchParams({ token }) }));
     expect(res.status).toBe(303);
@@ -401,6 +412,15 @@ describe("payment links", () => {
     expect(await press(token)).toBe(`http://localhost/pay/${token}`);
     expect(await press(seal(parts(job)[1]))).toContain("https://checkout.stripe.com/");
     expect(f.state.checkouts).toHaveLength(2);
+  });
+  it("keeps a pound order in pounds, and never reuses a page in the other currency", async () => {
+    const { parts, seal } = await lib();
+    await press(seal(parts(job)[0]));
+    await press(seal(parts({ ...job, currency: "gbp" })[0]));
+    expect(f.state.sessions.get(made()[0]).status).toBe("expired");
+    expect(f.state.checkouts[1]).toMatchObject({ "line_items[0][price_data][currency]": "gbp" });
+    await press(seal(parts({ ...job, currency: "gbp" })[2]));
+    expect(f.state.checkouts[2]["custom_text[submit][message]"]).toContain("£129 is taken today");
   });
   it("puts every payment for an order under one Stripe customer", async () => {
     const { parts, seal, rememberBuyer } = await lib();
@@ -458,6 +478,25 @@ describe("payment links", () => {
   });
 });
 
+describe("currency", () => {
+  it("is pounds in the UK and dollars elsewhere, unless they chose", async () => {
+    const { currencyFor } = await import("@/lib/currency");
+    expect([currencyFor(null, "GB"), currencyFor(null, "US"), currencyFor(null, null), currencyFor("usd", "GB"), currencyFor("gbp", "US"), currencyFor("eur", "FR")]).toEqual(["gbp", "usd", "usd", "usd", "gbp", "usd"]);
+  });
+  it("has a pound price for everything with a dollar one", async () => {
+    const { bundles, services } = await import("@/content/site");
+    for (const x of [...services, ...bundles]) expect([!!x.gbp?.once, !!x.gbp?.monthly]).toEqual([!!x.once, !!x.monthly]);
+  });
+  it("reaches Chris's email and the payment links", async () => {
+    setup(EMAIL, STORE, PAY);
+    await enquire({ ...good, services: ["Website build"], currency: "gbp" });
+    const { text } = toOwner()[0];
+    expect(text).toMatch(/from £[\d,]+ one-off \(pounds\)/);
+    const { unseal } = await import("@/lib/pay-link");
+    expect(unseal("quote", text.match(/\/quote\/(\S+)/)![1])).toMatchObject({ currency: "gbp" });
+  });
+});
+
 describe("customer login", () => {
   const url = async () => (await import("@/lib/portal")).loginUrl();
   it("is Stripe's own page, once it's switched on there", async () => {
@@ -498,6 +537,9 @@ describe("Stripe webhook", () => {
       { id: "cs_1", business: "Dale & Sons", part: "second", amount: 64950, total: 129900 },
       { id: "cs_1", part: "monthly", amount: 12900 },
     ]);
+    await hook(event("checkout.session.completed", { ...half, id: "cs_2", payment_intent: "pi_2", currency: "gbp" }, "evt_3", 2));
+    const pounds = [...toOwner()[2].text.matchAll(/\/pay\/(\S+)/g)].map((m) => unseal("pay", m[1])!.currency);
+    expect(pounds).toEqual(["gbp", "gbp"]);
   });
   it("tells Chris about a paid order, once", async () => {
     const body = event("checkout.session.completed", session);

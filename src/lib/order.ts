@@ -1,5 +1,6 @@
 import { bundles, questions } from "@/content/site";
 import { basketLines, basketTotals } from "@/lib/basket";
+import type { Currency } from "@/lib/currency";
 
 // What someone asked for in the start flow, as services with prices. `core` is ticked for them;
 // `more` is offered beside it, never ticked. A need with no `core` is priced by reply.
@@ -23,9 +24,9 @@ export function suggest(needs: string[]) {
 export const unpriced = (needs: string[]) => needs.filter((n) => !SUGGEST[n]?.core.length);
 
 // The bundle that covers what's ticked for less, if there is one.
-export function bundleFor(titles: string[]) {
+export function bundleFor(titles: string[], currency: Currency = "usd") {
   const cost = (id: string | null) => {
-    const { once, monthly } = basketTotals(basketLines(titles, id));
+    const { once, monthly } = basketTotals(basketLines(titles, id, currency));
     return once + monthly * 12;
   };
   return bundles
