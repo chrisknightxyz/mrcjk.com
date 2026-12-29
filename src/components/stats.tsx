@@ -32,7 +32,7 @@ export function StatsSwitch() {
         setNo(!no);
         location.reload();
       }}
-      className="mt-4 inline-flex h-11 items-center rounded-full bg-card px-5 text-[16px] shadow-pill hover:bg-surface"
+      className="btn btn-line mt-4"
     >
       {no ? "You're not counted. Count my visits" : "Don't count my visits"}
     </button>

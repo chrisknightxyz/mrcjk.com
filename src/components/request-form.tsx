@@ -25,7 +25,7 @@ function keepLast(v: { id: string; what: string } | null) {
 export type Details = { business: string; town: string; name: string; email: string; code: string; phone: string; website: string };
 export const EMPTY: Details = { business: "", town: "", name: "", email: "", code: "GB +44", phone: "", website: "" };
 
-const FIELD = "ring-1 ring-inset ring-ink/20 outline-none transition placeholder:text-muted focus:ring-2 focus:ring-ink";
+const FIELD = "rounded bg-card ring-1 ring-inset ring-ink/50 outline-none transition-shadow focus:ring-2 focus:ring-ink";
 const ERRORS: Record<string, string> = {
   business: "Add your business name.",
   town: "Add your town or city.",
@@ -46,7 +46,7 @@ export function RequestForm({
   onBack,
   sent,
   onSent,
-  onSending,
+  children,
 }: {
   draft: boolean;
   services: string[];
@@ -57,7 +57,7 @@ export function RequestForm({
   onBack: () => void;
   sent: boolean;
   onSent: () => void;
-  onSending: (on: boolean) => void;
+  children?: React.ReactNode;
 }) {
   const [status, setStatus] = useState<"idle" | "sending" | "failed" | "busy">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -92,7 +92,7 @@ export function RequestForm({
     const field = first && el.current?.querySelector<HTMLElement>(`[name="${first}"]`);
     if (!field) return;
     field.focus({ preventScroll: true });
-    // To the middle, clear of the progress bar that stays at the top.
+    // To the middle, clear of the tabs that stay at the top.
     field.scrollIntoView({ block: "center" });
   };
 
@@ -106,7 +106,6 @@ export function RequestForm({
     if (missing.length) return show(Object.fromEntries(missing.map((k) => [k, ERRORS[k]])));
 
     sending.current = true;
-    onSending(true);
     setStatus("sending");
     setErrors({});
     const what = JSON.stringify({ ...form, phone, services, bundle, draft, notes, leaveBlank });
@@ -138,23 +137,22 @@ export function RequestForm({
       track("enquiry_failed");
     } finally {
       sending.current = false;
-      onSending(false);
     }
   }
 
   if (sent) {
     return (
       <div role="status">
-        <h2 tabIndex={-1} className="break-words font-display text-3xl font-light tracking-[-0.02em] outline-none">
+        <h2 tabIndex={-1} className="t-lg break-words outline-none">
           Thanks, {form.name.trim().split(" ")[0]}.
         </h2>
-        <p className="mt-3 break-words text-body">
+        <p className="t-md mt-4 max-w-[46ch] break-words text-body">
           {draft
             ? `Your request is with me. I'll send the homepage draft for ${form.business} to ${form.email} within 24 hours. You pay once you've approved it.`
             : `Your request is with me. I'll email ${form.email} with the price and the next step.`}
         </p>
         {confirmed && <p className="mt-3 text-body">I&apos;ve emailed you a confirmation. If it isn&apos;t there, check your spam folder.</p>}
-        <a href={contact.calUrl} className="mt-6 inline-flex h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80">
+        <a href={contact.calUrl} className="btn btn-main mt-8">
           Book a call
         </a>
       </div>
@@ -164,8 +162,8 @@ export function RequestForm({
   const failed = status === "failed" || status === "busy";
   return (
     <form ref={el} onSubmit={submit} noValidate>
-      <p className="text-[14px] text-muted">Last step</p>
-      <h2 tabIndex={-1} className="mt-3 text-balance font-display text-3xl font-light leading-[1.1] tracking-[-0.03em] outline-none sm:text-4xl">
+      <p className="text-muted">Last step</p>
+      <h2 tabIndex={-1} className="t-lg mt-2 outline-none">
         Your details
       </h2>
       <p className="mt-3 text-body">
@@ -174,7 +172,9 @@ export function RequestForm({
           : "I'll email you with the price and the next step."}
       </p>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+      {children}
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label="Business name" name="business" maxLength={120} value={form.business} onChange={set("business")} error={errors.business} autoComplete="organization" required />
         <Field label="Town or city" name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="address-level2" required={draft} />
         <Field label="Your name" name="name" maxLength={100} value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
@@ -186,39 +186,39 @@ export function RequestForm({
       <input type="text" name="leave_blank" value={leaveBlank} onChange={(e) => setLeaveBlank(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
       {failed && (
-        <div role="alert" className="mt-6 rounded-2xl bg-stone p-4 sm:p-5">
-          <p className="text-[15px] text-ink">{status === "busy" ? "That's a few requests in a row, so this one wasn't sent." : "That didn't send, so I haven't got your request yet."}</p>
-          <p className="mt-1 text-[15px] text-body">Send it to me directly. Everything you typed is filled in.</p>
+        <div role="alert" className="dusk mt-6 p-5">
+          <p className="font-medium">{status === "busy" ? "That's a few requests in a row, so this one wasn't sent." : "That didn't send, so I haven't got your request yet."}</p>
+          <p className="mt-1 text-body">Send it to me directly. Everything you typed is filled in.</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <a
               href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(summary)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80"
+              className="btn btn-lamp"
             >
               Send on WhatsApp
             </a>
-            <a href={mailto("New request", summary)} className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-card px-5 text-[16px] shadow-pill hover:bg-surface">
+            <a href={mailto("New request", summary)} className="btn btn-line">
               Send by email
             </a>
           </div>
         </div>
       )}
 
-      <p className="mt-6 text-sm text-muted">
+      <p className="mt-6 text-[14px] leading-5 text-muted">
         No payment now. I use these details to answer your request.{" "}
-        <a href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+        <a href="/privacy" target="_blank" className="link">
           Privacy
         </a>
       </p>
       <div className="mt-6 flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack} disabled={status === "sending"} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[16px] text-body hover:text-ink disabled:opacity-50">
-          ← Back
+        <button type="button" onClick={onBack} disabled={status === "sending"} className="link min-h-11 disabled:opacity-50">
+          Back
         </button>
         <button
           type="submit"
           aria-disabled={status === "sending"}
-          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80 aria-disabled:opacity-50"
+          className="btn btn-main shrink-0"
         >
           {status === "sending" ? "Sending…" : failed ? "Try again" : "Send my request"}
         </button>
@@ -238,7 +238,7 @@ function Field({ label, error, required, className = "", ...props }: { label: st
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-[14px] text-body">
+      <label htmlFor={id} className="mb-1.5 block text-body">
         {label}
         {!required && <span className="text-muted"> (optional)</span>}
       </label>
@@ -248,7 +248,7 @@ function Field({ label, error, required, className = "", ...props }: { label: st
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`h-11 w-full rounded-xl bg-card px-4 text-[16px] ${FIELD} ${error ? "!ring-danger" : ""}`}
+        className={`h-12 w-full px-4 text-[16px] ${FIELD} ${error ? "!ring-danger" : ""}`}
       />
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-[14px] text-danger">
@@ -282,15 +282,15 @@ function PhoneField({ code, onCode, ...props }: { code: string; onCode: (v: stri
   const id = useId();
   return (
     <div className="sm:col-span-2">
-      <label htmlFor={id} className="mb-1.5 block text-[14px] text-body">
+      <label htmlFor={id} className="mb-1.5 block text-body">
         Phone<span className="text-muted"> (optional)</span>
       </label>
-      <div className={`flex h-11 items-center rounded-xl bg-card ${FIELD} focus-within:ring-2 focus-within:ring-ink`}>
+      <div className={`flex h-12 items-center ${FIELD} focus-within:ring-2 focus-within:ring-ink`}>
         <select
           aria-label="Country code"
           value={code}
           onChange={(e) => onCode(e.target.value)}
-          className="h-full shrink-0 cursor-pointer appearance-none rounded-l-xl bg-transparent pl-4 pr-2 text-[16px] outline-none focus-visible:underline"
+          className="h-full shrink-0 cursor-pointer appearance-none bg-transparent pl-4 pr-2 text-[16px] outline-none focus-visible:underline"
         >
           {codes.map(([cc, dial]) => (
             <option key={cc} value={`${cc} ${dial}`}>
@@ -299,8 +299,8 @@ function PhoneField({ code, onCode, ...props }: { code: string; onCode: (v: stri
           ))}
           <option value="Other">Other</option>
         </select>
-        <span aria-hidden="true" className="h-6 w-px bg-ink/10" />
-        <input {...props} id={id} name="phone" type="tel" maxLength={30} autoComplete="tel-national" className="h-full min-w-0 flex-1 rounded-r-xl bg-transparent px-3 text-[16px] outline-none" />
+        <span aria-hidden="true" className="h-6 w-px bg-ink/20" />
+        <input {...props} id={id} name="phone" type="tel" maxLength={30} autoComplete="tel-national" className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] outline-none" />
       </div>
     </div>
   );

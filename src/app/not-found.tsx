@@ -1,34 +1,19 @@
 import type { Metadata } from "next";
-import { Band, PageHero } from "@/components/band";
-import { Button } from "@/components/button";
-import { Footer } from "@/components/footer";
-import { SiteHeader } from "@/components/site-header";
+import Link from "next/link";
+import { Shell, Title } from "@/components/shell";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
 export default function NotFound() {
   return (
-    <>
-      <SiteHeader />
-      <main>
-        <Band>
-          <PageHero
-            center
-            eyebrow="Page not found"
-            title="That page isn't here"
-            intro="The link may be old or mistyped. The homepage has the website offer, and every service and price is on the services page."
-            actions={
-              <>
-                <Button href="/">Go to the homepage</Button>
-                <Button href="/services" variant="secondary">
-                  See services and prices
-                </Button>
-              </>
-            }
-          />
-        </Band>
-      </main>
-      <Footer />
-    </>
+    <Shell>
+      <Title small="Page not found">Nothing behind this door</Title>
+      <div className="wrap pb-24">
+        <p className="t-md max-w-[46ch] text-body">The link may be old or mistyped. Try one of the four tabs above, or start at the homepage.</p>
+        <Link href="/" className="btn btn-main mt-8">
+          Go to the homepage
+        </Link>
+      </div>
+    </Shell>
   );
 }

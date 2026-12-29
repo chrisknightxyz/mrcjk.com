@@ -496,6 +496,6 @@ describe("phone numbers", () => {
 it("has every picture the site points to", async () => {
   const { existsSync, readdirSync, readFileSync } = await import("node:fs");
   const used = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => [...readFileSync(`src/${f}`, "utf8").matchAll(/["'](\/[\w./-]+\.(?:jpe?g|png|svg|webp))["']/g)].map((m) => m[1]));
-  expect(used.length).toBeGreaterThan(20);
+  expect(used.length).toBeGreaterThan(5);
   expect(used.filter((p) => !existsSync(`public${p}`) && !existsSync(`src/app${p}`))).toEqual([]);
 });

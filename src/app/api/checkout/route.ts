@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const form = new URLSearchParams({
     mode: subscription ? "subscription" : "payment",
     success_url: `${origin}/thanks?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/services?${back}#services`,
+    cancel_url: `${origin}/pricing?${back}`,
     allow_promotion_codes: "true",
     // Always charge in pounds, matching the basket, rather than converting for visitors abroad.
     "adaptive_pricing[enabled]": "false",

@@ -24,175 +24,17 @@ export const social = [
   { name: "GitHub", url: "https://github.com/chrisknightxyz" },
 ];
 
-export const projects = [
-  { name: "HackHouse", url: "https://www.hackhouse.xyz" },
-  { name: "CreatorBrands", url: "https://creatorbrands.xyz" },
-  { name: "Private Clubs", url: "https://www.theprivateclubs.com" },
-];
-
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 
-export type Plan = {
-  id: string;
-  name: string;
-  price: number | null;
-  prefix: string;
-  period: string;
-  blurb: string;
-  features: string[];
-  cta: string;
-  // One line beside the button, at the foot of the card.
-  note: string;
-  // Preselects the matching answer in the start flow.
-  need: string;
-  // Where the button goes, when it isn't the start flow.
-  href?: string;
-  // The service the button ticks in the checklist before jumping to the request form.
-  pick?: string;
-};
-
-export const plans: Plan[] = [
-  {
-    id: "build",
-    name: "Website",
-    price: 999,
-    prefix: "from",
-    period: "one-off",
-    blurb: "A custom website that turns visitors into calls, bookings and enquiries.",
-    features: [
-      "Homepage draft in 24 hours",
-      "Custom, not a template",
-      "Built for every phone",
-      "Loads fast",
-      "Ready for Google and AI",
-      "Click-to-call and forms",
-      "Yours to keep",
-    ],
-    cta: "Build my website",
-    note: "Pay after your first draft",
-    need: "New website",
-    href: "/start?need=New%20website",
-  },
-  {
-    id: "care",
-    name: "Hosting and care",
-    price: 99,
-    prefix: "",
-    period: "a month",
-    blurb: "Everything that keeps your site online, safe and working. Handled for you.",
-    features: [
-      "Fast, secure hosting",
-      "Secure padlock (https)",
-      "Updates and fixes",
-      "Monthly results report",
-      "Cancel any time",
-    ],
-    cta: "Add hosting",
-    note: "Starts when your site goes live",
-    need: "Hosting and care",
-    href: "/start?need=Hosting%20and%20care",
-  },
-  {
-    id: "ai",
-    name: "AI for your business",
-    price: 4999,
-    prefix: "from",
-    period: "one-off",
-    blurb: "I add AI to how your business runs, so you and your team get more done and save money.",
-    features: [
-      "A review of how you work",
-      "AI assistants for your team",
-      "Automated follow-ups",
-      "AI receptionist and chat",
-      "Training for your team",
-    ],
-    cta: "Book a call",
-    note: "Scoped on a call, then £399 a month",
-    need: "AI for my business",
-    href: contact.calUrl,
-  },
-  {
-    id: "aiplan",
-    name: "AI plan",
-    price: 995,
-    prefix: "",
-    period: "one-off",
-    blurb: "A review of how your business runs, and a written plan for where AI saves you time and money.",
-    features: ["How you work, reviewed", "Where AI pays, in order", "Costs and timings", "Taken off a full AI build"],
-    cta: "Add to basket",
-    note: "No call needed",
-    need: "AI for my business",
-    href: "/services?add=ai-plan#services",
-  },
-  {
-    id: "receptionist",
-    name: "AI receptionist",
-    price: 149,
-    prefix: "",
-    period: "a month",
-    blurb: "Answers every call as your business, 24/7, books into your calendar and texts back missed calls.",
-    features: ["Answers as your business", "Books into your calendar", "Texts back missed calls", "Monthly report", "No contract"],
-    cta: "Add to basket",
-    note: "Plus £999 setup",
-    need: "AI for my business",
-    href: "/services?add=ai-receptionist#services",
-  },
-];
-
-// Platform logos (public/logos). Trademarks of their owners; shown to say where the work appears.
-type Logo = { name: string; src: string; mono?: boolean };
-const logoList = {
-  chatgpt: { name: "ChatGPT", src: "/logos/openai.svg", mono: true },
-  claude: { name: "Claude", src: "/logos/claude.svg" },
-  gemini: { name: "Gemini", src: "/logos/gemini.svg" },
-  perplexity: { name: "Perplexity", src: "/logos/perplexity.svg", mono: true },
-  copilot: { name: "Copilot", src: "/logos/copilot.svg" },
-  grok: { name: "Grok", src: "/logos/grok.svg", mono: true },
-  metaai: { name: "Meta AI", src: "/logos/meta.svg" },
-  muse: { name: "Muse", src: "/logos/muse.webp" },
-  google: { name: "Google", src: "/logos/google.svg" },
-  meta: { name: "Meta", src: "/logos/meta.svg" },
-  googlemaps: { name: "Google Maps", src: "/logos/googlemaps.svg" },
-  vercel: { name: "Vercel", src: "/logos/vercel.svg", mono: true },
-  googleanalytics: { name: "Google Analytics", src: "/logos/googleanalytics.svg" },
-  googleads: { name: "Google Ads", src: "/logos/googleads.svg" },
-  googlecalendar: { name: "Google Calendar", src: "/logos/googlecalendar.svg" },
-  instagram: { name: "Instagram", src: "/logos/instagram.svg" },
-  tiktok: { name: "TikTok", src: "/logos/tiktok.svg", mono: true },
-  youtube: { name: "YouTube", src: "/logos/youtube.svg" },
-  whatsapp: { name: "WhatsApp", src: "/logos/whatsapp.svg" },
-  trustpilot: { name: "Trustpilot", src: "/logos/trustpilot.svg" },
-  tripadvisor: { name: "Tripadvisor", src: "/logos/tripadvisor.svg" },
-  figma: { name: "Figma", src: "/logos/figma.svg" },
-  mailchimp: { name: "Mailchimp", src: "/logos/mailchimp.svg", mono: true },
-  zapier: { name: "Zapier", src: "/logos/zapier.svg" },
-  shopify: { name: "Shopify", src: "/integrations/shopify.png" },
-  fresha: { name: "Fresha", src: "/integrations/fresha.png" },
-  booksy: { name: "Booksy", src: "/integrations/booksy.png" },
-  opentable: { name: "OpenTable", src: "/integrations/opentable.png" },
-  stripe: { name: "Stripe", src: "/integrations/stripe.png" },
-  square: { name: "Square", src: "/integrations/square.svg", mono: true },
-  sumup: { name: "SumUp", src: "/integrations/sumup.png" },
-  deliveroo: { name: "Deliveroo", src: "/integrations/deliveroo.png" },
-  ubereats: { name: "Uber Eats", src: "/integrations/ubereats.png" },
-  justeat: { name: "Just Eat", src: "/integrations/just-eat.png" },
-} satisfies Record<string, Logo>;
-export type LogoId = keyof typeof logoList;
-export const logos: Record<LogoId, Logo> = logoList;
-
-// Where AEO gets you recommended.
-export const aiAssistants: LogoId[] = ["chatgpt", "claude", "gemini", "perplexity", "copilot", "grok", "metaai", "muse"];
-
-// The catalogue, grouped by category in this order, with every price on the site. The basket on
-// /services adds these up and /api/checkout charges them, so this list is the one source of truth.
+// The catalogue, grouped by category in this order, with every price on the site. The menu on
+// /pricing adds these up and /api/checkout charges them, so this list is the one source of truth.
 // once: one-off (or setup) in pounds; monthly: per month, renewing until cancelled; from: the
 // starting price for a standard job; call: scoped on a call, so it isn't sold online.
 export type Service = {
   title: string;
   body: string;
   category: string;
-  logos?: LogoId[];
   once?: number;
   monthly?: number;
   from?: boolean;
@@ -203,33 +45,37 @@ export type Service = {
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Your homepage draft in 24 hours", category: "Website and hosting", logos: ["figma", "google"], once: 999, from: true, request: true },
-  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: 99, request: true },
-  { title: "Local SEO", body: "Monthly work on your Google and Maps ranking", category: "Search", logos: ["google", "googlemaps"], monthly: 399 },
-  { title: "Google Business Profile", body: "Set up right: details, photos and hours", category: "Search", logos: ["google", "googlemaps"], once: 249 },
-  { title: "Analytics and tracking", body: "Track calls, forms and sales", category: "Search", logos: ["googleanalytics"], once: 249 },
-  { title: "AEO", body: "Monthly work so AI assistants can recommend you", category: "AI search", logos: aiAssistants, monthly: 299 },
-  { title: "AI visibility check", body: "What AI assistants say about you, in writing", category: "AI search", logos: aiAssistants, once: 149 },
-  { title: "Google Ads", body: "Ads for people searching now; spend paid to Google", category: "Ads", logos: ["googleads"], once: 249, monthly: 299 },
-  { title: "Meta Ads", body: "Facebook and Instagram; spend paid to Meta", category: "Ads", logos: ["meta", "instagram"], once: 249, monthly: 299 },
-  { title: "ChatGPT Ads", body: "New: ads in ChatGPT; spend paid to OpenAI", category: "Ads", logos: ["chatgpt"], once: 249, monthly: 299 },
-  { title: "Reviews and reputation", body: "More reviews, better replies", category: "Marketing", logos: ["google", "trustpilot", "tripadvisor"], monthly: 99 },
-  { title: "Social media management", body: "Posts and replies, handled", category: "Marketing", logos: ["instagram", "meta", "tiktok"], monthly: 399 },
-  { title: "Email newsletters", body: "Emails that bring customers back", category: "Marketing", logos: ["mailchimp"], monthly: 199 },
-  { title: "Branding and identity", body: "Logo, colours and tone of voice", category: "Marketing", logos: ["figma"], once: 495, from: true, request: true },
-  { title: "Photo and video", body: "Shot at your business", category: "Marketing", logos: ["instagram", "tiktok", "youtube"], call: "Quoted on a call" },
-  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", logos: ["shopify"], once: 1999, from: true, request: true },
-  { title: "Online booking", body: "Fresha, Booksy, OpenTable and more", category: "Integrations", logos: ["fresha", "booksy", "opentable"], once: 249 },
-  { title: "Online payments", body: "Stripe, Square, SumUp and more", category: "Integrations", logos: ["stripe", "square", "sumup"], once: 249 },
-  { title: "Online ordering", body: "Deliveroo, Uber Eats and Just Eat", category: "Integrations", logos: ["deliveroo", "ubereats", "justeat"], once: 249 },
-  { title: "AI plan", body: "Where AI saves you time, in writing; taken off a full AI build", category: "AI", logos: ["chatgpt", "claude", "gemini"], once: 995 },
-  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: 999, monthly: 149 },
-  { title: "Website chat and lead capture", body: "Answers visitors, qualifies them and books calls", category: "AI", logos: ["chatgpt", "claude", "googlecalendar"], once: 499, monthly: 79 },
-  { title: "Quote and invoice automation", body: "Same-day quotes, chased, then invoiced", category: "AI", logos: ["chatgpt", "zapier", "stripe"], once: 1495, monthly: 99 },
-  { title: "AI admin automation", body: "Rekeying, chasing, filing and reports, removed", category: "AI", logos: ["zapier", "googlecalendar", "whatsapp"], call: "From £1,495, quoted on a call" },
-  { title: "AI training", body: "Half a day with your team, plus a follow-up", category: "AI", logos: ["chatgpt", "claude", "gemini"], once: 695 },
-  { title: "AI for your business", body: "Assistants, automation and training for your team", category: "AI", logos: ["chatgpt", "claude", "gemini", "grok"], call: "From £4,999, then £399 a month" },
+  { title: "Website build", body: "Your homepage draft in 24 hours", category: "Website and hosting", once: 999, from: true, request: true },
+  { title: "Hosting and care", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", monthly: 99, request: true },
+  { title: "Local SEO", body: "Monthly work on your Google and Maps ranking", category: "Search", monthly: 399 },
+  { title: "Google Business Profile", body: "Set up right: details, photos and hours", category: "Search", once: 249 },
+  { title: "Analytics and tracking", body: "Track calls, forms and sales", category: "Search", once: 249 },
+  { title: "AEO", body: "Monthly work so AI assistants can recommend you", category: "AI search", monthly: 299 },
+  { title: "AI visibility check", body: "What AI assistants say about you, in writing", category: "AI search", once: 149 },
+  { title: "Google Ads", body: "Ads for people searching now; spend paid to Google", category: "Ads", once: 249, monthly: 299 },
+  { title: "Meta Ads", body: "Facebook and Instagram; spend paid to Meta", category: "Ads", once: 249, monthly: 299 },
+  { title: "ChatGPT Ads", body: "New: ads in ChatGPT; spend paid to OpenAI", category: "Ads", once: 249, monthly: 299 },
+  { title: "Reviews and reputation", body: "More reviews, better replies", category: "Marketing", monthly: 99 },
+  { title: "Social media management", body: "Posts and replies, handled", category: "Marketing", monthly: 399 },
+  { title: "Email newsletters", body: "Emails that bring customers back", category: "Marketing", monthly: 199 },
+  { title: "Branding and identity", body: "Logo, colours and tone of voice", category: "Marketing", once: 495, from: true, request: true },
+  { title: "Photo and video", body: "Shot at your business", category: "Marketing", call: "Quoted on a call" },
+  { title: "Shopify store", body: "Your storefront, products and checkout", category: "Integrations", once: 1999, from: true, request: true },
+  { title: "Online booking", body: "Fresha, Booksy, OpenTable and more", category: "Integrations", once: 249 },
+  { title: "Online payments", body: "Stripe, Square, SumUp and more", category: "Integrations", once: 249 },
+  { title: "Online ordering", body: "Deliveroo, Uber Eats and Just Eat", category: "Integrations", once: 249 },
+  { title: "AI plan", body: "Where AI saves you time, in writing; taken off a full AI build", category: "AI", once: 995 },
+  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI", once: 999, monthly: 149 },
+  { title: "Website chat and lead capture", body: "Answers visitors, qualifies them and books calls", category: "AI", once: 499, monthly: 79 },
+  { title: "Quote and invoice automation", body: "Same-day quotes, chased, then invoiced", category: "AI", once: 1495, monthly: 99 },
+  { title: "AI admin automation", body: "Rekeying, chasing, filing and reports, removed", category: "AI", call: "From £1,495, quoted on a call" },
+  { title: "AI training", body: "Half a day with your team, plus a follow-up", category: "AI", once: 695 },
+  { title: "AI for your business", body: "Assistants, automation and training for your team", category: "AI", call: "From £4,999, then £399 a month" },
 ];
+
+// Two prices quoted across the site, from the list above.
+export const build = services[0];
+export const care = services[1];
 
 // Bundles: several services for less than their parts. Picking one ticks what it includes.
 export type Bundle = { id: string; name: string; blurb: string; includes: string[]; once: number; monthly: number; call?: string };
@@ -262,130 +108,39 @@ export const bundles: Bundle[] = [
   },
 ];
 
-// A link-safe id for a service, used in basket links such as /services?add=local-seo,aeo.
+// A link-safe id for a service, used in basket links such as /pricing?add=local-seo,aeo.
 export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-// Booking, ordering and payment tools that local businesses already use, by kind of business.
-// Logos are each brand's own icon (public/integrations); they show what I can connect, not a partnership.
-export type Tool = { name: string; url: string; logo: string };
-const tool = (name: string, url: string, logo: string): Tool => ({ name, url, logo: `/integrations/${logo}` });
-
-const t = {
-  opentable: tool("OpenTable", "https://www.opentable.co.uk/", "opentable.png"),
-  resdiary: tool("ResDiary", "https://www.resdiary.com/", "resdiary.png"),
-  sevenrooms: tool("SevenRooms", "https://sevenrooms.com/", "sevenrooms.png"),
-  designmynight: tool("DesignMyNight", "https://www.designmynight.com/", "designmynight.png"),
-  thefork: tool("TheFork", "https://www.thefork.co.uk/", "thefork.png"),
-  resy: tool("Resy", "https://resy.com/", "resy.png"),
-  deliveroo: tool("Deliveroo", "https://deliveroo.co.uk/", "deliveroo.png"),
-  ubereats: tool("Uber Eats", "https://www.ubereats.com/gb", "ubereats.png"),
-  justeat: tool("Just Eat", "https://www.just-eat.co.uk/", "just-eat.png"),
-  mindbody: tool("Mindbody", "https://www.mindbodyonline.com/", "mindbodyonline.png"),
-  glofox: tool("Glofox", "https://www.glofox.com/", "glofox.png"),
-  classpass: tool("ClassPass", "https://classpass.com/", "classpass.png"),
-  teamup: tool("TeamUp", "https://goteamup.com/", "goteamup.png"),
-  momence: tool("Momence", "https://momence.com/", "momence.png"),
-  gymcatch: tool("Gymcatch", "https://gymcatch.com/", "gymcatch.png"),
-  wodify: tool("Wodify", "https://www.wodify.com/", "wodify.png"),
-  fresha: tool("Fresha", "https://www.fresha.com/", "fresha.png"),
-  booksy: tool("Booksy", "https://booksy.com/", "booksy.png"),
-  treatwell: tool("Treatwell", "https://www.treatwell.co.uk/", "treatwell.png"),
-  phorest: tool("Phorest", "https://www.phorest.com/", "phorest.png"),
-  timely: tool("Timely", "https://www.gettimely.com/", "gettimely.png"),
-  vagaro: tool("Vagaro", "https://www.vagaro.com/", "vagaro.png"),
-  squire: tool("Squire", "https://www.getsquire.com/", "getsquire.png"),
-  squareAppointments: tool("Square Appointments", "https://squareup.com/gb/en/appointments", "square.svg"),
-  setmore: tool("Setmore", "https://www.setmore.com/", "setmore.png"),
-  cliniko: tool("Cliniko", "https://www.cliniko.com/", "cliniko.png"),
-  jane: tool("Jane", "https://jane.app/", "jane.png"),
-  semble: tool("Semble", "https://www.semble.io/", "semble.png"),
-  calendly: tool("Calendly", "https://calendly.com/", "calendly.png"),
-  cal: tool("Cal.com", "https://cal.com/", "cal.png"),
-  jobber: tool("Jobber", "https://getjobber.com/", "getjobber.png"),
-  tradify: tool("Tradify", "https://www.tradifyhq.com/", "tradifyhq.png"),
-  servicem8: tool("ServiceM8", "https://www.servicem8.com/", "servicem8.png"),
-  checkatrade: tool("Checkatrade", "https://www.checkatrade.com/", "checkatrade.png"),
-  shopify: tool("Shopify", "https://www.shopify.com/uk", "shopify.png"),
-  squareOnline: tool("Square Online", "https://squareup.com/gb/en/online-store", "square.svg"),
-  wix: tool("Wix", "https://www.wix.com/", "wix.png"),
-  woocommerce: tool("WooCommerce", "https://woocommerce.com/", "woocommerce.png"),
-};
-
-export const bookingTools: { sector: string; tools: Tool[] }[] = [
-  { sector: "Restaurants and cafés", tools: [t.opentable, t.resdiary, t.sevenrooms, t.designmynight, t.thefork, t.resy, t.deliveroo, t.ubereats, t.justeat] },
-  { sector: "Gyms and studios", tools: [t.mindbody, t.glofox, t.classpass, t.teamup, t.momence, t.gymcatch, t.wodify] },
-  { sector: "Nails and beauty", tools: [t.fresha, t.booksy, t.treatwell, t.phorest, t.timely, t.vagaro] },
-  { sector: "Barbers", tools: [t.booksy, t.squire, t.fresha, t.squareAppointments, t.setmore, t.timely] },
-  { sector: "Clinics and health", tools: [t.cliniko, t.jane, t.semble, t.setmore, t.calendly, t.cal] },
-  { sector: "Trades", tools: [t.jobber, t.tradify, t.servicem8, t.checkatrade, t.calendly] },
-  { sector: "Shops", tools: [t.shopify, t.squareOnline, t.wix, t.woocommerce] },
-];
-
-export const paymentTools: Tool[] = [
-  tool("Stripe", "https://stripe.com/gb", "stripe.png"),
-  tool("Square", "https://squareup.com/gb", "square.svg"),
-  tool("SumUp", "https://www.sumup.com/en-gb/", "sumup.png"),
-  tool("PayPal", "https://www.paypal.com/uk", "paypal.png"),
-  tool("Zettle by PayPal", "https://www.zettle.com/gb", "zettle.png"),
-  tool("Dojo", "https://dojo.tech/", "dojo.png"),
-  tool("GoCardless", "https://gocardless.com/", "gocardless.png"),
-  tool("Klarna", "https://www.klarna.com/uk/", "klarna.png"),
-  tool("Apple Pay", "https://www.apple.com/uk/apple-pay/", "applepay.svg"),
-  tool("Google Pay", "https://pay.google.com/", "googlepay.svg"),
-];
-
-// Brands Chris has worked with. `mono` marks are single-colour and invert in dark mode.
-// Logos: Simple Icons (simpleicons.org); the Manchester City crest is the club's current badge.
-// h: each logo's height in the strip, so the four read at the same optical size.
-export const clients: { name: string; logo: string; mono?: boolean; h: string; url: string }[] = [
-  {
-    name: "Snapchat",
-    logo: "/clients/snapchat.svg",
-    mono: true,
-    h: "h-9",
-    url: "https://www.thedrum.com/news/pepsi-max-among-first-uk-brands-embrace-snapchat-sponsored-lenses-chelfie-valentines",
-  },
-  { name: "Nike", logo: "/clients/nike.svg", mono: true, h: "h-5", url: "https://www.nike.com/" },
-  { name: "Google", logo: "/clients/google.svg", mono: true, h: "h-8", url: "https://forever-beta.com/case-study/google/" },
-  { name: "Manchester City", logo: "/clients/manchester-city.png", h: "h-10", url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom" },
-];
-
 // More work and press, listed under the case studies. Titles come from each link.
-export const portfolio: { title: string; kind: string; source: string; url: string; logo: string; pad?: boolean; mono?: boolean }[] = [
+export const portfolio: { title: string; source: string; url: string }[] = [
   {
     title: "Creator economy startup Superjoi raises $2.5 million",
-    kind: "Press",
     source: "Business Insider · 2022",
-    logo: "/press/businessinsider.png",
     url: "https://www.businessinsider.com/exclusive-creator-economy-startup-superjoi-raises-25-million-2022-4",
   },
   {
     title: "Manchester City and Fantom",
-    kind: "Press",
     source: "The Guardian · 2018",
-    logo: "/press/theguardian.png",
     url: "https://www.theguardian.com/sport/2018/aug/19/manchester-city-fantom",
   },
   {
     title: "Pepsi Max among first UK brands to embrace Snapchat Sponsored Lenses",
-    kind: "Press",
     source: "The Drum",
-    logo: "/press/thedrum.png",
     url: "https://www.thedrum.com/news/pepsi-max-among-first-uk-brands-embrace-snapchat-sponsored-lenses-chelfie-valentines",
   },
-  { title: "Google", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/", logo: "/logos/google.svg", pad: true },
+  { title: "Google, a case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/" },
 ];
 
 export const caseStudies = [
   {
-    name: "Richard Knight, ACSI",
-    url: "https://www.richardknightuk.com",
-    domain: "richardknightuk.com",
-    image: "/work/richardknightuk.jpg",
-    variant: "dusk",
-    sector: "Private wealth advice",
-    summary: "A website for a British wealth advisor who works with expats in Thailand.",
-    built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
+    name: "The London Grooming Company",
+    url: "https://www.londongrooming.com",
+    domain: "londongrooming.com",
+    image: "/work/londongrooming.jpg",
+    size: [1280, 800],
+    sector: "Online shop",
+    summary: "A men's grooming brand, made in England. The shop asks four questions, or takes a photo, and builds your routine.",
+    built: ["Design"],
   },
   {
     name: "Private Clubs",
@@ -393,10 +148,20 @@ export const caseStudies = [
     domain: "theprivateclubs.com",
     own: true,
     image: "/work/theprivateclubs.jpg",
-    variant: "forest",
+    size: [1440, 900],
     sector: "Membership directory",
-    summary: "A directory of private membership clubs, with club profiles, maps, and rankings.",
+    summary: "Private membership clubs around the world, with profiles, maps, rankings and an AI assistant that recommends one.",
     built: ["Design and build", "Maps and rankings", "AI assistant"],
+  },
+  {
+    name: "Richard Knight, ACSI",
+    url: "https://www.richardknightuk.com",
+    domain: "richardknightuk.com",
+    image: "/work/richardknightuk.jpg",
+    size: [1440, 900],
+    sector: "Private wealth advice",
+    summary: "A British wealth adviser who works with expats in Thailand. Over 100 pages, with online booking.",
+    built: ["Design and build", "Online booking", "SEO and AEO"],
   },
   {
     name: "CreatorBrands",
@@ -404,58 +169,38 @@ export const caseStudies = [
     domain: "creatorbrands.xyz",
     own: true,
     image: "/work/creatorbrands.jpg",
-    variant: "ember",
+    size: [1440, 900],
     sector: "Creator brand directory",
-    summary: "A directory and community for creator-led brands, ranked by performance.",
-    built: ["Design and build", "Brand rankings", "Community", "SEO and AEO"],
+    summary: "A directory and community for brands made by creators, ranked by performance.",
+    built: ["Design and build", "Brand rankings", "Community"],
   },
 ] as const;
 
-// How I work: seven steps, from first message to monthly care. Titles stay on one line.
+// The tabs, in order. Each opens a room.
+export const tabs = [
+  { label: "Work", href: "/work", hint: "Sites you can visit" },
+  { label: "Services", href: "/services", hint: "Websites, AI, being found" },
+  { label: "Start", href: "/start", hint: "Four questions, two minutes" },
+  { label: "Pricing", href: "/pricing", hint: "Every price, on one page" },
+] as const;
+
+// The services page: six things I do, each made of catalogue categories above.
+export const disciplines = [
+  { id: "websites", name: "Websites", line: "Designed for your business, not from a template", categories: ["Website and hosting"], body: "I write and design your homepage first, and send it within 24 hours. You pay once you've approved it. Then I build the rest, connect your domain and look after it every month." },
+  { id: "ai", name: "AI", line: "Calls answered, quotes sent, admin done", categories: ["AI"], body: "I start with how your week runs and where the hours go. Then I set up AI where it saves the most: the phone, the inbox, the quotes, the filing. Your team learns to use it, and what I set up is yours." },
+  { id: "found", name: "Being found", line: "On Google, on Maps and in AI answers", categories: ["Search", "AI search"], body: "People still search Google. They also ask ChatGPT. I set up your site and your Google profile so both can tell what you do, where you do it and how to reach you." },
+  { id: "ads", name: "Ads", line: "Google, Meta and ChatGPT", categories: ["Ads"], body: "I set up the ads, run them and improve them. You pay the platform for your ad spend on your own card, and the accounts stay yours." },
+  { id: "brand", name: "Brand and marketing", line: "How you look and what you say", categories: ["Marketing"], body: "Logo, photos, posts, emails and reviews, so the business looks the same wherever someone meets it." },
+  { id: "tools", name: "Bookings and shops", line: "The tools you already use, connected", categories: ["Integrations"], body: "Tables, appointments, orders and payments, working from your own website. I connect the tool you already use, or help you pick one." },
+] as const;
+
+// How a website happens, from first message to live.
 export const steps = [
-  {
-    title: "Send your request",
-    body: "Pick your services, then answer two quick questions. About two minutes.",
-  },
-  {
-    title: "Draft in 24 hours",
-    body: "I design your homepage, written for your business, and send it to you within 24 hours.",
-  },
-  {
-    title: "Approve and pay",
-    body: "Approve the draft, pay the fixed price, and I finish the rest.",
-  },
-  {
-    title: "Connect your tools",
-    body: "Bookings, payments, forms, reviews and WhatsApp, wired in so every enquiry reaches you.",
-  },
-  {
-    title: "Tune for Google and AI",
-    body: "Speed, SEO and AEO, checked page by page, so Google and AI assistants know what you do and where.",
-  },
-  {
-    title: "Go live",
-    body: "Your domain connected, SSL switched on and every page tested. Then your site goes live.",
-  },
-  {
-    title: "Looked after, monthly",
-    body: "Hosting, updates and fixes, plus a monthly SEO and AEO report. Cancel any time.",
-  },
+  { title: "You tell me", body: "Four questions and your details. About two minutes." },
+  { title: "I draft", body: "Your homepage, written and designed, within 24 hours." },
+  { title: "You approve", body: "Then you pay the fixed price, and I build the rest." },
+  { title: "It goes live", body: "Your domain, your tools, every page tested. Hosting starts that day." },
 ];
-
-export const audiences = [
-  "Trades and home services",
-  "Restaurants and cafés",
-  "Salons and barbers",
-  "Clinics and health",
-  "Gyms and studios",
-  "Shops",
-  "Professional services",
-  "Hotels and B&Bs",
-];
-
-// Questions about the extra services; the homepage leaves these to /services.
-export const servicesFaq = (q: string) => /AEO|SEO|other services|ad spend|ad accounts|ChatGPT Ads|bundle|automations/.test(q);
 
 export const faqs = [
   {
@@ -492,7 +237,7 @@ export const faqs = [
   },
   {
     q: "How are the other services priced?",
-    a: "Every price is on the services page. Tick what you want and the total adds up as you go, then send your request. Photo and video and custom AI work are quoted on a call.",
+    a: "Every price is on the pricing page. Tick what you want and the total adds up as you go, then send your request. Photo and video and custom AI work are quoted on a call.",
   },
   {
     q: "Where does my ad spend go?",
@@ -524,6 +269,16 @@ export const faqs = [
   },
 ];
 
+// What each first answer means in catalogue terms, for the suggestion at the end of /start.
+export const suggestions: Record<string, string[]> = {
+  "New website": ["Website build", "Hosting and care"],
+  "Redesign my website": ["Website build", "Hosting and care"],
+  "Get found on Google": ["Local SEO", "Google Business Profile"],
+  "Get recommended by AI": ["AEO"],
+  "Hosting and care": ["Hosting and care"],
+  "AI for my business": ["AI plan"],
+};
+
 // The /start questions. Each answer goes with the request. Someone who arrives with services already
 // picked skips the first.
 export type Question = {
@@ -549,7 +304,14 @@ export const questions: Question[] = [
     id: "business",
     label: "Business",
     title: "What kind of business do you run?",
-    options: [...bookingTools.map((b) => b.sector), "Something else"],
+    options: ["Restaurants and cafés", "Gyms and studios", "Nails and beauty", "Barbers", "Clinics and health", "Trades", "Shops", "Something else"],
+  },
+  {
+    id: "budget",
+    label: "Budget",
+    title: "What do you want to spend to start?",
+    hint: "It helps me suggest the right size of job. Monthly costs are separate.",
+    options: ["Under £1,000", "£1,000 to £5,000", "More than £5,000", "Not sure yet"],
   },
   {
     id: "timing",

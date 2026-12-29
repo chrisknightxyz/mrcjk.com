@@ -37,7 +37,7 @@ export function CalModal() {
       url.searchParams.set("embed", "true");
       url.searchParams.set("embedType", "inline");
       url.searchParams.set("layout", "month_view");
-      url.searchParams.set("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+      url.searchParams.set("theme", "light");
       setSrc(url.toString());
     };
     document.addEventListener("click", onClick);
@@ -77,35 +77,37 @@ export function CalModal() {
         if (!document.querySelector("dialog[open]")) document.documentElement.style.overflow = "";
       }}
       onClick={(e) => e.target === e.currentTarget && close()}
-      className="m-0 h-full max-h-full w-full max-w-full overflow-hidden border-0 bg-card p-0 outline-none text-ink backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:w-[calc(100%-3rem)] sm:max-w-4xl sm:rounded-[28px] sm:shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_64px_rgba(30,20,10,0.25)]"
+      className="lit m-0 h-full max-h-full w-full max-w-full overflow-hidden border-0 p-0 outline-none backdrop:bg-[rgb(12_18_24)]/70 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:w-[calc(100%-3rem)] sm:max-w-4xl"
     >
       <div className="flex h-full flex-col sm:h-auto sm:max-h-[90dvh]">
-        <header className="flex items-center justify-between gap-4 border-b border-ink/5 px-5 py-3 sm:px-6">
-          <p className="whitespace-nowrap text-[17px]">Book a call</p>
+        <header className="flex items-center justify-between gap-4 border-b border-ink/15 px-5 py-3 sm:px-6">
+          <p className="whitespace-nowrap font-medium">Book a call</p>
           <div className="flex items-center gap-2">
-            <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center whitespace-nowrap px-2 text-[14px] text-muted underline underline-offset-4 hover:text-ink">
+            <a href={link} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center whitespace-nowrap px-2">
               Open in a new tab
             </a>
-            <button type="button" onClick={close} aria-label="Close" autoFocus className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-muted hover:text-ink">
-              ✕
+            <button type="button" onClick={close} aria-label="Close" autoFocus className="grid h-11 w-11 place-items-center">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4">
+                <path d="m2 2 12 12M14 2 2 14" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
             </button>
           </div>
         </header>
         <div className="relative min-h-[420px] flex-1 overflow-y-auto bg-card">
           {late && !ready && (
-            <p role="alert" className="relative m-5 rounded-2xl bg-stone p-4 text-[15px] text-body">
+            <p role="alert" className="relative m-5 text-body">
               The calendar isn&apos;t showing.{" "}
-              <a href={link} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2">
+              <a href={link} target="_blank" rel="noopener noreferrer" className="link text-ink">
                 Open it in a new tab
               </a>{" "}
               or email{" "}
-              <a href={`mailto:${site.email}`} className="text-ink underline underline-offset-2">
+              <a href={`mailto:${site.email}`} className="link text-ink">
                 {site.email}
               </a>
               .
             </p>
           )}
-          {!loaded && !late && <p className="absolute inset-0 grid place-items-center text-[15px] text-muted">Loading the calendar…</p>}
+          {!loaded && !late && <p className="absolute inset-0 grid place-items-center text-muted">Loading the calendar…</p>}
           {src && (
             <iframe
               src={src}

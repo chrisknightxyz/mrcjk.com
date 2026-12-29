@@ -3,8 +3,9 @@ const nextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
-      // The start flow is a modal on the homepage; the query (need, services) carries over.
-      { source: "/start", destination: "/?start=1", permanent: false },
+      // AI is part of the services page now, and links that fill the basket go to the menu.
+      { source: "/ai", destination: "/services#ai", permanent: false },
+      ...["add", "bundle"].map((key) => ({ source: "/services", has: [{ type: "query", key }], destination: "/pricing", permanent: false })),
       // Browsers and crawlers that ask for the old icon path.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
     ];

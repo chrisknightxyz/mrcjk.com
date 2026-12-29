@@ -17,6 +17,7 @@ async function toDetails(page: Page) {
   await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Under £1,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).click();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
 }
@@ -39,12 +40,13 @@ test("a website request reaches Chris and is confirmed", async ({ page }) => {
   const [mail] = await ownerMail(page);
   expect(mail.subject).toBe("Website request: Dale & Sons");
   expect(mail.text).toContain("Business: Trades");
+  expect(mail.text).toContain("Budget: Under £1,000");
   expect((await state(page)).emails.map((e) => e.to)).toEqual(["chris@mrcjk.com", "sam@example.com"]);
 });
 
 test("someone buying the AI plan isn't promised a homepage", async ({ page }) => {
-  await page.goto("/ai");
-  await page.locator('a[href^="/services?add=ai-plan"]').click();
+  await page.goto("/services?add=ai-plan");
+  await expect(page).toHaveURL(/\/pricing$/);
   const basket = page.locator("#basket");
   await expect(basket.getByText("AI plan")).toBeVisible();
   await basket.getByRole("link", { name: "Send my request" }).click();
@@ -54,21 +56,21 @@ test("someone buying the AI plan isn't promised a homepage", async ({ page }) =>
   await page.getByLabel("Business name").fill("Dale & Sons");
   await page.getByLabel("Your name").fill("Sam Dale");
   await page.getByLabel("Email").fill("sam@example.com");
-  await expect(page.getByRole("dialog")).not.toContainText("homepage");
+  await expect(page.getByRole("main")).not.toContainText("homepage");
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  await expect(page.getByRole("dialog")).not.toContainText("homepage");
+  await expect(page.getByRole("main")).not.toContainText("homepage");
   expect((await ownerMail(page))[0].text).toContain("Wants: AI plan");
 });
 
 test("a bundle goes along with the request", async ({ page }) => {
-  await page.goto("/services?bundle=get-leads");
+  await page.goto("/pricing?bundle=get-leads");
   await page.locator("#basket").getByRole("link", { name: "Build my website" }).click();
   await expect(page.getByText("You picked: Get leads bundle")).toBeVisible();
 });
 
 test("starting prices say From in the basket", async ({ page }) => {
-  await page.goto("/services?add=website-build,shopify-store,ai-training");
+  await page.goto("/pricing?add=website-build,shopify-store,ai-training");
   const basket = page.locator("#basket");
   await expect(basket.getByRole("listitem").filter({ hasText: "Shopify store" })).toContainText("From £1,999");
   await expect(basket.getByRole("listitem").filter({ hasText: "AI training" })).not.toContainText("From");
@@ -76,7 +78,7 @@ test("starting prices say From in the basket", async ({ page }) => {
 });
 
 test("the basket survives a refresh, leaving and coming back", async ({ page }) => {
-  await page.goto("/services?add=local-seo");
+  await page.goto("/pricing?add=local-seo");
   await page.locator('#basket').getByText("Local SEO").waitFor();
   await page.getByRole("checkbox", { name: /Website build/ }).click();
   const rows = page.locator("#basket li");
@@ -89,29 +91,45 @@ test("the basket survives a refresh, leaving and coming back", async ({ page }) 
   await expect(rows).toHaveText(before.map((t) => t.replace(/\n/g, "")));
 });
 
-test("refreshing or closing while it sends makes one request", async ({ page }) => {
+test("refreshing or leaving while it sends makes one request", async ({ page }) => {
+  const tab = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
   await behave(page, { slow: 1500 });
   await page.goto("/");
   await toDetails(page);
   await fill(page);
   await send(page).click();
-  await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("link", { name: "Build my website" }).first().click();
-  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible({ timeout: 10_000 });
+  await tab("Work");
+  await expect(page.getByText("Go and see for yourself")).toBeVisible();
+  await page.waitForTimeout(8000);
+  await tab("Start");
+  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
   expect(await ownerMail(page)).toHaveLength(1);
 
-  await page.reload();
+  // Back before the answer: the form is as it was, and sending it again is the same request.
+  await page.goto("/");
+  await toDetails(page);
+  await fill(page);
+  await page.getByLabel("Business name").fill("Third Shop");
+  await send(page).click();
+  await tab("Work");
+  await tab("Start");
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Continue" }).click();
+  await send(page).click();
+  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(2000);
+  expect(await ownerMail(page)).toHaveLength(2);
+
+  await page.goto("/");
   await toDetails(page);
   await fill(page);
   await page.getByLabel("Business name").fill("Second Shop");
   await send(page).click();
   await page.waitForTimeout(300);
   await page.reload();
-  await page.getByRole("link", { name: "Build my website" }).first().click();
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Continue" }).click();
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible({ timeout: 10_000 });
-  expect(await ownerMail(page)).toHaveLength(2);
+  expect(await ownerMail(page)).toHaveLength(3);
 });
 
 test("a blocked calendar offers another way to book", async ({ page }) => {
@@ -125,7 +143,8 @@ test.describe("without JavaScript", () => {
   test("there is still a way to get in touch, and every service shows", async ({ page }) => {
     await page.goto("/services");
     await expect(page.locator("noscript p")).toBeVisible();
-    await expect(page.getByText("AI receptionist").first()).toBeVisible();
+    await page.locator("#ai summary").click();
+    await expect(page.locator("#ai").getByText("AI receptionist")).toBeVisible();
   });
 });
 
@@ -159,7 +178,8 @@ test("double clicks on a slow connection send one request", async ({ page }) => 
   await page.getByRole("link", { name: "Build my website" }).first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Trades" }).dblclick();
-  await expect(page.getByText("Question 3 of 3")).toBeVisible();
+  await expect(page.getByText("Question 3 of 4")).toBeVisible();
+  await page.getByRole("button", { name: "Under £1,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).dblclick();
   await fill(page);
   await send(page).dblclick();
@@ -173,7 +193,7 @@ test("missing details are named and focused", async ({ page }) => {
   await send(page).click();
   await expect(page.getByText("Add your business name.")).toBeVisible();
   await expect(page.getByLabel("Business name")).toBeFocused();
-  const [bar, field] = await Promise.all([page.getByRole("dialog").locator("header").boundingBox(), page.getByText("Business name", { exact: true }).boundingBox()]);
+  const [bar, field] = await Promise.all([page.getByRole("banner").boundingBox(), page.getByText("Business name", { exact: true }).boundingBox()]);
   expect(field!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
   await fill(page);
   await page.getByLabel("Email").fill("sam@");
@@ -183,16 +203,15 @@ test("missing details are named and focused", async ({ page }) => {
   expect((await state(page)).tried).toBe(0);
 });
 
-test("going back, closing and refreshing keep what was typed", async ({ page }) => {
+test("going back and refreshing keep what was typed", async ({ page }) => {
   await page.goto("/");
   await toDetails(page);
   await fill(page);
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel("Business name")).toHaveValue("Dale & Sons");
   await page.reload();
-  await page.getByRole("link", { name: "Build my website" }).first().click();
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel("Email")).toHaveValue("sam@example.com");
 });
 
@@ -209,7 +228,8 @@ test("the whole request works by keyboard", async ({ page, isMobile }) => {
   await press("Build my website", "link");
   await press("Continue");
   await press("Trades");
-  await expect(page.getByText("Question 3 of 3")).toBeVisible();
+  await expect(page.getByText("Question 3 of 4")).toBeVisible();
+  await press("Under £1,000");
   await press("As soon as possible");
   await expect(page.getByRole("heading", { name: "Your details" })).toBeFocused();
   for (const v of ["Dale & Sons", "Leeds", "Sam Dale", "sam@example.com"]) {
@@ -218,16 +238,15 @@ test("the whole request works by keyboard", async ({ page, isMobile }) => {
   }
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
 });
 
 test("the thank-you page only says paid when Stripe does", async ({ page }) => {
   const id = "cs_test_abcdefghij1234";
   await page.goto("/thanks");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("I can't confirm a payment");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your order");
+  await expect(page.getByText("I can't confirm a payment")).toBeVisible();
   await page.goto(`/thanks?session_id=${id}`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("I can't confirm a payment");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your order");
   const s = { status: "complete", payment_status: "paid", amount_total: 69500, currency: "gbp", line_items: { data: [{ description: "AI training" }] } };
   await behave(page, { sessions: { [id]: s } });
   await page.goto(`/thanks?session_id=${id}`);
@@ -235,18 +254,18 @@ test("the thank-you page only says paid when Stripe does", async ({ page }) => {
   await expect(page.getByText("You paid £695.00 for AI training")).toBeVisible();
   await behave(page, { sessions: { [id]: { ...s, status: "open", payment_status: "unpaid" } } });
   await page.goto(`/thanks?session_id=${id}`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("hasn't been paid");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Not paid");
 });
 
 test("adding from another page keeps what was already picked", async ({ page }) => {
-  await page.goto("/services?add=website-chat-and-lead-capture");
+  await page.goto("/pricing?add=website-chat-and-lead-capture");
   const basket = page.locator("#basket");
   await expect(basket.getByText("Website chat and lead capture", { exact: true })).toBeVisible();
-  await page.goto("/services?add=ai-receptionist");
+  await page.goto("/pricing?add=ai-receptionist");
   await expect(basket.getByText("AI receptionist", { exact: true })).toBeVisible();
   await expect(basket.getByText("Website chat and lead capture", { exact: true })).toBeVisible();
   await expect(basket.getByText("Website build")).toHaveCount(0);
-  await page.goto("/services?bundle=get-found");
+  await page.goto("/pricing?bundle=get-found");
   await expect(basket.getByText("AI receptionist", { exact: true })).toBeVisible();
 });
 
@@ -254,7 +273,7 @@ test("the basket empties once it's paid for or sent, and only then", async ({ pa
   const id = "cs_test_abcdefghij12345";
   await behave(page, { sessions: { [id]: { payment_status: "paid", status: "complete", amount_total: 39900, currency: "gbp" }, cs_test_unpaid1234567: { payment_status: "unpaid", status: "open" } } });
   const kept = () => page.evaluate(() => sessionStorage.getItem("basket") ?? "");
-  await page.goto("/services?add=local-seo");
+  await page.goto("/pricing?add=local-seo");
   await expect.poll(kept).toContain("Local SEO");
   await page.goto("/thanks?session_id=cs_test_unpaid1234567");
   await expect(page.getByText("Nothing has been taken")).toBeVisible();
@@ -262,14 +281,14 @@ test("the basket empties once it's paid for or sent, and only then", async ({ pa
   await page.goto(`/thanks?session_id=${id}`);
   await expect.poll(kept).toBe("");
   // Looking at that order again leaves a new basket alone.
-  await page.goto("/services?add=aeo");
+  await page.goto("/pricing?add=aeo");
   await expect.poll(kept).toContain("AEO");
   expect(await kept()).not.toContain("Local SEO");
   await page.goto(`/thanks?session_id=${id}`);
   await page.waitForTimeout(500);
   expect(await kept()).toContain("AEO");
 
-  await page.goto("/services?add=ai-plan");
+  await page.goto("/pricing?add=ai-plan");
   await page.locator("#basket").getByRole("link", { name: "Send my request" }).click();
   await page.getByRole("button", { name: "Trades" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
@@ -278,7 +297,7 @@ test("the basket empties once it's paid for or sent, and only then", async ({ pa
   await page.getByLabel("Email").fill("sam@example.com");
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  await page.goto("/services");
+  await page.goto("/pricing");
   await expect(page.locator("#basket").getByText("AI plan")).toHaveCount(0);
 });
 
@@ -308,7 +327,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
     }
     return hidden;
   };
-  await page.goto("/services?add=local-seo");
+  await page.goto("/pricing?add=local-seo");
   await expect(page.locator('[data-bar="on"]')).toBeVisible();
   expect(await walk("Tab", 45)).toEqual([]);
   expect(await walk("Shift+Tab", 40)).toEqual([]);

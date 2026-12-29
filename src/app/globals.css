@@ -2,159 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Room for the header, and for the basket bar on phones, so neither covers what the keyboard moves to. */
+/* Two places: outside at dusk, and the lit room behind each tab. RGB channels, so opacity works. */
+:root,
+.lit {
+  color-scheme: light;
+  --ink: 20 32 42;
+  --body: 62 75 84;
+  --muted: 88 101 109;
+  --room: 241 243 241;
+  --card: 255 255 255;
+  --lamp: 255 194 122;
+  --danger: 170 38 28;
+}
+.lit,
+.dusk {
+  color: rgb(var(--ink));
+  background-color: rgb(var(--room));
+}
+.dusk {
+  color-scheme: dark;
+  --ink: 233 238 238;
+  --body: 184 197 203;
+  --muted: 153 170 179;
+  --room: 24 36 45;
+  --card: 34 48 58;
+  --danger: 255 158 146;
+}
+
+/* Room for the tabs, and for the total on phones, so neither covers what the keyboard moves to. */
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 132px;
 }
 @media (max-width: 1023px) {
-  html:has([data-bar="on"]) {
-    scroll-padding-bottom: 136px;
-  }
-  html:has([data-bar="on"]) body {
-    padding-bottom: 120px;
-  }
-}
-
-/* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
-:root,
-.theme-light {
-  --ink: 0 0 0;
-  --body: 78 78 78;
-  --muted: 107 101 94;
-  --surface: 245 245 245;
-  --stone: 245 242 239;
-  --line: 229 229 229;
-  --canvas: 253 252 252;
-  --card: 255 255 255;
-  --danger: 180 35 24;
-}
-:root {
-  color-scheme: light;
-}
-.dark {
-  color-scheme: dark;
-  --ink: 242 240 237;
-  --body: 186 181 174;
-  --muted: 156 150 142;
-  --surface: 20 19 18;
-  --stone: 34 31 28;
-  --line: 58 55 51;
-  --canvas: 10 10 10;
-  --card: 26 25 24;
-  --danger: 255 140 128;
-}
-/* Product scenes stay light in both modes, like real screens. */
-.theme-light {
-  color: rgb(var(--ink));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html:has([data-bar="on"]) { scroll-padding-bottom: 112px; }
+  html:has([data-bar="on"]) body { padding-bottom: 88px; }
 }
 
 body {
-  @apply bg-canvas font-sans tracking-body text-ink antialiased transition-colors duration-300;
+  @apply font-sans text-[16px] leading-6 antialiased;
+}
+::selection { background: rgb(var(--lamp)); color: rgb(20 32 42); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+@layer components {
+  /* Type: four sizes and the body. */
+  .t-xl { @apply text-[clamp(2.5rem,6.2vw,5.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-balance; }
+  .t-lg { @apply text-[clamp(1.875rem,3.4vw,3rem)] font-medium leading-[1.06] tracking-[-0.03em] text-balance; }
+  .t-md { @apply text-[clamp(1.25rem,1.7vw,1.5rem)] leading-[1.35] tracking-[-0.012em]; }
+  .wrap { @apply mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-12; }
+  .rule { @apply border-t border-ink/15; }
+
+  .btn { @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded px-5 text-[16px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-50; }
+  .btn-main { @apply bg-ink text-room hover:bg-ink/85; }
+  .btn-lamp { @apply bg-lamp text-[rgb(20_32_42)] hover:bg-lamp/85; }
+  .btn-line { @apply border border-ink/25 text-ink hover:border-ink; }
+  .link { @apply underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink; }
 }
 
-summary::-webkit-details-marker {
-  display: none;
+/* Lamplight, and what it throws on the wall outside. */
+.light { background: linear-gradient(100deg, rgb(255 194 122), rgb(255 224 184) 45%, rgb(246 238 226)); }
+.spill {
+  background: linear-gradient(to left, rgb(var(--lamp) / 0.22), rgb(var(--lamp) / 0.06) 50%, transparent 90%);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-/* Hairlines at 5% vanish on the dark canvas; double them there so the page frame still reads. */
-.dark .border-ink\/5,
-.dark .divide-ink\/5 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgb(var(--ink) / 0.1);
+/* The one piece of motion: a door opening. On the homepage the gap widens to show what's behind a
+   tab; following it, the room opens from the same gap. */
+.gap { clip-path: inset(0 0 0 var(--from, 88vw)); transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (min-width: 1024px) {
+  .gap[data-open] { --from: 52vw; }
 }
-
-
-/* Motion. Everything below is switched off for prefers-reduced-motion. */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+/* Whoever's in stands half behind the wall until the gap opens. */
+.guest { transform: translateX(37vw); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (min-width: 1024px) {
+  .guest { transform: translateX(8.5vw); }
+  .gap[data-open] .guest { transform: none; }
 }
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+@keyframes open {
+  from { clip-path: inset(0 0 0 88%); }
+  to { clip-path: inset(0 0 0 0); }
 }
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(6%, -8%) scale(1.08); }
-  66% { transform: translate(-6%, 6%) scale(0.95); }
+.room { animation: open 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes step {
+  from { opacity: 0; transform: translateX(16px); }
 }
-@keyframes orb {
-  to { transform: rotate(360deg); }
-}
-@keyframes progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-@keyframes draw {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Entrances follow theprivateclubs.com: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
-.progress { animation: progress linear forwards; }
-.marquee { animation: marquee 60s linear infinite; }
-.marquee:hover { animation-play-state: paused; }
-.rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.float { animation: float 6s ease-in-out infinite; }
-.drift-slow { animation: drift 30s ease-in-out infinite; }
-/* Gradient orb on the WhatsApp button, after the benchmark's voice-chat orb. */
-.orb {
-  background: conic-gradient(from 0deg, #6f8fe0, #8ec5e8, #aae6c8, #f3c27a, #f39a4c, #b98bb0, #6f8fe0);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset -4px -6px 10px rgba(0, 0, 0, 0.15);
-  animation: orb 8s linear infinite;
-}
-
-/* Scroll reveal: <Reveal> sets data-shown once the element enters the viewport. */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--delay, 0ms);
-}
-.js [data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-/* A timeline badge settles in just after its step. */
-.js [data-reveal] .pop {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, color 0.3s;
-  transition-delay: calc(var(--delay, 0ms) + 120ms), calc(var(--delay, 0ms) + 120ms), 0ms, 0ms;
-}
-.js [data-reveal][data-shown] .pop {
-  opacity: 1;
-  transform: none;
-}
-
-/* Line illustrations draw in when their card is revealed. */
-.draw path, .draw circle, .draw rect, .draw line, .draw polyline {
-  /* Just over the full length of 1, so shapes close with no gap. */
-  stroke-dasharray: 1.1;
-  stroke-dashoffset: 1.1;
-}
-[data-shown] .draw path, [data-shown] .draw circle, [data-shown] .draw rect, [data-shown] .draw line, [data-shown] .draw polyline {
-  animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  animation-delay: calc(var(--delay, 0ms) + 200ms);
-}
+.step { animation: step 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .rise, .float, .drift-slow, .orb, .marquee { animation: none; }
-  .js [data-reveal], .js [data-reveal] .pop { opacity: 1; transform: none; transition: none; }
-  .draw path, .draw circle, .draw rect, .draw line, .draw polyline { stroke-dashoffset: 0; animation: none !important; }
-}
-
-/* Without JavaScript nothing can unfold, so the service groups stay open. */
-html:not(.js) .fold {
-  display: block;
-}
-html:not(.js) .draw * {
-  stroke-dashoffset: 0;
+  .room, .step { animation: none; }
+  .gap, .gap *, [data-bar] { transition: none !important; }
 }
