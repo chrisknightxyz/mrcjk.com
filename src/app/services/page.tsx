@@ -7,18 +7,23 @@ import { HowIWork } from "@/components/how-i-work";
 import { IntegrationTabs } from "@/components/integration-tabs";
 import { PlatformTabs } from "@/components/platform-tabs";
 import { SiteHeader } from "@/components/site-header";
-import { contact, faqs, servicesFaq } from "@/content/site";
+import { contact, faqs, services, servicesFaq } from "@/content/site";
+import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
+import { checkoutOn } from "@/lib/stripe";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI, with every price shown. Pick a bundle or build your own, then pay online.",
-  alternates: { canonical: "/services" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Services and prices: websites, SEO, ads and AI",
+  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI for UK local businesses, with prices.",
+  path: "/services",
+});
+
+const questions = faqs.filter((f) => servicesFaq(f.q));
 
 // Everything beyond the website itself, for visitors who want the detail before they ask.
 export default function ServicesPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Services", services), faqJsonLd(questions)] }) }} />
       <SiteHeader />
       <main>
         <Band id="platforms">
@@ -32,10 +37,24 @@ export default function ServicesPage() {
                 <Button href={contact.calUrl} variant="secondary">
                   Book a call
                 </Button>
+                <a href="#services" className="inline-flex h-11 items-center px-2 text-[16px] text-ink underline underline-offset-4 hover:text-muted">
+                  See services and prices
+                </a>
               </>
             }
           />
           <PlatformTabs />
+        </Band>
+
+        <Band id="services">
+          <BandHead
+            title="Choose your services"
+            intro="Pick a bundle, or tick what you want. Your total adds up as you go. Monthly services have no contract."
+          />
+          <div className="border-t border-ink/5 px-5 py-12 sm:px-8 lg:py-16">
+            {/* Checkout shows once every payment setting is there (lib/stripe.ts), read when the site is built; until then the basket goes to a request. */}
+            <Catalogue checkout={checkoutOn()} />
+          </div>
         </Band>
 
         <Band id="integrations">
@@ -48,21 +67,10 @@ export default function ServicesPage() {
 
         <HowIWork />
 
-        <Band id="services">
-          <BandHead
-            title="Choose your services"
-            intro="Pick a bundle, or tick what you want. Every price is here and your total adds up as you go. Monthly services have no contract."
-          />
-          <div className="border-t border-ink/5 px-5 py-12 sm:px-8 lg:py-16">
-            {/* Checkout shows once Stripe is connected (STRIPE_SECRET_KEY); until then the basket continues to a request. */}
-            <Catalogue checkout={!!process.env.STRIPE_SECRET_KEY} />
-          </div>
-        </Band>
-
         <Band className="grid gap-8 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pb-[120px] lg:pt-[160px]">
           <h2 className={H2}>Questions about services</h2>
           <div>
-            {faqs.filter((f) => servicesFaq(f.q)).map((f) => (
+            {questions.map((f) => (
               <details key={f.q} className="group border-b border-dashed border-ink/15">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px]">
                   {f.q}

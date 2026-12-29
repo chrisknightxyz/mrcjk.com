@@ -15,17 +15,17 @@ export function WorkCards() {
             <span className="block overflow-hidden rounded-2xl bg-stone p-4 pb-0 ring-[0.5px] ring-ink/10 sm:p-6 sm:pb-0">
               <span className="theme-light block overflow-hidden rounded-t-xl bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_12px_32px_rgba(30,20,10,0.12)] transition duration-500 group-hover:-translate-y-1">
                 <span className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="ml-2 truncate font-mono text-[10px] text-[#777169]">{c.domain}</span>
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="ml-2 truncate font-mono text-[10px] text-muted">{c.domain}</span>
                 </span>
-                <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 768px) 360px, 100vw" className="w-full" />
+                <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 1220px) 313px, (min-width: 768px) calc(33vw - 90px), calc(100vw - 96px)" className="w-full" />
               </span>
             </span>
             <span className="block px-2 pb-4 pt-5">
-              <span className="block whitespace-nowrap text-[20px] leading-[27px] group-hover:underline group-hover:underline-offset-4">{c.name}</span>
-              <span className="mt-2 flex gap-2 whitespace-nowrap text-[14px]">
+              <span className="block break-words text-[20px] leading-[27px] group-hover:underline group-hover:underline-offset-4">{c.name}</span>
+              <span className="mt-2 flex flex-wrap gap-x-2 text-[14px]">
                 <span>{c.sector}</span>
                 {"own" in c && c.own && <span className="text-muted md:max-lg:hidden">My product</span>}
               </span>
@@ -80,7 +80,7 @@ export function PressList() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 block text-[16px]">{w.title}</span>
-              <span className="block truncate text-[14px] text-muted">
+              <span className="block text-[14px] text-muted">
                 {w.kind} · {w.source}
               </span>
             </span>

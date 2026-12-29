@@ -1,37 +1,77 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Band, PageHero } from "@/components/band";
 import { Button } from "@/components/button";
+import { EmptyBasket } from "@/components/empty-basket";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 import { contact, site } from "@/content/site";
+import { CountOnce } from "@/components/stats";
+import { overLimit, visitor } from "@/lib/limit";
+import { stripe } from "@/lib/stripe";
 
-export const metadata: Metadata = {
-  title: "Thank you",
-  robots: { index: false, follow: false },
+export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
+
+type Order = { state: "paid" | "processing" | "unpaid" | "unknown"; total?: string; items?: string[] };
+
+// Asks Stripe about this order, so the page only says "paid" when it is.
+async function findOrder(id: unknown): Promise<Order> {
+  if (typeof id !== "string" || !/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(id) || !process.env.STRIPE_SECRET_KEY) return { state: "unknown" };
+  if (await overLimit(`thanks:${visitor(await headers())}`, 30, 600)) return { state: "unknown" };
+  try {
+    const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`);
+    const total = new Intl.NumberFormat("en-GB", { style: "currency", currency: String(s.currency ?? "gbp").toUpperCase() }).format((s.amount_total ?? 0) / 100);
+    const items = (s.line_items?.data ?? []).map((l: { description?: string }) => l.description ?? "").filter(Boolean);
+    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items };
+    return { state: s.status === "complete" ? "processing" : "unpaid" };
+  } catch (e) {
+    console.error("Order lookup failed", e instanceof Error ? e.message : "");
+    return { state: "unknown" };
+  }
+}
+
+const words = {
+  paid: { eyebrow: "Payment received", title: "Thank you. Your order is in." },
+  processing: { eyebrow: "Payment on its way", title: "Your order is in. Your bank is still sending the payment." },
+  unpaid: { eyebrow: "Not paid", title: "This order hasn't been paid" },
+  unknown: { eyebrow: "Your order", title: "I can't confirm a payment from this link" },
 };
 
-// Where Stripe sends people after paying. Stripe emails the receipt; Chris sees the order in Stripe.
-export default function ThanksPage() {
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ session_id?: string | string[] }> }) {
+  const { session_id: id } = await searchParams;
+  const order = await findOrder(id);
+  const good = order.state === "paid" || order.state === "processing";
   return (
     <>
+      {order.state === "paid" && <CountOnce step="order_paid" />}
+      {good && <EmptyBasket order={String(id)} />}
       <SiteHeader />
       <main>
         <Band>
           <PageHero
             center
-            eyebrow="Payment received"
-            title="Thank you. I'm on it."
+            {...words[order.state]}
             intro={
-              <>
-                Your receipt is on its way from Stripe. I&apos;ll email you within 24 hours to get started. Want to talk it through first? Book a
-                call, or email {site.email}.
-              </>
+              order.state === "paid" ? (
+                <>
+                  You paid {order.total}
+                  {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started. Questions? Email {site.email}.
+                </>
+              ) : order.state === "processing" ? (
+                <>I&apos;ll email you once it arrives. Nothing else to do for now. Questions? Email {site.email}.</>
+              ) : order.state === "unpaid" ? (
+                <>Nothing has been taken. You can go back and try again, or email {site.email}.</>
+              ) : (
+                <>If you&apos;ve just paid, check your email for the receipt, or ask me at {site.email} and I&apos;ll check for you.</>
+              )
             }
             actions={
               <>
-                <Button href={contact.calUrl}>Book a call</Button>
-                <Button href="/" variant="secondary">
-                  Back to the homepage
+                <Button href={contact.calUrl} variant={good ? "primary" : "secondary"}>
+                  Book a call
+                </Button>
+                <Button href={good ? "/" : "/services#services"} variant={good ? "secondary" : "primary"}>
+                  {good ? "Back to the homepage" : "Back to services"}
                 </Button>
               </>
             }

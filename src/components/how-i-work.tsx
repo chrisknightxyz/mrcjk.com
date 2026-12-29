@@ -111,11 +111,11 @@ export function HowIWork() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className={`min-w-0 pt-2 ${i < steps.length - 1 ? "pb-10" : ""}`}>
-                  <h3 className="whitespace-nowrap text-[17px] leading-6">{s.title}</h3>
+                  <h3 className="text-[17px] leading-6">{s.title}</h3>
                   <p className={`mt-1.5 ${MUTED}`}>{s.body}</p>
                   {/* Phones have no scene panel, so every other step shows its scene inline. */}
                   {[1, 3, 5].includes(i) && (
-                    <div className="mt-4 grid h-44 place-items-center rounded-2xl bg-stone px-4 lg:hidden">
+                    <div className="mt-4 grid min-h-44 grid-cols-[minmax(0,1fr)] place-items-center rounded-2xl bg-stone p-4 max-[399px]:p-2 lg:hidden">
                       {(() => {
                         const Scene = scenes[i];
                         return <Scene />;
@@ -124,7 +124,7 @@ export function HowIWork() {
                   )}
                   {i === 0 && (
                     <Button href="#services" className="mt-4">
-                      Choose your services
+                      Choose services
                     </Button>
                   )}
                 </div>

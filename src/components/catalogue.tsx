@@ -1,10 +1,12 @@
 "use client";
 
+import { EMPTIED, keep, kept, type Kept } from "@/lib/kept-basket";
 import { useEffect, useRef, useState } from "react";
 import { GradientArt, categoryVariant } from "@/components/gradient-art";
 import { LogoStack } from "@/components/logos";
 import { bundles, contact, services, slug } from "@/content/site";
-import { basketLines, basketTotals, findBundle, gbp, priceLabel } from "@/lib/basket";
+import { basketLines, basketTotals, bundleFrom, findBundle, findService, gbp, onceFrom, priceLabel } from "@/lib/basket";
+import { track } from "@/lib/track";
 
 const groups = Array.from(new Set(services.map((s) => s.category))).map((category) => ({
   category,
@@ -27,13 +29,16 @@ function Tick({ on }: { on: boolean }) {
 }
 
 // The basket, one service per row on every screen: tick what you want (or pick a bundle) and the
-// total adds up beside the list. Then pay online through Stripe, or send a request and pay after
-// approving your draft. Links can fill the basket: /services?bundle=get-leads or ?add=local-seo,aeo.
-export function Catalogue({ checkout }: { checkout: boolean }) {
+// total adds up beside the list. Then send a request; or, once checkout is on, pay online for anything
+// that doesn't start with one (see `request` in content/site.ts). Links can fill the basket: /services?bundle=get-leads or ?add=local-seo,aeo.
+export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
   const [selected, setSelected] = useState<string[]>(["Website build"]);
   const [bundleId, setBundleId] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  const opening = useRef<AbortController | null>(null);
+  const leaving = useRef(false);
   // On phones the groups fold away, except the first; on desktop they're always open.
   const [open, setOpen] = useState<string[]>([groups[0].category]);
   const fold = (category: string) => setOpen((cur) => (cur.includes(category) ? cur.filter((c) => c !== category) : [...cur, category]));
@@ -55,39 +60,100 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
     const add = (q.get("add") ?? "").split(",").filter(Boolean);
     const picked = services.filter((s) => add.includes(slug(s.title)) && !s.call).map((s) => s.title);
     const linked = findBundle(q.get("bundle"));
-    if (picked.length) setSelected(picked);
-    else if (linked) setSelected([]);
-    if (linked && !linked.call) setBundleId(linked.id);
-    if (picked.length || linked) setTouched(true);
+    const bundled = linked && !linked.call ? linked.id : null;
+    // A link adds to what was already chosen. "Website build" ticked by default doesn't count as chosen.
+    const before = kept();
+    const mine = before?.touched ? before : null;
+    const start: Kept | null =
+      picked.length || bundled ? { selected: Array.from(new Set([...(mine?.selected ?? []), ...picked])), bundle: bundled ?? mine?.bundle ?? null, touched: true } : before;
+    if (start) {
+      setSelected(start.selected);
+      setBundleId(start.bundle);
+      setTouched(!!start.touched);
+      keep(start);
+      // The link has done its job. Left in place, a refresh would undo later changes.
+      if (picked.length || bundled) history.replaceState(null, "", location.pathname + location.hash);
+    }
+    setLoaded(true);
+    // Back from Stripe, the browser can show this page as it was left, mid "Opening checkout…".
+    // If that basket has since been paid for or sent, it's empty now.
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      leaving.current = false;
+      setStatus("idle");
+      const now = kept();
+      setSelected(now?.selected ?? []);
+      setBundleId(now?.bundle ?? null);
+      setTouched(!!now?.touched);
+    };
+    window.addEventListener("pageshow", onShow);
     const onClick = (e: MouseEvent) => {
       const pick = (e.target as Element | null)?.closest?.("[data-pick]")?.getAttribute("data-pick");
-      if (pick) setSelected((cur) => (cur.includes(pick) ? cur : [...cur, pick]));
+      if (!pick) return;
+      setTouched(true);
+      setSelected((cur) => (cur.includes(pick) ? cur : [...cur, pick]));
     };
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    const onEmptied = () => {
+      setSelected([]);
+      setBundleId(null);
+      setTouched(false);
+    };
+    window.addEventListener(EMPTIED, onEmptied);
+    return () => {
+      window.removeEventListener(EMPTIED, onEmptied);
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("pageshow", onShow);
+    };
   }, []);
+  useEffect(() => {
+    if (loaded) keep({ selected, bundle: bundleId, touched });
+  }, [loaded, selected, bundleId, touched]);
+  // A failed checkout is old news once the basket changes, and one still opening is for the wrong things.
+  useEffect(() => {
+    opening.current?.abort();
+    // Stripe's page may already be on its way, for the old basket.
+    if (leaving.current) window.stop();
+    leaving.current = false;
+    setStatus("idle");
+  }, [selected, bundleId]);
 
   const lines = basketLines(selected, bundleId);
   const { today, monthly } = basketTotals(lines);
   const chosen = Array.from(new Set([...(bundle?.includes ?? []), ...selected]));
   const hasWebsite = chosen.includes("Website build");
-  const request = `/start?services=${encodeURIComponent(chosen.join("|"))}`;
+  const checkout = checkoutOn && !chosen.some((t) => findService(t)?.request);
+  const request = `/start?services=${encodeURIComponent(chosen.join("|"))}${bundleId ? `&bundle=${bundleId}` : ""}`;
+  const requestLabel = hasWebsite ? "Build my website" : "Send my request";
 
   async function pay() {
     setStatus("sending");
+    opening.current?.abort();
+    const mine = (opening.current = new AbortController());
+    let slow = false;
+    const timer = setTimeout(() => {
+      slow = true;
+      mine.abort();
+    }, 20_000);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: selected, bundle: bundleId }),
+        signal: mine.signal,
       });
       const data = await res.json().catch(() => ({}));
+      if (mine.signal.aborted) return;
       if (res.ok && data.url) {
+        track("checkout_opened");
+        clearTimeout(timer);
+        leaving.current = true;
         window.location.href = data.url;
         return;
       }
     } catch {}
-    setStatus("error");
+    clearTimeout(timer);
+    if (slow || !mine.signal.aborted) setStatus("error");
   }
 
   // The floating bar on phones steps aside once the basket card is on screen.
@@ -110,19 +176,19 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
           const on = b.id === bundleId;
           return (
             <div key={b.id} className={`flex flex-col rounded-2xl p-5 transition sm:p-6 ${on ? "bg-ink text-canvas" : "bg-stone ring-[0.5px] ring-ink/10"}`}>
-              <p className="flex items-center justify-between gap-3 whitespace-nowrap text-[17px]">
+              <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[17px]">
                 {b.name}
-                {b.id === "get-leads" && <span className={`rounded-full px-2.5 py-0.5 text-[13px] ${on ? "bg-canvas/15" : "bg-card"}`}>Most chosen</span>}
+                {b.id === "get-leads" && <span className={`rounded-full px-2.5 py-0.5 text-[13px] ${on ? "bg-canvas/15" : "bg-card"}`}>Recommended</span>}
               </p>
-              <p className="mt-4 whitespace-nowrap">
+              <p className="mt-4">
                 <span className="font-display text-[32px] font-light leading-none tracking-[-0.02em]">
                   {b.call ? "From " : ""}
                   {gbp(b.monthly)}
                 </span>
                 <span className={`ml-1 text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>a month</span>
               </p>
-              <p className={`mt-1 whitespace-nowrap text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>
-                {b.call ? "From " : "+ "}
+              <p className={`mt-1 text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>
+                {b.call ? "From " : bundleFrom(b) ? "+ from " : "+ "}
                 {gbp(b.once)} setup
               </p>
               <p className={`mt-3 text-[15px] leading-[22px] ${on ? "text-canvas/80" : "text-body"}`}>{b.blurb}</p>
@@ -140,7 +206,7 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
                     aria-pressed={on}
                     onClick={() => pickBundle(b.id)}
                     className={`inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-5 text-[16px] transition ${
-                      on ? "bg-canvas text-ink hover:bg-canvas/90" : "bg-ink text-canvas hover:bg-ink/80"
+                      on ? "bg-canvas text-ink hover:bg-canvas/90" : "bg-card text-ink shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2)] hover:bg-surface"
                     }`}
                   >
                     {on ? "✓ In your basket" : `Choose ${b.name}`}
@@ -154,27 +220,31 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         <div>
-          {groups.map((g) => (
-            <section key={g.category} aria-labelledby={`cat-${slug(g.category)}`} className="mb-6 lg:mb-10">
-              <button
-                type="button"
-                onClick={() => fold(g.category)}
-                aria-expanded={open.includes(g.category)}
-                className="flex w-full items-center gap-3 px-1 text-left lg:pointer-events-none"
-              >
+          {groups.map((g) => {
+            const ticked = g.items.filter((s) => chosen.includes(s.title)).length;
+            const heading = (
+              <>
                 <GradientArt variant={categoryVariant[g.category] ?? "dusk"} className="h-6 w-6 shrink-0 rounded-lg" />
-                <h3 id={`cat-${slug(g.category)}`} className="whitespace-nowrap text-[15px] font-medium">
-                  {g.category}
-                </h3>
+                <span className="whitespace-nowrap text-[15px] font-medium">{g.category}</span>
                 <span className="whitespace-nowrap text-sm text-muted max-sm:hidden">
-                  {g.items.filter((s) => chosen.includes(s.title)).length || g.items.length}
-                  {g.items.some((s) => chosen.includes(s.title)) ? " ticked" : ""}
+                  {ticked || g.items.length}
+                  {ticked ? " ticked" : ""}
                 </span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className={`ml-auto h-4 w-4 text-muted transition lg:hidden ${open.includes(g.category) ? "rotate-180" : ""}`}>
-                  <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <ul className={`mt-3 divide-y divide-ink/[0.06] overflow-hidden rounded-2xl bg-card ring-[0.5px] ring-ink/10 ${open.includes(g.category) ? "" : "max-lg:hidden"}`}>
+              </>
+            );
+            return (
+            <section key={g.category} aria-label={g.category} className="mb-6 lg:mb-10">
+              {/* A button that folds the group on phones; a plain heading on desktop, where nothing folds. */}
+              <h3 className="lg:hidden">
+                <button type="button" onClick={() => fold(g.category)} aria-expanded={open.includes(g.category)} className="flex min-h-11 w-full items-center gap-3 px-1 text-left">
+                  {heading}
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className={`ml-auto h-4 w-4 text-muted transition ${open.includes(g.category) ? "rotate-180" : ""}`}>
+                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </h3>
+              <h3 className="hidden items-center gap-3 px-1 lg:flex">{heading}</h3>
+              <ul className={`mt-3 divide-y divide-ink/[0.06] overflow-hidden rounded-2xl bg-card ring-[0.5px] ring-ink/10 fold ${open.includes(g.category) ? "" : "max-lg:hidden"}`}>
                 {g.items.map((s) => {
                   const covered = inBundle(s.title);
                   const on = covered || selected.includes(s.title);
@@ -182,16 +252,16 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
                   const text = (
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-[16px] font-medium">{s.title}</span>
+                        <span className="min-w-0 text-[16px] font-medium">{s.title}</span>
                         {s.logos && (
                           <span className="hidden shrink-0 sm:inline-flex">
                             <LogoStack ids={s.logos} max={3} />
                           </span>
                         )}
                       </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-body sm:text-[14px]">{s.body}</span>
+                      <span className="mt-0.5 block text-[13px] text-body sm:text-[14px]">{s.body}</span>
                       <span className="mt-2 flex items-center gap-3 sm:hidden">
-                        <span className="truncate text-[14px] tabular-nums">{price}</span>
+                        <span className="min-w-0 text-[14px] tabular-nums">{price}</span>
                         {s.logos && (
                           <span className="shrink-0">
                             <LogoStack ids={s.logos} max={3} />
@@ -249,7 +319,8 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
                 })}
               </ul>
             </section>
-          ))}
+            );
+          })}
         </div>
 
         {/* The basket: under the list on phones, a sticky card beside it on desktop. */}
@@ -259,8 +330,9 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
             <ul className="mt-3 text-[15px] [&>li]:border-b [&>li]:border-dotted [&>li]:border-ink/15 [&>li]:py-2">
               {lines.map((l) => (
                 <li key={`${l.name}-${l.monthly}`} className="flex justify-between gap-3">
-                  <span className="min-w-0 truncate">{l.name}</span>
+                  <span className="min-w-0">{l.name}</span>
                   <span className="whitespace-nowrap tabular-nums text-body">
+                    {l.from ? "From " : ""}
                     {gbp(l.amount)}
                     {l.monthly ? "/mo" : ""}
                   </span>
@@ -270,13 +342,13 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
           ) : (
             <p className="mt-3 text-[15px] text-body">Nothing yet. Pick a bundle, or tick the services you want.</p>
           )}
-          <p className="mt-5 flex items-baseline justify-between gap-3 whitespace-nowrap">
-            <span className="text-[15px] text-muted">Due today</span>
-            <span className="font-display text-[30px] font-light leading-none tracking-[-0.02em] tabular-nums sm:text-[36px]">{gbp(today)}</span>
+          <p className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="text-[15px] text-muted">{checkout ? "Due today" : "One-off"}</span>
+            <span className="font-display text-[30px] font-light leading-none tracking-[-0.02em] tabular-nums sm:text-[36px]">{onceFrom(lines) ? "From " : ""}{gbp(checkout ? today : today - monthly)}</span>
           </p>
           {monthly > 0 && (
             <p className="mt-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
-              <span className="text-[15px] text-muted">Then monthly</span>
+              <span className="text-[15px] text-muted">{checkout ? "Then monthly" : "Monthly"}</span>
               <span className="text-[20px] tabular-nums">{gbp(monthly)}</span>
             </p>
           )}
@@ -291,7 +363,7 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
               >
                 {status === "sending" ? "Opening checkout…" : "Checkout"}
               </button>
-              {status === "error" && <p className="mt-3 text-[14px] text-[#b42318]">Checkout didn&apos;t open. Try again, or send a request below.</p>}
+              {status === "error" && <p role="alert" className="mt-3 text-[14px] text-danger">Checkout didn&apos;t open. Try again, or send a request below.</p>}
               <p className="mt-3 text-center text-[13px] leading-5 text-muted">Today covers one-off items and your first month. Monthly services renew until you cancel. Secure payment by Stripe. No VAT to add.</p>
               <a
                 href={request}
@@ -299,14 +371,21 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
               >
                 Send a request instead
               </a>
-              {hasWebsite && <p className="mt-3 text-center text-[13px] leading-5 text-muted">A request gets you your homepage draft first; you pay after you approve it.</p>}
             </>
           ) : (
             <>
-              <a href={request} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80">
-                Continue
-              </a>
-              <p className="mt-3 text-center text-[14px] text-muted">Next, a few quick questions about your business</p>
+              {chosen.length ? (
+                <>
+                  <a href={request} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80">
+                    {requestLabel}
+                  </a>
+                  <p className="mt-3 text-center text-[14px] leading-5 text-muted">
+                    {hasWebsite ? "No payment now. You pay once you've approved your homepage draft." : "No payment now. I'll email you with the price and the next step."}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-6 text-[14px] text-muted">Your total and the next step show here.</p>
+              )}
             </>
           )}
         </aside>
@@ -314,13 +393,14 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
 
       {/* Phones: the totals and the next step stay in reach while you scroll. */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-30 p-4 transition-[transform,visibility] duration-300 lg:hidden ${showBar ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
+        className={`fixed inset-x-0 bottom-0 z-10 p-4 transition-[transform,visibility] duration-300 lg:hidden ${showBar ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
         aria-hidden={!showBar}
+        data-bar={showBar ? "on" : "off"}
       >
-        <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-full bg-card/90 py-2 pl-5 pr-2 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(78,50,23,0.12)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-full bg-card/90 py-2 pl-5 pr-2 max-[399px]:flex-col max-[399px]:items-stretch max-[399px]:gap-2 max-[399px]:rounded-3xl max-[399px]:p-3 max-[399px]:text-center shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(78,50,23,0.12)] backdrop-blur-md">
           <p className="min-w-0 whitespace-nowrap text-[13px] leading-4 text-body">
-            <span className="block text-[15px] tabular-nums text-ink">{gbp(today)} today</span>
-            {monthly > 0 && <span className="block tabular-nums">then {gbp(monthly)}/mo</span>}
+            <span className="block text-[15px] tabular-nums text-ink">{checkout && status === "error" ? "Checkout didn't open" : checkout ? `${gbp(today)} today` : today > monthly ? `${onceFrom(lines) ? "From " : ""}${gbp(today - monthly)} one-off` : `${gbp(monthly)} a month`}</span>
+            {monthly > 0 && (checkout || today > monthly) && <span className="block tabular-nums">then {gbp(monthly)}/mo</span>}
           </p>
           {checkout ? (
             <button
@@ -328,13 +408,13 @@ export function Catalogue({ checkout }: { checkout: boolean }) {
               onClick={pay}
               tabIndex={showBar ? 0 : -1}
               disabled={status === "sending"}
-              className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] text-canvas hover:bg-ink/80 disabled:opacity-50"
+              className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] text-canvas hover:bg-ink/80 disabled:opacity-50"
             >
-              {status === "sending" ? "Opening…" : "Checkout"}
+              {status === "sending" ? "Opening…" : status === "error" ? "Try again" : "Checkout"}
             </button>
           ) : (
-            <a href={request} tabIndex={showBar ? 0 : -1} className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] text-canvas hover:bg-ink/80">
-              Continue
+            <a href={request} tabIndex={showBar ? 0 : -1} className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] text-canvas hover:bg-ink/80">
+              {requestLabel}
             </a>
           )}
         </div>

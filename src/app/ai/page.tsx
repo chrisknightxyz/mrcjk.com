@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { LogoStack } from "@/components/logos";
 import { contact, plans, projects, services, slug } from "@/content/site";
 import { priceLabel } from "@/lib/basket";
+import { pageMeta } from "@/lib/meta";
 
 const ai = plans.find((p) => p.id === "ai")!;
 const aiPlan = plans.find((p) => p.id === "aiplan")!;
@@ -19,11 +20,11 @@ const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 // The single AI services, beyond the three plans above.
 const addOns = services.filter((s) => s.category === "AI" && !["AI plan", "AI receptionist", "AI for your business"].includes(s.title));
 
-export const metadata: Metadata = {
-  title: "AI for your business",
-  description: `I add AI to how your business runs, so you and your team get more done and save money. From ${gbp(ai.price!)}, scoped on a call.`,
-  alternates: { canonical: "/ai" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "AI for your business: receptionist, chat and automation",
+  description: `AI that answers calls, books jobs and does the admin for UK local businesses. Full builds from ${gbp(ai.price!)}, then £399 a month.`,
+  path: "/ai",
+});
 
 const steps = [
   { title: "A review of how you work", body: "We go through your week: calls, bookings, admin, follow-ups. I find where AI saves the most time." },
@@ -74,7 +75,7 @@ const drawings = [WeekGrid, Branches, Rings];
 export default function AiPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader quiet />
       <main>
         {/* Split hero, then a full-width panel showing the work, as on the elevenlabs.io agents page. */}
         <Band>
@@ -84,13 +85,14 @@ export default function AiPage() {
             intro={
               <>
                 I add AI to how your business runs: answering calls, booking, follow-ups and the admin that eats your week. From{" "}
-                {gbp(ai.price!)}, scoped on a call.
+                {gbp(ai.price!)}, then £399 a month, scoped on a call.
               </>
             }
             actions={<Button href={contact.calUrl}>Book a call</Button>}
           />
           <div className="border-t border-ink/5 p-3 sm:p-4">
-            <div className="relative grid min-h-[22rem] place-items-center overflow-hidden rounded-[20px] bg-stone px-4 py-10 ring-[0.5px] ring-ink/10 sm:min-h-[30rem]">
+            <div className="relative grid min-h-[22rem] place-items-center overflow-hidden rounded-[20px] bg-stone px-4 pb-10 pt-16 ring-[0.5px] ring-ink/10 sm:min-h-[30rem]">
+              <span className="absolute left-4 top-4 rounded-full bg-card px-2.5 py-1 text-[13px] text-muted">Example</span>
               <AiReceptionist />
               <div className="absolute right-6 top-6 hidden sm:block">
                 <EnquiryCard />
@@ -100,7 +102,7 @@ export default function AiPage() {
         </Band>
 
         <Band>
-          <BandHead title="How it works" intro="Three steps, one fixed price agreed before any work starts." />
+          <BandHead title="How it works" intro="Three steps, with the price agreed before any work starts." />
           <Cells>
             {steps.map((s, i) => {
               const Drawing = drawings[i];
@@ -131,12 +133,12 @@ export default function AiPage() {
             <div className="relative overflow-hidden rounded-[20px] bg-stone p-4 pb-0 ring-[0.5px] ring-ink/10 sm:p-8 sm:pb-0">
               <div className="theme-light overflow-hidden rounded-t-xl bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_12px_32px_rgba(30,20,10,0.12)]">
                 <div className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="h-2 w-2 rounded-full bg-[#e5e5e5]" />
-                  <span className="ml-2 truncate font-mono text-[10px] text-[#777169]">theprivateclubs.com</span>
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="h-2 w-2 rounded-full bg-line" />
+                  <span className="ml-2 truncate font-mono text-[10px] text-muted">theprivateclubs.com</span>
                 </div>
-                <Image src="/work/theprivateclubs.jpg" alt="Private Clubs homepage" width={1440} height={900} sizes="(min-width: 1200px) 1100px, 100vw" className="w-full" />
+                <Image src="/work/theprivateclubs-large.jpg" alt="Private Clubs homepage" width={2304} height={1440} sizes="(min-width: 1200px) 1100px, 100vw" className="w-full" />
               </div>
             </div>
           </div>
@@ -146,7 +148,7 @@ export default function AiPage() {
         <Band id="pricing">
           <BandHead
             title="Start small, or go all in"
-            intro="Buy the plan or the receptionist online today. The full build is scoped on a call, then one fixed price. No VAT to add."
+            intro="Request the plan or the receptionist online. The full build is priced after a call. No VAT to add."
           />
           <Cells from="lg">
             <PlanCard plan={aiPlan} href={aiPlan.href!} variant="paper" delay={0} />
@@ -167,15 +169,15 @@ export default function AiPage() {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-3">
-                      <span className="truncate text-[17px]">{s.title}</span>
+                      <span className="min-w-0 text-[17px]">{s.title}</span>
                       {s.logos && (
                         <span className="hidden shrink-0 sm:inline-flex">
                           <LogoStack ids={s.logos} max={3} />
                         </span>
                       )}
                     </span>
-                    <span className="mt-0.5 block truncate text-[14px] text-muted">{s.body}</span>
-                    <span className="mt-1 block whitespace-nowrap text-[14px] tabular-nums sm:hidden">{priceLabel(s)}</span>
+                    <span className="mt-0.5 block text-[14px] text-muted">{s.body}</span>
+                    <span className="mt-1 block text-[14px] tabular-nums sm:hidden">{priceLabel(s)}</span>
                   </span>
                   <span className="hidden shrink-0 whitespace-nowrap text-[15px] tabular-nums sm:inline">{priceLabel(s)}</span>
                   <span className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-card px-4 text-[15px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2)] group-hover:bg-surface">

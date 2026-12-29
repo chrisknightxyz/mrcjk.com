@@ -96,17 +96,19 @@ export function GradientArt({
   className?: string;
   children?: React.ReactNode;
 }) {
+  // Deepens the colours behind white text so every word meets AA. Pale art takes black text and needs none.
+  const deep = !!children && variant !== "paper";
+  const layers = fields[variant].match(/(radial|linear)-gradient/g)!.length;
+  const style = deep
+    ? { backgroundImage: `linear-gradient(#958a96, #958a96),${fields[variant]}`, backgroundBlendMode: ["multiply", ...Array(layers).fill("normal")].join(",") }
+    : { background: fields[variant] };
   return (
-    <div className={`relative isolate overflow-hidden ${className}`} style={{ background: fields[variant] }}>
+    <div className={`relative isolate overflow-hidden ${className}`} style={style}>
       {animate && (
         <div aria-hidden="true" className="drift-slow pointer-events-none absolute -inset-[20%] -z-10" style={{ background: fields[variant], opacity: 0.6 }} />
       )}
       {lines && <Contours />}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-overlay" style={{ backgroundImage: grain, opacity: 0.35 }} />
-      {/* A soft centre shade keeps white text on light gradients readable. */}
-      {children && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 50% 50%, rgba(0,0,0,0.16), transparent 70%)" }} />
-      )}
       <div className="relative">{children}</div>
     </div>
   );

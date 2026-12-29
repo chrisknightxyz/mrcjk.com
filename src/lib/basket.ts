@@ -3,10 +3,13 @@ import { bundles, services, type Bundle, type Service } from "@/content/site";
 // What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
 // content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
 
-export type Line = { name: string; amount: number; monthly: boolean };
+export type Line = { name: string; amount: number; monthly: boolean; from?: boolean };
 
 export const findService = (title: string): Service | undefined => services.find((s) => s.title === title);
 export const findBundle = (id: string | null | undefined): Bundle | undefined => bundles.find((b) => b.id === id);
+
+// A bundle's setup is a starting price when it includes something that has one.
+export const bundleFrom = (b: Bundle) => b.includes.some((t) => findService(t)?.from);
 
 // The services that can be bought online (everything with a price and no call).
 export const buyable = (title: string) => {
@@ -18,7 +21,7 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
   const bundle = findBundle(bundleId);
   const lines: Line[] = [];
   if (bundle && !bundle.call) {
-    lines.push({ name: `${bundle.name} bundle`, amount: bundle.once, monthly: false });
+    lines.push({ name: `${bundle.name} bundle`, amount: bundle.once, monthly: false, from: bundleFrom(bundle) });
     lines.push({ name: `${bundle.name} bundle`, amount: bundle.monthly, monthly: true });
   }
   const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
@@ -26,7 +29,7 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
     if (covered.has(title) || !buyable(title)) continue;
     const s = findService(title)!;
     // A service with both prices has a setup fee and a monthly fee.
-    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, monthly: false });
+    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, monthly: false, from: s.from });
     if (s.monthly !== undefined) lines.push({ name: s.title, amount: s.monthly, monthly: true });
   }
   return lines;
@@ -40,6 +43,8 @@ export function basketTotals(lines: Line[]) {
 }
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+
+export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
 
 // A service's price as one short label, e.g. "£299/mo + £249 setup" or "From £999".
 export function priceLabel(s: Service) {

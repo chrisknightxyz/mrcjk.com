@@ -2,8 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Room for the header, and for the basket bar on phones, so neither covers what the keyboard moves to. */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+@media (max-width: 1023px) {
+  html:has([data-bar="on"]) {
+    scroll-padding-bottom: 136px;
+  }
+  html:has([data-bar="on"]) body {
+    padding-bottom: 120px;
+  }
 }
 
 /* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
@@ -11,12 +21,13 @@ html {
 .theme-light {
   --ink: 0 0 0;
   --body: 78 78 78;
-  --muted: 119 113 105;
+  --muted: 107 101 94;
   --surface: 245 245 245;
   --stone: 245 242 239;
   --line: 229 229 229;
   --canvas: 253 252 252;
   --card: 255 255 255;
+  --danger: 180 35 24;
 }
 :root {
   color-scheme: light;
@@ -25,12 +36,13 @@ html {
   color-scheme: dark;
   --ink: 242 240 237;
   --body: 186 181 174;
-  --muted: 140 134 126;
+  --muted: 156 150 142;
   --surface: 20 19 18;
   --stone: 34 31 28;
   --line: 58 55 51;
   --canvas: 10 10 10;
   --card: 26 25 24;
+  --danger: 255 140 128;
 }
 /* Product scenes stay light in both modes, like real screens. */
 .theme-light {
@@ -123,8 +135,9 @@ summary::-webkit-details-marker {
 
 /* Line illustrations draw in when their card is revealed. */
 .draw path, .draw circle, .draw rect, .draw line, .draw polyline {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  /* Just over the full length of 1, so shapes close with no gap. */
+  stroke-dasharray: 1.1;
+  stroke-dashoffset: 1.1;
 }
 [data-shown] .draw path, [data-shown] .draw circle, [data-shown] .draw rect, [data-shown] .draw line, [data-shown] .draw polyline {
   animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
@@ -136,4 +149,12 @@ summary::-webkit-details-marker {
   .rise, .float, .drift-slow, .orb, .marquee { animation: none; }
   .js [data-reveal], .js [data-reveal] .pop { opacity: 1; transform: none; transition: none; }
   .draw path, .draw circle, .draw rect, .draw line, .draw polyline { stroke-dashoffset: 0; animation: none !important; }
+}
+
+/* Without JavaScript nothing can unfold, so the service groups stay open. */
+html:not(.js) .fold {
+  display: block;
+}
+html:not(.js) .draw * {
+  stroke-dashoffset: 0;
 }

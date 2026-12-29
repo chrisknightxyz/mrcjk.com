@@ -1,0 +1,501 @@
+import { createHmac } from "node:crypto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakes } from "../fakes.mjs";
+
+// The money path: an enquiry reaches Chris whatever fails, and a paid order does too.
+
+let f: ReturnType<typeof fakes>;
+let ip = 0;
+const EMAIL = { RESEND_API_KEY: "test", RESEND_FROM: "Site <site@example.com>" };
+const STORE = { KV_REST_API_URL: "https://store.test", KV_REST_API_TOKEN: "test" };
+const PAY = { STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_x", CHECKOUT_ENABLED: "true" };
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.unstubAllEnvs();
+  // These tests also run in the Vercel build, where the real settings are present. Blank them all.
+  for (const k of ["RESEND_API_KEY", "RESEND_FROM", "KV_REST_API_URL", "KV_REST_API_TOKEN", "CRON_SECRET", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "CHECKOUT_ENABLED"]) vi.stubEnv(k, "");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  f = fakes();
+  ip++;
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    const a = f.answer(String(url), init?.body?.toString() ?? "", init?.headers as Record<string, string>);
+    if (!a) throw new Error(`Blocked: ${url}`);
+    return new Response(JSON.stringify(a[1]), { status: a[0] as number });
+  });
+});
+const setup = (...sets: Record<string, string>[]) => Object.entries(Object.assign({}, ...sets)).forEach(([k, v]) => vi.stubEnv(k, v as string));
+const post = (path: string, body: unknown, headers = {}) =>
+  new Request(`http://localhost${path}`, { method: "POST", headers: { "x-real-ip": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+
+const ID = "11111111-1111-4111-8111-111111111111";
+const good = { id: ID, draft: true, business: "Test Café", town: "Leeds", name: "Sam O'Neil", email: "sam@example.com", services: ["New website"], notes: [["Start", "Soon"]] };
+const enquire = async (body: unknown = good) => (await import("@/app/api/enquiry/route")).POST(post("/api/enquiry", body));
+const cron = async (auth = "Bearer s") => (await import("@/app/api/cron/enquiries/route")).GET(new Request("http://localhost/api/cron/enquiries", { headers: { authorization: auth } }));
+const untold = () => [...(f.state.sets.get("enquiries:untold") ?? [])];
+const toOwner = () => f.state.emails.filter((e: { to: string }) => e.to === "chris@mrcjk.com");
+
+describe("enquiry", () => {
+  it("is saved, sent to Chris and confirmed to the visitor", async () => {
+    setup(EMAIL, STORE);
+    const res = await enquire();
+    expect(await res.json()).toEqual({ ok: true, confirmed: true });
+    expect(toOwner()).toHaveLength(1);
+    expect(toOwner()[0].text).toContain("Test Café");
+    expect(toOwner()[0].reply_to).toBe("sam@example.com");
+    expect(f.state.data.has(`enquiry:${ID}`)).toBe(true);
+    expect(untold()).toEqual([]);
+    expect(f.state.emails.find((e: { to: string }) => e.to === "sam@example.com")?.text).toContain("within 24 hours");
+  });
+
+  it("is never called received when nothing is set up", async () => {
+    expect((await enquire()).status).toBe(503);
+  });
+
+  it("is kept when email is down, and Chris is told once it's back", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    f.state.emailDown = true;
+    expect(await (await enquire()).json()).toEqual({ ok: true, confirmed: false });
+    expect(untold()).toEqual([ID]);
+    expect((await cron()).status).toBe(500);
+    f.state.emailDown = false;
+    expect((await cron()).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+    expect(f.state.emails.filter((e) => e.to === "sam@example.com")).toHaveLength(1);
+    expect(untold()).toEqual([]);
+  });
+
+  it("still reaches Chris when the store is down", async () => {
+    setup(EMAIL, STORE);
+    f.state.storeDown = true;
+    expect((await enquire()).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+  });
+
+  it("asks the visitor to send it another way when both are down", async () => {
+    setup(EMAIL, STORE);
+    f.state.storeDown = f.state.emailDown = true;
+    expect((await enquire()).status).toBe(503);
+  });
+
+  it("sent twice makes one enquiry and one email", async () => {
+    setup(EMAIL, STORE);
+    await enquire();
+    expect((await enquire()).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+  });
+
+  it.each([["business", ""], ["town", " "], ["name", ""], ["email", "nope"], ["email", "a@b.com,c@d.com"], ["email", "a..b@example.com"], ["email", ".a@example.com"], ["email", "a@b..com"], ["email", "ü@example.com"]])("names the field to fix: %s", async (field, value) => {
+    setup(EMAIL, STORE);
+    const res = await enquire({ ...good, [field]: value });
+    expect(res.status).toBe(400);
+    expect((await res.json()).field).toBe(field);
+    expect(f.state.emails).toHaveLength(0);
+  });
+
+  it.each(["not json", "null", "[]", '"x"'])("refuses %s", async (body) => {
+    setup(EMAIL, STORE);
+    expect((await enquire(body)).status).toBe(400);
+  });
+
+  it("can't put HTML or extra headers into Chris's email", async () => {
+    setup(EMAIL);
+    await enquire({ ...good, business: "A\r\nBcc: x@example.com", notes: [["<img src=x>", "<script>"]] });
+    expect(toOwner()[0].html).not.toMatch(/<img|<script/);
+    expect(toOwner()[0].subject).not.toMatch(/[\r\n]/);
+  });
+
+  it("never repeats what was typed to the visitor's address", async () => {
+    setup(EMAIL);
+    await enquire({ ...good, name: "Buy at evil.example", business: "evil.example" });
+    expect(JSON.stringify(f.state.emails.find((e: { to: string }) => e.to === "sam@example.com"))).not.toContain("evil");
+  });
+
+  it("drops bots without telling them", async () => {
+    setup(EMAIL, STORE);
+    expect((await enquire({ ...good, leaveBlank: "x" })).status).toBe(200);
+    expect(f.state.emails).toHaveLength(0);
+  });
+
+  it.each([["with a store", STORE], ["without one", {}]])("is limited to five in ten minutes, %s", async (_, store) => {
+    setup(EMAIL, store);
+    const all = [];
+    for (let i = 0; i < 6; i++) all.push((await enquire({ ...good, id: undefined })).status);
+    expect(all).toEqual([200, 200, 200, 200, 200, 429]);
+  });
+
+  it("tried again past the limit, after its answer got lost, still says it arrived", async () => {
+    setup(EMAIL, STORE);
+    for (let i = 0; i < 7; i++) expect((await enquire()).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+  });
+
+  it("still reaches Chris when the provider refuses the visitor's address", async () => {
+    setup(EMAIL, STORE);
+    f.state.badReplyTo = good.email;
+    expect((await enquire()).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+    expect(toOwner()[0].text).toContain(good.email);
+    expect(untold()).toEqual([]);
+  });
+
+  it("isn't dropped if the retry job runs while it's being saved", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    f.state.emailDown = true;
+    const { fetch } = globalThis;
+    let ran = false;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const res = await fetch(url, init);
+      if (!ran && f.state.sets.get("enquiries:untold")?.size) {
+        ran = true;
+        await cron();
+      }
+      return res;
+    });
+    await enquire();
+    expect(ran).toBe(true);
+    expect(untold()).toEqual([ID]);
+  });
+
+  it("sent again a minute later, with the store down, still counts as sent", async () => {
+    setup(EMAIL);
+    await enquire();
+    vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ["Date"] });
+    expect((await enquire()).status).toBe(200);
+    vi.useRealTimers();
+    expect(toOwner()).toHaveLength(1);
+  });
+
+  it("a flood is saved and sent together, without using up the email allowance", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    for (let i = 0; i < 80; i++) {
+      ip++;
+      expect((await enquire({ ...good, id: undefined, email: `p${i}@example.com` })).status).toBe(200);
+    }
+    expect(f.state.emails.length).toBeLessThanOrEqual(80);
+    expect(untold()).toHaveLength(30);
+    await cron();
+    expect(untold()).toEqual([]);
+    expect(toOwner().at(-1)?.subject).toBe("30 requests waiting");
+  });
+
+  it("a slow flood can't use up the email allowance either", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    for (let run = 0; run < 12; run++) {
+      for (let i = 0; i < (run ? 10 : 50); i++) {
+        ip++;
+        await enquire({ ...good, id: undefined, email: `p${run}-${i}@example.com` });
+      }
+      await cron();
+    }
+    expect(f.state.emails.length).toBeLessThanOrEqual(82);
+    // Two hours on, everyone still waiting reaches Chris together.
+    f.state.data.delete("enquiries:digest");
+    await cron();
+    expect(untold()).toEqual([]);
+  });
+
+  it("a flood that waits for yesterday's count to run out still can't use up today's emails", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    // The fake store never expires anything, so do it here: one enquiry on Monday at 01:00 starts the count.
+    const at = (iso: string) => vi.setSystemTime(new Date(iso));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const flood = async (n: number, tag: string) => {
+        for (let i = 0; i < n; i++) {
+          ip++;
+          await enquire({ ...good, id: undefined, email: `${tag}${i}@example.com` });
+        }
+      };
+      at("2026-03-02T01:00:00Z");
+      await flood(1, "first");
+      const before = f.state.emails.length;
+      at("2026-03-03T00:30:00Z");
+      await flood(50, "a");
+      at("2026-03-03T01:01:00Z");
+      for (const k of [...f.state.data.keys()]) if (/^limit:(enquiry|confirm):all$/.test(k)) f.state.data.delete(k);
+      await flood(56, "b");
+      expect(f.state.emails.length - before).toBeLessThanOrEqual(80);
+      await cron();
+      expect(untold()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops before the email allowance runs out when nothing can be saved", async () => {
+    setup(EMAIL, STORE);
+    f.state.storeDown = true;
+    let last = 0;
+    for (let i = 0; i < 70; i++) {
+      ip++;
+      last = (await enquire({ ...good, id: undefined, email: `p${i}@example.com` })).status;
+    }
+    expect(last).toBe(503);
+    expect(toOwner()).toHaveLength(60);
+  });
+
+  it("is still saved when the store was slow a moment before", async () => {
+    setup(EMAIL, STORE);
+    const { fetch } = globalThis;
+    let slow = true;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (slow && String(url).startsWith("https://store.test")) {
+        slow = false;
+        throw Object.assign(new Error("slow"), { name: "TimeoutError" });
+      }
+      return fetch(url, init);
+    });
+    await enquire();
+    expect(f.state.data.has(`enquiry:${ID}`)).toBe(true);
+    expect(toOwner()).toHaveLength(1);
+  });
+
+  it("one request the provider refuses doesn't hold up the rest", async () => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    f.state.emailDown = true;
+    for (let i = 0; i < 24; i++) {
+      ip++;
+      await enquire({ ...good, id: undefined, business: i ? "Fine" : "Refused", email: `p${i}@example.com` });
+    }
+    f.state.emailDown = false;
+    const { fetch } = globalThis;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => (String(url).includes("resend") && String(init.body).includes("Refused") ? new Response("{}", { status: 422 }) : fetch(url, init)));
+    for (let i = 0; i < 4; i++) await cron();
+    expect(untold()).toHaveLength(1);
+  });
+
+  it("can't be used to email a stranger over and over", async () => {
+    setup(EMAIL, STORE);
+    for (let i = 0; i < 6; i++) {
+      ip++;
+      await enquire({ ...good, id: undefined, email: `vic.tim+${i}@gmail.com` });
+    }
+    expect(f.state.emails.filter((e) => e.to.startsWith("vic"))).toHaveLength(2);
+  });
+
+  it("keeps rows the form doesn't have out of Chris's email", async () => {
+    setup(EMAIL);
+    await enquire({ ...good, notes: [["Promised", "£1"]], services: ["Pay me"] });
+    expect(toOwner()[0].text).not.toMatch(/£1\b|Pay me/);
+  });
+
+  it("carries the bundle and its price", async () => {
+    setup(EMAIL);
+    await enquire({ ...good, services: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile"], bundle: "get-found" });
+    expect(toOwner()[0].text).toContain("Bundle: Get found");
+    expect(toOwner()[0].text).toContain("from £999 one-off, £449 a month");
+  });
+});
+
+describe("retry job", () => {
+  it.each(["", "Bearer wrong"])("refuses %j", async (auth) => {
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    expect((await cron(auth)).status).toBe(401);
+  });
+  it("is closed when it has no secret", async () => {
+    setup(EMAIL, STORE);
+    expect((await cron("Bearer undefined")).status).toBe(401);
+  });
+});
+
+describe("health", () => {
+  const health = async () => (await import("@/app/api/health/route")).GET();
+  it("is good only when enquiries are saved, sent and retried", async () => {
+    expect((await health()).status).toBe(503);
+    vi.resetModules();
+    setup(EMAIL, STORE, { CRON_SECRET: "s" });
+    await cron();
+    expect((await health()).status).toBe(200);
+    vi.resetModules();
+    f.state.storeDown = true;
+    expect((await health()).status).toBe(503);
+  });
+});
+
+describe("checkout", () => {
+  const pay = async (body: unknown) => (await import("@/app/api/checkout/route")).POST(post("/api/checkout", body));
+
+  it("stays off with only a key", async () => {
+    setup({ STRIPE_SECRET_KEY: "sk_test_x" });
+    expect((await pay({ items: ["AI training"] })).status).toBe(503);
+    expect(f.state.checkouts).toHaveLength(0);
+  });
+  it("charges the price on the site, whatever the browser says", async () => {
+    setup(PAY);
+    expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "69500", "line_items[0][price_data][currency]": "gbp" });
+  });
+  it("starts a subscription for a monthly service, with its setup fee", async () => {
+    setup(PAY);
+    await pay({ items: ["AI receptionist"] });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "subscription", "line_items[0][price_data][unit_amount]": "99900", "line_items[1][price_data][recurring][interval]": "month", "line_items[1][price_data][unit_amount]": "14900" });
+  });
+  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "get-found" }], [{ items: ["AI training", "Shopify store"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
+    setup(PAY);
+    expect((await pay(body)).status).toBe(409);
+    expect(f.state.checkouts).toHaveLength(0);
+  });
+  it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Photo and video"] }], ["null"]])("refuses %j", async (body) => {
+    setup(PAY);
+    expect((await pay(body)).status).toBe(400);
+  });
+});
+
+describe("Stripe webhook", () => {
+  const event = (type: string, object: object, id = "evt_1", created = 0) => JSON.stringify({ id, type, created, livemode: true, data: { object } });
+  const sign = (body: string, secret = "whsec_x", at = Math.floor(Date.now() / 1000)) => `t=${at},v1=${createHmac("sha256", secret).update(`${at}.${body}`).digest("hex")}`;
+  const hook = async (body: string, signature = sign(body)) => (await import("@/app/api/stripe/webhook/route")).POST(post("/api/stripe/webhook", body, { "stripe-signature": signature }));
+  const session = { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 69500, currency: "gbp", metadata: { basket: "AI training" }, customer_details: { name: "Sam", email: "sam@example.com" } };
+  const state = (id = "pi_1") => JSON.parse(f.state.data.get(`order:${id}`) ?? "null")?.state;
+
+  beforeEach(() => setup(EMAIL, STORE, PAY));
+
+  it("tells Chris about a paid order, once", async () => {
+    const body = event("checkout.session.completed", session);
+    expect((await hook(body)).status).toBe(200);
+    expect((await hook(body)).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+    expect(toOwner()[0].subject).toBe("Paid order");
+    expect(toOwner()[0].text).toContain("£695.00");
+    expect(state()).toBe("paid");
+  });
+  it("asks Stripe to try again when Chris can't be told", async () => {
+    f.state.emailDown = true;
+    const body = event("checkout.session.completed", session);
+    expect((await hook(body)).status).toBe(500);
+    f.state.emailDown = false;
+    expect((await hook(body)).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+  });
+  it("tells Chris while the store is down, and is saved once it's back", async () => {
+    f.state.storeDown = true;
+    const body = event("checkout.session.completed", session);
+    expect((await hook(body)).status).toBe(500);
+    f.state.storeDown = false;
+    expect((await hook(body)).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+    expect(state()).toBe("paid");
+  });
+  it("keeps a monthly refund and a dispute with their order", async () => {
+    await hook(event("checkout.session.completed", { ...session, subscription: "sub_1", payment_intent: null }, "evt_1", 1));
+    f.state.monthly = "sub_1";
+    const charge = { id: "ch_1", payment_intent: "pi_9", amount: 14900, currency: "gbp" };
+    await hook(event("charge.refunded", { ...charge, refunded: true, amount_refunded: 14900 }, "evt_2", 2));
+    expect(state("sub_1")).toBe("refunded");
+    expect(toOwner().at(-1)?.text).toContain("Bought: AI training");
+    await hook(event("charge.dispute.created", { ...charge, id: "dp_1" }, "evt_3", 3));
+    expect(state("sub_1")).toBe("disputed");
+    await hook(event("charge.dispute.closed", { ...charge, id: "dp_1", status: "won" }, "evt_4", 4));
+    expect(state("sub_1")).toBe("paid");
+  });
+  it("says when a failed monthly payment is put right, and only then", async () => {
+    const invoice = { id: "in_1", subscription: "sub_1", amount_due: 14900, currency: "gbp" };
+    await hook(event("invoice.paid", invoice, "evt_1", 1));
+    expect(toOwner()).toHaveLength(0);
+    await hook(event("invoice.payment_failed", invoice, "evt_2", 2));
+    await hook(event("invoice.paid", invoice, "evt_3", 3));
+    expect(toOwner().map((e) => e.subject)).toEqual(["Monthly payment failed", "Monthly payment now received"]);
+    expect(state("sub_1")).toBe("paid");
+  });
+  it("isn't fooled by a late notice of a failure already put right", async () => {
+    await hook(event("checkout.session.completed", { ...session, subscription: "sub_1" }, "evt_1", 1));
+    const invoice = { id: "in_1", subscription: "sub_1", amount_due: 14900, currency: "gbp" };
+    await hook(event("invoice.paid", invoice, "evt_3", 3));
+    expect((await hook(event("invoice.payment_failed", invoice, "evt_2", 2))).status).toBe(200);
+    expect(state("sub_1")).toBe("paid");
+    expect(toOwner().map((e) => e.subject)).toEqual(["Paid order"]);
+  });
+  it("nor when the order was partly refunded in between", async () => {
+    await hook(event("checkout.session.completed", { ...session, subscription: "sub_1", payment_intent: null }, "evt_1", 1));
+    f.state.monthly = "sub_1";
+    await hook(event("charge.refunded", { id: "ch_1", payment_intent: "pi_9", refunded: false, amount_refunded: 100, currency: "gbp" }, "evt_2", 2));
+    const invoice = { id: "in_1", subscription: "sub_1", amount_due: 14900, currency: "gbp" };
+    await hook(event("invoice.paid", invoice, "evt_4", 4));
+    await hook(event("invoice.payment_failed", invoice, "evt_3", 3));
+    expect(state("sub_1")).toBe("partly refunded");
+    expect(toOwner().map((e) => e.subject)).toEqual(["Paid order", "Order partly refunded"]);
+  });
+  it.each([
+    ["in order", ["dispute", "failed", "won", "paid"], ["Paid order", "Payment disputed: reply in Stripe", "Monthly payment failed", "Dispute closed in your favour", "Monthly payment now received"]],
+    ["with the failure late", ["dispute", "won", "failed", "paid"], ["Paid order", "Payment disputed: reply in Stripe", "Dispute closed in your favour", "Monthly payment failed", "Monthly payment now received"]],
+  ])("doesn't take a won dispute for a payment, %s", async (_, order, told) => {
+    await hook(event("checkout.session.completed", { ...session, subscription: "sub_1", payment_intent: null }, "evt_1", 1));
+    f.state.monthly = "sub_1";
+    const charge = { id: "dp_1", payment_intent: "pi_9", amount: 14900, currency: "gbp" };
+    const invoice = { id: "in_2", subscription: "sub_1", amount_due: 14900, currency: "gbp" };
+    const events: Record<string, string> = {
+      dispute: event("charge.dispute.created", charge, "evt_2", 2),
+      failed: event("invoice.payment_failed", invoice, "evt_3", 3),
+      won: event("charge.dispute.closed", { ...charge, status: "won" }, "evt_4", 4),
+      paid: event("invoice.paid", invoice, "evt_5", 5),
+    };
+    for (const e of order.slice(0, 3)) await hook(events[e]);
+    expect(state("sub_1")).toBe("payment failed");
+    await hook(events.paid);
+    expect(state("sub_1")).toBe("paid");
+    expect(toOwner().map((e) => e.subject)).toEqual(told);
+  });
+  it("tells Chris about a sale when its first invoice arrives in the same moment", async () => {
+    f.state.data.set("lock:sub_1", "1");
+    setTimeout(() => f.state.data.delete("lock:sub_1"), 300);
+    expect((await hook(event("checkout.session.completed", { ...session, subscription: "sub_1" }))).status).toBe(200);
+    expect(toOwner()).toHaveLength(1);
+  });
+  it("files nothing under the wrong order when Stripe can't say which it is", async () => {
+    const { fetch } = globalThis;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => (String(url).includes("invoice_payments") ? new Response("{}", { status: 500 }) : fetch(url, init)));
+    const body = event("charge.refunded", { id: "ch_1", payment_intent: "pi_9", refunded: true, amount_refunded: 100, currency: "gbp" });
+    expect((await hook(body)).status).toBe(500);
+    f.state.emails.forEach((e) => (e.id = "forgotten"));
+    await hook(body);
+    expect(toOwner()).toHaveLength(1);
+    expect(state("pi_9")).toBeUndefined();
+  });
+  it("refuses a forged, altered or old event", async () => {
+    const body = event("checkout.session.completed", session);
+    expect((await hook(body, "")).status).toBe(400);
+    expect((await hook(body, sign(body, "wrong"))).status).toBe(400);
+    expect((await hook(body + " ", sign(body))).status).toBe(400);
+    expect((await hook(body, sign(body, "whsec_x", Math.floor(Date.now() / 1000) - 600))).status).toBe(400);
+    expect(f.state.emails).toHaveLength(0);
+  });
+  it("keeps the right state through declines, refunds and late events", async () => {
+    await hook(event("checkout.session.completed", { ...session, payment_status: "unpaid" }, "evt_a"));
+    expect(state()).toBe("pending");
+    await hook(event("checkout.session.async_payment_succeeded", session, "evt_b"));
+    expect(state()).toBe("paid");
+    await hook(event("charge.refunded", { id: "ch_1", payment_intent: "pi_1", refunded: true, amount: 69500, amount_refunded: 69500, currency: "gbp" }, "evt_c"));
+    expect(state()).toBe("refunded");
+    await hook(event("checkout.session.completed", session, "evt_late"));
+    expect(state()).toBe("refunded");
+  });
+  it("tells Chris when a monthly service fails to pay or is cancelled", async () => {
+    await hook(event("invoice.payment_failed", { id: "in_1", subscription: "sub_1", amount_due: 14900, currency: "gbp" }, "evt_d"));
+    await hook(event("customer.subscription.deleted", { id: "sub_1", metadata: { basket: "AI receptionist" } }, "evt_e"));
+    expect(toOwner().map((e: { subject: string }) => e.subject)).toEqual(["Monthly payment failed", "Monthly service cancelled"]);
+    expect(state("sub_1")).toBe("cancelled");
+  });
+});
+
+describe("phone numbers", () => {
+  it.each([
+    ["GB +44", "07700 900123", "+44 7700 900123"],
+    ["GB +44", "+44 7700 900123", "+44 7700 900123"],
+    ["GB +44", "0044 7700 900123", "+44 7700 900123"],
+    ["GB +44", "+48 512 345 678", "+48 512 345 678"],
+    ["IT +39", "06 1234 5678", "+39 06 1234 5678"],
+    ["GB +44", "447700900123", "+447700900123"],
+    ["Other", "512 345 678", "512 345 678"],
+    ["GB +44", " ", ""],
+  ])("%s %s", async (country, typed, want) => {
+    expect((await import("@/lib/phone")).fullPhone(country, typed)).toBe(want);
+  });
+});
+
+it("has every picture the site points to", async () => {
+  const { existsSync, readdirSync, readFileSync } = await import("node:fs");
+  const used = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => [...readFileSync(`src/${f}`, "utf8").matchAll(/["'](\/[\w./-]+\.(?:jpe?g|png|svg|webp))["']/g)].map((m) => m[1]));
+  expect(used.length).toBeGreaterThan(20);
+  expect(used.filter((p) => !existsSync(`public${p}`) && !existsSync(`src/app${p}`))).toEqual([]);
+});

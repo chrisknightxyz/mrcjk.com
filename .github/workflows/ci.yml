@@ -1,0 +1,34 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # As Vercel runs it, with every setting present. All dummies: the tests never reach a real service.
+      - run: npm run vercel-build
+        env: { RESEND_API_KEY: dummy, RESEND_FROM: "A <a@example.com>", KV_REST_API_URL: "https://dummy.invalid", KV_REST_API_TOKEN: dummy, CRON_SECRET: dummy, STRIPE_SECRET_KEY: dummy, STRIPE_WEBHOOK_SECRET: dummy, CHECKOUT_ENABLED: "true" }
+      - run: npm run typecheck
+      - run: npm audit --audit-level=high
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e

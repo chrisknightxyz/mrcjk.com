@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { contact, faqs, plans, services, servicesFaq, site, social, stripeLinks, type Plan } from "@/content/site";
+import { bundles, contact, faqs, plans, services, servicesFaq, site, social, type Plan } from "@/content/site";
 import { Band, BandHead, Cells, CtaBand, H2, LEAD, MUTED } from "@/components/band";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
@@ -11,34 +11,26 @@ import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
 import { SectorTabs } from "@/components/sector-tabs";
 import { LogoStrip, WorkCards } from "@/components/work";
+import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 
 const [build, care] = plans;
 const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Websites for UK local businesses",
-  description: `Websites that make you money. Your homepage draft within 24 hours, then from ${gbp(build.price!)} to finish and launch and ${gbp(care.price!)} a month. You pay once you've approved the draft.`,
-  alternates: { canonical: "/" },
-  twitter: { card: "summary_large_image", title: "Websites that make you money", images: ["/og.jpg"] },
-  openGraph: {
-    siteName: site.name,
-    locale: "en_GB",
-    title: "Websites that make you money",
-    description: `Your homepage draft within 24 hours. From ${gbp(build.price!)}, then ${gbp(care.price!)} a month.`,
-    url: "/",
-    type: "website",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Chris Knight: websites that make you money" }],
-  },
-};
+  share: "Websites that make you money",
+  description: `Your homepage draft within 24 hours. From ${gbp(build.price!)} to finish and launch, then ${gbp(care.price!)} a month. You pay once you've approved the draft.`,
+  path: "/",
+});
 
-// A plan's Stripe Payment Link once it's set; until then, the start flow.
-const planHref = (p: Plan) => p.href || stripeLinks[p.id] || `/start?need=${encodeURIComponent(p.need)}`;
+const planHref = (p: Plan) => p.href || `/start?need=${encodeURIComponent(p.need)}`;
+const homeFaqs = faqs.filter((f) => !servicesFaq(f.q));
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfessionalService",
+      "@type": "Organization",
       "@id": `${site.url}/#business`,
       name: site.name,
       url: `${site.url}/`,
@@ -46,28 +38,9 @@ const jsonLd = {
       sameAs: social.filter((s) => s.url).map((s) => s.url),
       areaServed: { "@type": "Country", name: site.location },
       knowsAbout: ["Web design", "Search engine optimisation", "Answer engine optimisation"],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Services",
-        itemListElement: [
-          ...plans
-            .filter((p) => p.price !== null)
-            .map((p) => ({
-              "@type": "Offer",
-              itemOffered: { "@type": "Service", name: p.name, description: p.blurb },
-              priceSpecification:
-                p.period === "a month"
-                  ? { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "GBP", unitText: "MONTH" }
-                  : { "@type": "PriceSpecification", minPrice: p.price, priceCurrency: "GBP" },
-            })),
-          ...services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.body } })),
-        ],
-      },
+      hasOfferCatalog: offersJsonLd("Websites", services.filter((s) => s.category === "Website and hosting")),
     },
-    {
-      "@type": "FAQPage",
-      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    },
+    faqJsonLd(homeFaqs),
   ],
 };
 
@@ -92,11 +65,11 @@ export default function HomePage() {
       <main>
         {/* Hero: the offer on the left, the person behind it on the right. */}
         <Band className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
-          <div className="flex flex-col justify-center px-5 pb-12 pt-14 sm:px-8 lg:px-12 lg:py-20">
-            <h1 className="rise text-[14px] text-muted sm:text-[15px]">Websites for UK trades, salons, cafés and shops</h1>
-            <p className="rise mt-3 font-display text-[36px] font-light leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">
-              Websites that make you money
-            </p>
+          <div className="flex flex-col justify-center px-5 pb-12 pt-14 sm:px-8 lg:py-20">
+            <h1 className="rise">
+              <span className="block text-[14px] text-muted sm:text-[15px]">Websites for UK trades, salons, cafés and shops</span>{" "}
+              <span className="mt-3 block font-display text-[36px] font-light leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[52px]">Websites that make you money</span>
+            </h1>
             <p className={`rise mt-5 max-w-md [animation-delay:120ms] ${LEAD}`}>
               I&apos;m Chris. Tell me about your business and I&apos;ll send your homepage draft within 24 hours. Your website is
               from {gbp(build.price!)} to finish and launch, then {gbp(care.price!)} a month. You pay once you&apos;ve approved the draft.
@@ -132,9 +105,9 @@ export default function HomePage() {
               <div className="theme-light absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 text-[#000] shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_8px_24px_rgba(30,20,10,0.12)] backdrop-blur sm:left-auto sm:max-w-xs">
                 <span className="min-w-0">
                   <span className="block text-[15px]">Chris Knight</span>
-                  <span className="block truncate text-[13px] text-[#777169]">Designer and developer</span>
+                  <span className="block text-[13px] text-body">Designer and developer</span>
                 </span>
-                <a href="/work" className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-[#000] px-3 text-[13px] text-white hover:bg-[#000]/80">
+                <a href="/work" className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-surface px-4 text-[13px] text-ink hover:bg-line">
                   My work
                 </a>
               </div>
@@ -152,12 +125,12 @@ export default function HomePage() {
             intro={`Your homepage draft within 24 hours, then one fixed price, from ${gbp(build.price!)}, to finish and launch.`}
             action={<Button href="/start">Build my website</Button>}
           />
-          <Cells>
+          <Cells from="lg">
             {howItWorks.map((s, i) => {
               const Scene = stepScenes[i];
               return (
                 <Reveal key={s.title} delay={i * 80} className="flex flex-col p-3 sm:p-4">
-                  <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-stone px-6 ring-[0.5px] ring-ink/10">
+                  <div className="grid min-h-[220px] place-items-center rounded-2xl bg-stone px-4 py-8 lg:aspect-[4/3] ring-[0.5px] ring-ink/10">
                     <Scene />
                   </div>
                   <div className="px-2 pb-6 pt-5 sm:px-4">
@@ -199,7 +172,7 @@ export default function HomePage() {
           <BandHead
             title={
               <>
-                {gbp(build.price!)} to build,
+                From {gbp(build.price!)} to build,
                 <br />
                 {gbp(care.price!)} a month to run
               </>
@@ -213,16 +186,18 @@ export default function HomePage() {
           </Cells>
           <p className="border-t border-ink/5 px-5 py-6 text-center text-[14px] leading-6 text-muted sm:px-8">
             No VAT to add. Need more?{" "}
-            <a href="/services" className="whitespace-nowrap text-ink hover:underline hover:underline-offset-4 max-sm:block">
+            <a href="/services" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
               Add SEO, ads and booking →
             </a>
-            <span className="px-2 max-sm:hidden">·</span>
-            <a href="/services?bundle=get-found#services" className="whitespace-nowrap text-ink hover:underline hover:underline-offset-4 max-sm:block">
-              Bundles from £449 a month →
+            {" "}
+            <span className="px-1 max-sm:hidden">·</span>{" "}
+            <a href="/services?bundle=get-found#services" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
+              Bundles from {gbp(bundles[0].monthly)} a month, plus setup →
             </a>
-            <span className="px-2 max-sm:hidden">·</span>
-            <a href="/ai" className="whitespace-nowrap text-ink hover:underline hover:underline-offset-4 max-sm:block">
-              AI for your business, from £4,999 →
+            {" "}
+            <span className="px-1 max-sm:hidden">·</span>{" "}
+            <a href="/ai" className="inline-flex min-h-11 items-center justify-center text-ink hover:underline hover:underline-offset-4 max-sm:flex">
+              AI for your business, from £4,999, then £399 a month →
             </a>
           </p>
         </Band>
@@ -237,7 +212,7 @@ export default function HomePage() {
             </h2>
           </div>
           <div>
-            {faqs.filter((f) => !servicesFaq(f.q)).map((f) => (
+            {homeFaqs.map((f) => (
               <details key={f.q} className="group border-b border-dashed border-ink/15">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px]">
                   {f.q}
