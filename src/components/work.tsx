@@ -38,6 +38,40 @@ export function WorkCards() {
   );
 }
 
+// The homepage's version: big, quiet pictures with one line each, wide and narrow by turns.
+export function WorkPictures() {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-14 md:grid-cols-12 md:items-end lg:gap-x-8 lg:gap-y-24">
+      {caseStudies.map((c, i) => {
+        const wide = i % 4 === 0 || i % 4 === 3;
+        return (
+          <Reveal key={c.url} delay={(i % 2) * 80} className={wide ? "md:col-span-7" : "md:col-span-5"}>
+            <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block">
+              <span className="block overflow-hidden rounded-2xl ring-[0.5px] ring-ink/10">
+                <Image
+                  src={c.image}
+                  alt={`${c.name} homepage`}
+                  width={1440}
+                  height={900}
+                  sizes={wide ? "(min-width: 1220px) 660px, (min-width: 768px) 56vw, calc(100vw - 80px)" : "(min-width: 1220px) 464px, (min-width: 768px) 40vw, calc(100vw - 80px)"}
+                  className="w-full transition duration-700 ease-out group-hover:scale-[1.015]"
+                />
+              </span>
+              <span className="mt-4 flex flex-wrap justify-between gap-x-4 text-[15px]">
+                <span className="group-hover:underline group-hover:underline-offset-4">{c.name}</span>
+                <span className="text-muted">
+                  {c.sector}
+                  {"own" in c && c.own && ", my product"}
+                </span>
+              </span>
+            </a>
+          </Reveal>
+        );
+      })}
+    </div>
+  );
+}
+
 // The brands strip, after the logo grid under every elevenlabs.io hero: a label row, then four cells.
 export function LogoStrip({ link = true }: { link?: boolean }) {
   return (

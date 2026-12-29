@@ -151,7 +151,7 @@ export function RequestForm({
         </h2>
         <p className="mt-3 break-words text-body">
           {draft
-            ? `Your request is with me. I'll send the homepage draft for ${form.business} to ${form.email} within 24 hours. You pay once you've approved it.`
+            ? `Your request is with me. I'll send the homepage draft for ${form.business} to ${form.email} within 24 hours. You pay half once you've approved it, and half before launch.`
             : `Your request is with me. I'll email ${form.email} with the price and the next step.`}
         </p>
         {confirmed && <p className="mt-3 text-body">I&apos;ve emailed you a confirmation. If it isn&apos;t there, check your spam folder.</p>}
@@ -171,7 +171,7 @@ export function RequestForm({
       </h2>
       <p className="mt-3 text-body">
         {draft
-          ? "I'll design your homepage and send it within 24 hours. You pay once you've approved it."
+          ? "I'll design your homepage and send it within 24 hours. You pay half once you've approved it, and half before launch."
           : "I'll email you with the price and the next step."}
       </p>
 

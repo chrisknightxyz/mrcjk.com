@@ -158,3 +158,8 @@ html:not(.js) .fold {
 html:not(.js) .draw * {
   stroke-dashoffset: 0;
 }
+
+/* The homepage has its form on the page, where the floating button would cover its own. */
+body:has(#start) .whatsapp {
+  display: none;
+}

@@ -118,9 +118,6 @@ export function GradientArt({
 export const categoryVariant: Record<string, GradientVariant> = {
   "Website and hosting": "dusk",
   Search: "ocean",
-  "AI search": "dusk",
-  Ads: "ember",
-  Marketing: "rose",
-  AI: "mint",
-  Integrations: "sand",
+  "AI and automation": "mint",
+  Extras: "sand",
 };

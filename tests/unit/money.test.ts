@@ -282,9 +282,9 @@ describe("enquiry", () => {
 
   it("carries the bundle and its price", async () => {
     setup(EMAIL);
-    await enquire({ ...good, services: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile"], bundle: "get-found" });
-    expect(toOwner()[0].text).toContain("Bundle: Get found");
-    expect(toOwner()[0].text).toContain("from £999 one-off, £449 a month");
+    await enquire({ ...good, services: ["Website build", "Hosting and care", "AEO and SEO setup", "Google Business Profile setup"], bundle: "launch" });
+    expect(toOwner()[0].text).toContain("Package: Launch");
+    expect(toOwner()[0].text).toContain("$2,900 one-off, $129 a month (US dollars)");
   });
 });
 
@@ -324,19 +324,14 @@ describe("checkout", () => {
   it("charges the price on the site, whatever the browser says", async () => {
     setup(PAY);
     expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "69500", "line_items[0][price_data][currency]": "gbp" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "125000", "line_items[0][price_data][currency]": "usd" });
   });
-  it("starts a subscription for a monthly service, with its setup fee", async () => {
-    setup(PAY);
-    await pay({ items: ["AI receptionist"] });
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "subscription", "line_items[0][price_data][unit_amount]": "99900", "line_items[1][price_data][recurring][interval]": "month", "line_items[1][price_data][unit_amount]": "14900" });
-  });
-  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "get-found" }], [{ items: ["AI training", "Shopify store"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
+  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "launch" }], [{ items: ["AI training", "Shopify store"] }], [{ items: ["AI receptionist"] }], [{ items: ["Search growth"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
     setup(PAY);
     expect((await pay(body)).status).toBe(409);
     expect(f.state.checkouts).toHaveLength(0);
   });
-  it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Photo and video"] }], ["null"]])("refuses %j", async (body) => {
+  it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Local SEO"] }], ["null"]])("refuses %j", async (body) => {
     setup(PAY);
     expect((await pay(body)).status).toBe(400);
   });

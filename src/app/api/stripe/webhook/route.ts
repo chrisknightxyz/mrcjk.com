@@ -9,7 +9,7 @@ import { redis, storeReady } from "@/lib/store";
 
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-const money = (minor: unknown, currency = "gbp") =>
+const money = (minor: unknown, currency = "usd") =>
   typeof minor === "number" ? new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(minor / 100) : "-";
 
 // Long enough for the six years of records UK tax law asks for.

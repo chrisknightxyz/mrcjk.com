@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GradientArt, categoryVariant } from "@/components/gradient-art";
 import { LogoStack } from "@/components/logos";
 import { bundles, contact, services, slug } from "@/content/site";
-import { basketLines, basketTotals, bundleFrom, findBundle, findService, gbp, onceFrom, priceLabel } from "@/lib/basket";
+import { basketLines, basketTotals, bundleFrom, findBundle, findService, usd, onceFrom, priceLabel } from "@/lib/basket";
 import { track } from "@/lib/track";
 
 const groups = Array.from(new Set(services.map((s) => s.category))).map((category) => ({
@@ -30,7 +30,7 @@ function Tick({ on }: { on: boolean }) {
 
 // The basket, one service per row on every screen: tick what you want (or pick a bundle) and the
 // total adds up beside the list. Then send a request; or, once checkout is on, pay online for anything
-// that doesn't start with one (see `request` in content/site.ts). Links can fill the basket: /services?bundle=get-leads or ?add=local-seo,aeo.
+// that doesn't start with one (see `request` in content/site.ts). Links can fill the basket: /services?bundle=launch or ?add=ai-plan,connect-a-tool.
 export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
   const [selected, setSelected] = useState<string[]>(["Website build"]);
   const [bundleId, setBundleId] = useState<string | null>(null);
@@ -170,26 +170,21 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
 
   return (
     <>
-      {/* Bundles: the three offers most businesses start with. */}
-      <div className="mb-10 grid grid-cols-[minmax(0,1fr)] gap-3 lg:mb-14 lg:grid-cols-3">
+      {/* Packages: what most businesses start with. */}
+      <div className="mb-10 grid grid-cols-[minmax(0,1fr)] gap-3 lg:mb-14 lg:grid-cols-2">
         {bundles.map((b) => {
           const on = b.id === bundleId;
           return (
             <div key={b.id} className={`flex flex-col rounded-2xl p-5 transition sm:p-6 ${on ? "bg-ink text-canvas" : "bg-stone ring-[0.5px] ring-ink/10"}`}>
               <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[17px]">
                 {b.name}
-                {b.id === "get-leads" && <span className={`rounded-full px-2.5 py-0.5 text-[13px] ${on ? "bg-canvas/15" : "bg-card"}`}>Recommended</span>}
               </p>
-              <p className="mt-4">
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
                 <span className="font-display text-[32px] font-light leading-none tracking-[-0.02em]">
-                  {b.call ? "From " : ""}
-                  {gbp(b.monthly)}
+                  {bundleFrom(b) ? "From " : ""}
+                  {usd(b.once)}
                 </span>
-                <span className={`ml-1 text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>a month</span>
-              </p>
-              <p className={`mt-1 text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>
-                {b.call ? "From " : bundleFrom(b) ? "+ from " : "+ "}
-                {gbp(b.once)} setup
+                <span className={`text-[15px] ${on ? "text-canvas/70" : "text-muted"}`}>{b.monthly ? `then ${usd(b.monthly)} a month` : "one-off"}</span>
               </p>
               <p className={`mt-3 text-[15px] leading-[22px] ${on ? "text-canvas/80" : "text-body"}`}>{b.blurb}</p>
               <div className="mt-auto pt-6">
@@ -248,7 +243,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                 {g.items.map((s) => {
                   const covered = inBundle(s.title);
                   const on = covered || selected.includes(s.title);
-                  const price = covered ? "In your bundle" : priceLabel(s);
+                  const price = covered ? "In your package" : priceLabel(s);
                   const text = (
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
@@ -311,7 +306,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                             on ? "bg-ink text-canvas" : "bg-surface text-ink"
                           }`}
                         >
-                          {covered ? "In bundle" : on ? "Added" : "+ Add"}
+                          {covered ? "In package" : on ? "Added" : "+ Add"}
                         </span>
                       </button>
                     </li>
@@ -333,23 +328,23 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                   <span className="min-w-0">{l.name}</span>
                   <span className="whitespace-nowrap tabular-nums text-body">
                     {l.from ? "From " : ""}
-                    {gbp(l.amount)}
+                    {usd(l.amount)}
                     {l.monthly ? "/mo" : ""}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-[15px] text-body">Nothing yet. Pick a bundle, or tick the services you want.</p>
+            <p className="mt-3 text-[15px] text-body">Nothing yet. Pick a package, or tick the services you want.</p>
           )}
           <p className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="text-[15px] text-muted">{checkout ? "Due today" : "One-off"}</span>
-            <span className="font-display text-[30px] font-light leading-none tracking-[-0.02em] tabular-nums sm:text-[36px]">{onceFrom(lines) ? "From " : ""}{gbp(checkout ? today : today - monthly)}</span>
+            <span className="text-[15px] text-muted">{checkout ? "Due today, USD" : "One-off, USD"}</span>
+            <span className="font-display text-[30px] font-light leading-none tracking-[-0.02em] tabular-nums sm:text-[36px]">{onceFrom(lines) ? "From " : ""}{usd(checkout ? today : today - monthly)}</span>
           </p>
           {monthly > 0 && (
             <p className="mt-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
-              <span className="text-[15px] text-muted">{checkout ? "Then monthly" : "Monthly"}</span>
-              <span className="text-[20px] tabular-nums">{gbp(monthly)}</span>
+              <span className="text-[15px] text-muted">{checkout ? "Then monthly, USD" : "Monthly, USD"}</span>
+              <span className="text-[20px] tabular-nums">{usd(monthly)}</span>
             </p>
           )}
 
@@ -364,7 +359,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                 {status === "sending" ? "Opening checkout…" : "Checkout"}
               </button>
               {status === "error" && <p role="alert" className="mt-3 text-[14px] text-danger">Checkout didn&apos;t open. Try again, or send a request below.</p>}
-              <p className="mt-3 text-center text-[13px] leading-5 text-muted">Today covers one-off items and your first month. Monthly services renew until you cancel. Secure payment by Stripe. No VAT to add.</p>
+              <p className="mt-3 text-center text-[13px] leading-5 text-muted">Today covers one-off items and your first month. Monthly services renew until you cancel. Secure payment by Stripe, in US dollars. No VAT to add.</p>
               <a
                 href={request}
                 className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-card px-5 text-[16px] shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2)] hover:bg-surface"
@@ -380,7 +375,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
                     {requestLabel}
                   </a>
                   <p className="mt-3 text-center text-[14px] leading-5 text-muted">
-                    {hasWebsite ? "No payment now. You pay once you've approved your homepage draft." : "No payment now. I'll email you with the price and the next step."}
+                    {hasWebsite ? "No payment now. You pay half once you've approved your homepage draft, and half before launch." : "No payment now. I'll email you with the price and the next step."}
                   </p>
                 </>
               ) : (
@@ -399,8 +394,8 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
       >
         <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-full bg-card/90 py-2 pl-5 pr-2 max-[399px]:flex-col max-[399px]:items-stretch max-[399px]:gap-2 max-[399px]:rounded-3xl max-[399px]:p-3 max-[399px]:text-center shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_rgba(78,50,23,0.12)] backdrop-blur-md">
           <p className="min-w-0 whitespace-nowrap text-[13px] leading-4 text-body">
-            <span className="block text-[15px] tabular-nums text-ink">{checkout && status === "error" ? "Checkout didn't open" : checkout ? `${gbp(today)} today` : today > monthly ? `${onceFrom(lines) ? "From " : ""}${gbp(today - monthly)} one-off` : `${gbp(monthly)} a month`}</span>
-            {monthly > 0 && (checkout || today > monthly) && <span className="block tabular-nums">then {gbp(monthly)}/mo</span>}
+            <span className="block text-[15px] tabular-nums text-ink">{checkout && status === "error" ? "Checkout didn't open" : checkout ? `${usd(today)} today` : today > monthly ? `${onceFrom(lines) ? "From " : ""}${usd(today - monthly)} one-off` : `${usd(monthly)} a month`}</span>
+            {monthly > 0 && (checkout || today > monthly) && <span className="block tabular-nums">then {usd(monthly)}/mo</span>}
           </p>
           {checkout ? (
             <button

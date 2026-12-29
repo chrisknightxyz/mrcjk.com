@@ -13,7 +13,7 @@ import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Services and prices: websites, SEO, ads and AI",
-  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI for businesses worldwide, with prices.",
+  description: "Websites, AEO and SEO setup, Google Business Profile setup, AI and automation for businesses worldwide, with prices in US dollars.",
   path: "/services",
 });
 
@@ -49,7 +49,7 @@ export default function ServicesPage() {
         <Band id="services">
           <BandHead
             title="Choose your services"
-            intro="Pick a bundle, or tick what you want. Your total adds up as you go. Monthly services have no contract."
+            intro="All prices are in US dollars (USD). Pick a package, or tick what you want. Monthly services have no contract."
           />
           <div className="border-t border-ink/5 px-5 py-12 sm:px-8 lg:py-16">
             {/* Checkout shows once every payment setting is there (lib/stripe.ts), read when the site is built; until then the basket goes to a request. */}

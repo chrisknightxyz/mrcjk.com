@@ -1,5 +1,5 @@
 import { questions, services as catalogue, site } from "@/content/site";
-import { basketLines, findBundle, gbp, onceFrom } from "@/lib/basket";
+import { basketLines, findBundle, usd, onceFrom } from "@/lib/basket";
 import { isEmail } from "@/lib/is-email";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
 import { code, overLimit, overToday } from "@/lib/limit";
@@ -89,9 +89,9 @@ export function ownerRows(e: Enquiry): Row[] {
     ["Email", e.email],
     ["Phone", e.phone || "-"],
     ["Website", e.website || "-"],
-    ...(e.bundle ? ([["Bundle", findBundle(e.bundle)!.name]] as Row[]) : []),
+    ...(e.bundle ? ([["Package", findBundle(e.bundle)!.name]] as Row[]) : []),
     ["Wants", e.services.join(", ") || "-"],
-    ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${gbp(once)} one-off` : "", monthly ? `${gbp(monthly)} a month` : ""].filter(Boolean).join(", ")]] as Row[]) : []),
+    ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${usd(once)} one-off` : "", monthly ? `${usd(monthly)} a month` : ""].filter(Boolean).join(", ") + " (US dollars)"]] as Row[]) : []),
     ...e.notes,
     ["Sent", new Date(e.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })],
     ["Promised", e.draft ? "Homepage draft within 24 hours of the time above" : "A reply with the price and next step"],
@@ -125,7 +125,7 @@ export async function tellVisitor(e: Enquiry) {
   // Kept low so these can't use up the email plan's daily allowance, which Chris's own emails need.
   if (await overToday("confirm:all", 30)) return false;
   const next = e.draft
-    ? "I'll design your homepage and send you the draft within 24 hours. You pay once you've approved it."
+    ? "I'll design your homepage and send you the draft within 24 hours. You pay half once you've approved it, and half before launch."
     : "I'll email you with the price and the next step. There's nothing to pay until we've agreed it.";
   return sendEmail({
     id: `confirm-${e.id}`,

@@ -27,10 +27,10 @@ export const offersJsonLd = (name: string, list: Service[]) => ({
     "@type": "Offer",
     itemOffered: { "@type": "Service", name: s.title, description: s.body },
     ...(!s.call && {
-      priceCurrency: "GBP",
+      priceCurrency: "USD",
       priceSpecification: [
-        ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "GBP", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
-        ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "GBP", price: s.monthly, unitCode: "MON" }] : []),
+        ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "USD", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
+        ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "USD", price: s.monthly, unitCode: "MON" }] : []),
       ],
     }),
   })),

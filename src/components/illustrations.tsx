@@ -13,8 +13,8 @@ const Example = () => <span className="rounded-full bg-surface px-2 py-0.5 text-
 export function StepChoose() {
   const rows = [
     ["Website build", true],
-    ["Local SEO", true],
-    ["Online booking", false],
+    ["AEO and SEO setup", true],
+    ["Connect a tool", false],
   ] as const;
   return (
     <div className={`${card} w-full max-w-[17rem] p-4`}>
@@ -114,8 +114,8 @@ export function StepPay() {
         Invoice <span className="rounded-full bg-surface px-2 py-0.5 normal-case tracking-normal">Example</span>
       </p>
       <p className="mt-3 flex items-center justify-between text-sm">
-        <span className="text-body">Website build</span>
-        <span className="font-medium tabular-nums">£{plans[0].price?.toLocaleString("en-GB")}</span>
+        <span className="text-body">Website, first half</span>
+        <span className="font-medium tabular-nums">${(plans[0].price! / 2).toLocaleString("en-US")}</span>
       </p>
       <p className="mt-3 flex items-center justify-between border-t border-black/5 pt-3 text-xs">
         <span className="text-muted">Fixed price</span>

@@ -1,5 +1,5 @@
 import { bundles, contact, faqs, plans, services, site } from "@/content/site";
-import { bundleFrom, gbp, priceLabel } from "@/lib/basket";
+import { bundleFrom, usd, priceLabel } from "@/lib/basket";
 
 export const dynamic = "force-static";
 
@@ -8,7 +8,7 @@ export function GET() {
   const [build, care] = plans;
   const text = `# ${site.name} (MRCJK)
 
-> ${site.name} designs, builds and looks after websites for businesses worldwide, including trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. Prices are in pounds sterling (GBP). One person, start to finish. A website is from ${gbp(build.price!)} one-off, then ${gbp(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays once they've approved it. The finished website takes longer than 24 hours.
+> ${site.name} designs, builds and looks after websites for businesses worldwide, including trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. Prices are in US dollars (USD). One person, start to finish. A website of up to 5 pages is ${usd(build.price!)} one-off, then ${usd(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays half once they've approved it and half before launch. The finished website takes longer than 24 hours.
 
 ## How to buy
 - Request a website: ${site.url}/start (a few questions, about two minutes, no payment)
@@ -17,17 +17,18 @@ export function GET() {
 - WhatsApp: +${contact.whatsapp}
 
 ## Pages
-- [Websites and pricing](${site.url}/): the website offer
+- [Home](${site.url}/): recent websites, the request form and prices
+- [Website pricing](${site.url}/pricing): the website offer, how it works and common questions
 - [Services](${site.url}/services): every service with its price
-- [AI for your business](${site.url}/ai): AI receptionist, website chat, automation and training
+- [AI for your business](${site.url}/ai): AI plan, automation, AI receptionist and AI transformation
 - [Work](${site.url}/work): recent websites, past work and press
 - [Privacy](${site.url}/privacy)
 
 ## Services and prices
 ${services.map((s) => `- ${s.title}: ${priceLabel(s)}. ${s.body}.`).join("\n")}
 
-## Bundles
-${bundles.map((b) => `- ${b.name}: ${b.call ?? `${bundleFrom(b) ? "from " : ""}${gbp(b.once)} setup, then ${gbp(b.monthly)} a month`}. Includes ${b.includes.join(", ")}.`).join("\n")}
+## Packages
+${bundles.map((b) => `- ${b.name}: ${b.call ?? `${bundleFrom(b) ? "from " : ""}${usd(b.once)}${b.monthly ? `, then ${usd(b.monthly)} a month` : " one-off"}`}. Includes ${b.includes.join(", ")}.`).join("\n")}
 
 ## Questions
 ${faqs.map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}

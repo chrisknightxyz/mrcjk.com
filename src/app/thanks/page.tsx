@@ -20,7 +20,7 @@ async function findOrder(id: unknown): Promise<Order> {
   if (await overLimit(`thanks:${visitor(await headers())}`, 30, 600)) return { state: "unknown" };
   try {
     const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`);
-    const total = new Intl.NumberFormat("en-GB", { style: "currency", currency: String(s.currency ?? "gbp").toUpperCase() }).format((s.amount_total ?? 0) / 100);
+    const total = new Intl.NumberFormat("en-GB", { style: "currency", currency: String(s.currency ?? "usd").toUpperCase() }).format((s.amount_total ?? 0) / 100);
     const items = (s.line_items?.data ?? []).map((l: { description?: string }) => l.description ?? "").filter(Boolean);
     if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items };
     return { state: s.status === "complete" ? "processing" : "unpaid" };

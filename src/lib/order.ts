@@ -1,0 +1,36 @@
+import { bundles, questions } from "@/content/site";
+import { basketLines, basketTotals } from "@/lib/basket";
+
+// What someone asked for in the start flow, as services with prices. `core` is ticked for them;
+// `more` is offered beside it, never ticked. A need with no `core` is priced by reply.
+const SUGGEST: Record<string, { core: string[]; more: string[] }> = {
+  "New website": { core: ["Website build", "Hosting and care"], more: ["AEO and SEO setup", "Google Business Profile setup", "Connect a tool"] },
+  "Redesign my website": { core: ["Website build", "Hosting and care"], more: ["AEO and SEO setup", "Google Business Profile setup", "Connect a tool"] },
+  "SEO and AEO": { core: ["AEO and SEO setup"], more: ["Search growth", "AI visibility check"] },
+  "Google Business Profile": { core: ["Google Business Profile setup"], more: [] },
+  "AI transformation": { core: ["AI plan"], more: ["AI transformation", "AI training"] },
+  Automation: { core: ["One automation"], more: ["AI receptionist", "Website chat"] },
+  "Hosting and care": { core: ["Hosting and care"], more: [] },
+};
+const flat = (needs: string[], k: "core" | "more") => needs.flatMap((n) => SUGGEST[n]?.[k] ?? []);
+
+export function suggest(needs: string[]) {
+  const core = Array.from(new Set(flat(needs, "core")));
+  return { core, more: Array.from(new Set(flat(needs, "more"))).filter((t) => !core.includes(t)) };
+}
+export const unpriced = (needs: string[]) => needs.filter((n) => !SUGGEST[n]?.core.length);
+
+// The bundle that covers what's ticked for less, if there is one.
+export function bundleFor(titles: string[]) {
+  const cost = (id: string | null) => {
+    const { today, monthly } = basketTotals(basketLines(titles, id));
+    return today + monthly * 11;
+  };
+  return bundles
+    .filter((b) => !b.call && b.includes.every((t) => titles.includes(t)) && cost(b.id) < cost(null))
+    .sort((a, b) => cost(a.id) - cost(b.id))[0];
+}
+
+// The most someone said they'd spend to start, when they gave a figure.
+const LIMITS = [2000, 7500];
+export const budgetLimit = (answer?: string) => LIMITS[questions.find((q) => q.id === "budget")!.options.indexOf(answer ?? "")];
