@@ -20,7 +20,7 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   await page.goto(quote);
   await page.getByLabel("One-off price in US dollars").fill("lots");
   await page.getByRole("button", { name: "Make links" }).click();
-  await expect(page.getByText("Use dollar amounts")).toBeVisible();
+  await expect(page.getByText("Use amounts from")).toBeVisible();
   await page.getByLabel("What it's for").fill("Website, up to 5 pages");
   await page.getByLabel("One-off price in US dollars").fill("1,950");
   await page.getByLabel("Monthly price in US dollars").fill("129");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CopyLink } from "@/components/copy-link";
 import { PageTop, WRAP } from "@/components/ui";
 import { site } from "@/content/site";
+import { currencyName } from "@/lib/currency";
 import { money } from "@/lib/money";
 import { cents, linksOn, partName, parts, seal, unseal } from "@/lib/pay-link";
 
@@ -29,7 +30,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
   const halves = sent ? text("split") === "halves" : asked.halves;
   // Stripe won't take less than 50 cents, and nothing here costs under a dollar.
   const tooSmall = [once, monthly].some((n) => n !== null && n > 0 && n < 200);
-  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use dollar amounts from 2 to 50,000, like 1319." : !once && !monthly ? "Add a price." : "";
+  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use amounts from 2 to 50,000, like 1495." : !once && !monthly ? "Add a price." : "";
   const links = sent && !problem ? parts({ ...asked, what, once: once!, monthly: monthly!, halves }) : [];
   return (
     <main className="break-words pb-28 lg:pb-52">
@@ -42,7 +43,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
             <input name="what" defaultValue={what} maxLength={120} required className={FIELD} />
           </label>
           <label className="text-[15px] text-ink">
-            One-off price in US dollars
+            One-off price in {currencyName[asked.currency]}
             <input name="once" inputMode="decimal" defaultValue={text("once") ?? asked.once / 100} className={FIELD} />
           </label>
           <fieldset>
@@ -58,7 +59,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
             ))}
           </fieldset>
           <label className="text-[15px] text-ink">
-            Monthly price in US dollars, or 0
+            Monthly price in {currencyName[asked.currency]}, or 0
             <input name="monthly" inputMode="decimal" defaultValue={text("monthly") ?? asked.monthly / 100} className={FIELD} />
           </label>
           {sent && problem && (
@@ -76,7 +77,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
               <li key={l.part} className="flex flex-wrap items-center justify-between gap-3 py-5">
                 <div>
                   <p className="text-[16px] text-ink">
-                    {partName[l.part]}: {money(l.amount)}
+                    {partName[l.part]}: {money(l.amount, l.currency)}
                     {l.part === "monthly" && " a month"}
                   </p>
                   <p className="text-[14px] text-muted">{WHEN[l.part]}</p>

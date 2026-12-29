@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { site } from "@/content/site";
+import type { Currency } from "@/lib/currency";
 import { code } from "@/lib/limit";
 import { money } from "@/lib/money";
 import { same } from "@/lib/secret";
@@ -10,10 +11,10 @@ import { redis, storeReady } from "@/lib/store";
 // /quote, where Chris sets the agreed price and gets links to send. Each opens /pay, then Stripe.
 // The links are signed, so nobody can change a price. A new STRIPE_WEBHOOK_SECRET ends the old ones.
 
-// What a request asked for, to fill in /quote. Amounts are in cents.
-export type Quote = { kind: "quote"; id: string; business: string; what: string; once: number; monthly: number; halves: boolean };
+// What a request asked for, to fill in /quote. Amounts are in cents or pence.
+export type Quote = { kind: "quote"; id: string; business: string; currency: Currency; what: string; once: number; monthly: number; halves: boolean };
 export type Part = "first" | "second" | "full" | "monthly";
-export type Pay = { kind: "pay"; id: string; business: string; what: string; part: Part; amount: number; total: number };
+export type Pay = { kind: "pay"; id: string; business: string; currency: Currency; what: string; part: Part; amount: number; total: number };
 
 // The store remembers which links are paid. Without it someone could pay twice, so links wait for it.
 export const linksOn = () => checkoutOn() && storeReady();
@@ -35,9 +36,9 @@ export function unseal<K extends "quote" | "pay">(kind: K, token: unknown): Extr
 
 export const MAX = 50_000_00;
 
-// "1,950" or "$1950.50" in cents, or null if it isn't an amount.
+// "1,950", "$1950.50" or "£950" in cents or pence, or null if it isn't an amount.
 export function cents(text: string): number | null {
-  const t = text.replace(/[$,\s]/g, "");
+  const t = text.replace(/[$£,\s]/g, "");
   if (!t) return 0;
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return null;
   const n = Math.round(Number(t) * 100);
@@ -46,7 +47,7 @@ export function cents(text: string): number | null {
 
 // The links for an agreed price: two halves or one payment, and the monthly service if there is one.
 export function parts(q: Quote): Pay[] {
-  const link = (part: Part, amount: number): Pay => ({ kind: "pay", id: q.id, business: q.business, what: q.what, part, amount, total: part === "monthly" ? amount : q.once });
+  const link = (part: Part, amount: number): Pay => ({ kind: "pay", id: q.id, business: q.business, currency: q.currency, what: q.what, part, amount, total: part === "monthly" ? amount : q.once });
   const first = Math.ceil(q.once / 2);
   return [
     ...(q.once ? (q.halves ? [link("first", first), link("second", q.once - first)] : [link("full", q.once)]) : []),
@@ -63,7 +64,7 @@ export const orderKey = (p: Pay) => `pay:${code([p.id, p.what, p.part].join("\n"
 
 export type PayState = "due" | "paid" | "processing";
 
-type Session = { id: string; status: string; payment_status: string; amount_total: number; url: string | null };
+type Session = { id: string; status: string; payment_status: string; amount_total: number; currency: string; url: string | null };
 
 const REFUSED = "refused:";
 const KEEP = 3 * 365 * 24 * 60 * 60;
@@ -95,7 +96,7 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
   const { last, session: before } = await lookUp(p);
   if (stateOf(before) !== "due") return null;
   if (before?.status === "open") {
-    if (before.amount_total === p.amount && before.url) return before.url;
+    if (before.amount_total === p.amount && before.currency === p.currency && before.url) return before.url;
     // The price changed since. Close the old page so only one can be paid.
     await stripe(`checkout/sessions/${before.id}/expire`, new URLSearchParams());
   }
@@ -108,7 +109,7 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
     cancel_url: back,
     "adaptive_pricing[enabled]": "false",
     "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][currency]": p.currency,
     "line_items[0][price_data][unit_amount]": String(p.amount),
     "line_items[0][price_data][product_data][name]": name,
     "metadata[basket]": name,
@@ -120,17 +121,17 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
   if (monthly) {
     form.set("line_items[0][price_data][recurring][interval]", "month");
     form.set("subscription_data[metadata][basket]", name);
-    form.set("custom_text[submit][message]", renews(p.amount));
+    form.set("custom_text[submit][message]", renews(p.amount, p.currency));
   } else {
     if (!buyer) form.set("customer_creation", "always");
     form.set("invoice_creation[enabled]", "true");
   }
   // Two clicks at the same moment get the same page.
-  const once = code([orderKey(p), p.amount, last, back, buyer, Math.floor(Date.now() / 600_000)].join("\n"));
+  const once = code([orderKey(p), p.amount, p.currency, last, back, buyer, Math.floor(Date.now() / 600_000)].join("\n"));
   const session = (await stripe("checkout/sessions", form, once)) as Session;
   await redis("SET", orderKey(p), session.id, "EX", KEEP);
   if (!session.url) throw new Error("Stripe gave no page");
   return session.url;
 }
 
-export const renews = (amount: number) => `${money(amount)} is taken today, then every month until you cancel. To cancel, email ${site.email}.`;
+export const renews = (amount: number, currency: Currency) => `${money(amount, currency)} is taken today, then every month until you cancel. To cancel, email ${site.email}.`;

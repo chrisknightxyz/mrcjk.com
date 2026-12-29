@@ -77,12 +77,12 @@ test("the homepage form goes from questions to prices and an order", async ({ pa
   await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Under $2,000" }).click();
   await page.getByRole("button", { name: "As soon as possible" }).click();
-  await expect(page.getByText("$1,734, then $135 a month")).toBeVisible();
+  await expect(page.getByText("$1,920, then $135 a month")).toBeVisible();
   // An extra is offered, never ticked for them.
   const extra = page.getByRole("checkbox", { name: /Connect a tool/ });
   await expect(extra).not.toBeChecked();
   await extra.click();
-  await expect(page.getByText("$2,099, then $135 a month")).toBeVisible();
+  await expect(page.getByText("$2,295, then $135 a month")).toBeVisible();
   await expect(page.getByText("over the $2,000 you had in mind")).toBeVisible();
   await order(page).click();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeInViewport();
@@ -123,7 +123,7 @@ test("choosing a package goes to a short brief", async ({ page }) => {
   await fill(page);
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  expect((await ownerMail(page))[0].text).toContain("from $1,319 one-off, $135 a month (US dollars)");
+  expect((await ownerMail(page))[0].text).toContain("from $1,495 one-off, $135 a month (US dollars)");
 });
 
 test("automation is priced beside a website", async ({ page }) => {
@@ -134,7 +134,7 @@ test("automation is priced beside a website", async ({ page }) => {
   await page.getByRole("button", { name: "Not sure yet" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await expect(page.getByRole("checkbox", { name: /AI receptionist/ })).not.toBeChecked();
-  await expect(page.getByText("From $3,898, then $445 a month")).toBeVisible();
+  await expect(page.getByText("From $4,134, then $454 a month")).toBeVisible();
   await order(page).click();
   await fill(page);
   await send(page).click();
@@ -183,9 +183,9 @@ test("a bundle goes along with the request", async ({ page }) => {
 test("starting prices say From in the basket", async ({ page }) => {
   await page.goto("/services?add=website-build,shopify-store,ai-training");
   const basket = page.locator("#basket");
-  await expect(basket.getByRole("listitem").filter({ hasText: "Shopify store" })).toContainText("From $3,615");
+  await expect(basket.getByRole("listitem").filter({ hasText: "Shopify store" })).toContainText("From $3,695");
   await expect(basket.getByRole("listitem").filter({ hasText: "AI training" })).not.toContainText("From");
-  await expect(basket.getByText("From $6,223")).toBeVisible();
+  await expect(basket.getByText("From $6,515")).toBeVisible();
 });
 
 test("the basket survives a refresh, leaving and coming back", async ({ page }) => {

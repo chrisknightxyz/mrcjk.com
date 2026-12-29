@@ -23,7 +23,7 @@ async function findOrder(id: unknown): Promise<Order> {
     const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`);
     const total = money(s.amount_total ?? 0, String(s.currency ?? "usd"));
     const items = (s.line_items?.data ?? []).map((l: { description?: string }) => l.description ?? "").filter(Boolean);
-    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items, second: Number(s.metadata?.second) ? money(Number(s.metadata.second)) : undefined };
+    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items, second: Number(s.metadata?.second) ? money(Number(s.metadata.second), String(s.currency ?? "usd")) : undefined };
     return { state: s.status === "complete" ? "processing" : "unpaid" };
   } catch (e) {
     console.error("Order lookup failed", e instanceof Error ? e.message : "");

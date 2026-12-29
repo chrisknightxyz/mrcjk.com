@@ -56,7 +56,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["$1,319", "$135 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
+  for (const s of ["$1,495", "$135 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {

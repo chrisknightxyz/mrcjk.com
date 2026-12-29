@@ -1,5 +1,6 @@
 import { questions, services as catalogue, site } from "@/content/site";
-import { basketLines, findBundle, usd, onceFrom } from "@/lib/basket";
+import { basketLines, findBundle, onceFrom, price } from "@/lib/basket";
+import { asCurrency, currencyName, type Currency } from "@/lib/currency";
 import { isEmail } from "@/lib/is-email";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
 import { code, overLimit, overToday } from "@/lib/limit";
@@ -21,6 +22,7 @@ export type Enquiry = {
   town: string; // city and country
   services: string[];
   bundle: string | null;
+  currency?: Currency; // the prices they were shown; dollars if an older one doesn't say
   notes: Row[];
 };
 
@@ -49,6 +51,7 @@ export function readEnquiry(body: Record<string, unknown>): { enquiry: Enquiry }
     town: clean(body.town, 80),
     services: Array.isArray(body.services) ? body.services.map((s) => clean(s, 80)).filter((s) => OFFERED.has(s)).slice(0, 30) : [],
     bundle: typeof body.bundle === "string" ? (findBundle(body.bundle)?.id ?? null) : null,
+    currency: asCurrency(body.currency),
     notes: Array.isArray(body.notes)
       ? body.notes
           .filter((n): n is [unknown, unknown] => Array.isArray(n) && n.length === 2)
@@ -80,16 +83,17 @@ export const untoldCount = () => redis<number>("SCARD", UNTOLD);
 
 // What they asked for and its listed price, to start their payment links from.
 function quoteFor(e: Enquiry): Quote {
-  const lines = basketLines(e.services, e.bundle);
+  const lines = basketLines(e.services, e.bundle, asCurrency(e.currency));
   const sum = (monthly: boolean) => lines.filter((l) => l.monthly === monthly).reduce((n, l) => n + l.amount, 0) * 100;
   const bundle = findBundle(e.bundle);
   const what = [bundle?.name, ...e.services.filter((t) => !bundle?.includes.includes(t))].filter(Boolean).join(", ") || "Website";
-  return { kind: "quote", id: e.id, business: e.business, what: what.slice(0, 120), once: sum(false), monthly: sum(true), halves: e.draft };
+  return { kind: "quote", id: e.id, business: e.business, currency: asCurrency(e.currency), what: what.slice(0, 120), once: sum(false), monthly: sum(true), halves: e.draft };
 }
 
 export function ownerRows(e: Enquiry): Row[] {
   const known = e.services.filter((t) => catalogue.some((s) => s.title === t));
-  const lines = basketLines(known, e.bundle);
+  const currency = asCurrency(e.currency);
+  const lines = basketLines(known, e.bundle, currency);
   const once = lines.filter((l) => !l.monthly).reduce((n, l) => n + l.amount, 0);
   const monthly = lines.filter((l) => l.monthly).reduce((n, l) => n + l.amount, 0);
   return [
@@ -101,7 +105,7 @@ export function ownerRows(e: Enquiry): Row[] {
     ["Website", e.website || "-"],
     ...(e.bundle ? ([["Package", findBundle(e.bundle)!.name]] as Row[]) : []),
     ["Wants", e.services.join(", ") || "-"],
-    ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${usd(once)} one-off` : "", monthly ? `${usd(monthly)} a month` : ""].filter(Boolean).join(", ") + " (US dollars)"]] as Row[]) : []),
+    ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${price(once, currency)} one-off` : "", monthly ? `${price(monthly, currency)} a month` : ""].filter(Boolean).join(", ") + ` (${currencyName[currency]})`]] as Row[]) : []),
     ...e.notes,
     ["Sent", new Date(e.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })],
     ...(linksOn() ? ([["Get paid", `Agree the price, then make their payment links: ${site.url}/quote/${seal(quoteFor(e))}`]] as Row[]) : []),

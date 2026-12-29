@@ -42,14 +42,14 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           ? { eyebrow: p.business, title: "Payment can't open right now", sub: "Nothing has been taken", note: <>Try again in a few minutes, or email {site.email}.</>, action: <Button href={`/pay/${token}`}>Try again</Button> }
           : {
               eyebrow: p.business,
-              title: monthly ? `${money(p.amount)} a month` : money(p.amount),
+              title: monthly ? `${money(p.amount, p.currency)} a month` : money(p.amount, p.currency),
               sub: payName(p),
               note: (
                 <>
-                  {p.part === "first" && <>The first half of {money(p.total)}. The other half is due when it&apos;s completed. </>}
-                  {p.part === "second" && <>The second half of {money(p.total)}, now it&apos;s completed. </>}
+                  {p.part === "first" && <>The first half of {money(p.total, p.currency)}. The other half is due when it&apos;s completed. </>}
+                  {p.part === "second" && <>The second half of {money(p.total, p.currency)}, now it&apos;s completed. </>}
                   {p.part === "full" && <>One payment, in full. </>}
-                  {monthly && <>{renews(p.amount)} </>}
+                  {monthly && <>{renews(p.amount, p.currency)} </>}
                   Taken securely by Stripe.
                 </>
               ),
@@ -57,7 +57,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 <form action="/api/pay" method="post">
                   <input type="hidden" name="token" value={token} />
                   <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80">
-                    Pay {money(p.amount)}
+                    Pay {money(p.amount, p.currency)}
                   </button>
                 </form>
               ),
