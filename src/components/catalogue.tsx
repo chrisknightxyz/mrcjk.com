@@ -155,13 +155,13 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
     if (slow || !mine.signal.aborted) setStatus("error");
   }
 
-  // The floating bar on phones steps aside once the basket card is on screen.
+  // The floating bar on phones steps aside once the basket card is on screen, and stays away below it.
   const card = useRef<HTMLElement>(null);
   const [atCard, setAtCard] = useState(false);
   useEffect(() => {
     const el = card.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setAtCard(e.isIntersecting), { rootMargin: "0px 0px -20% 0px" });
+    const io = new IntersectionObserver(([e]) => setAtCard(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: "0px 0px -20% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -386,7 +386,7 @@ export function Catalogue({ checkout: checkoutOn }: { checkout: boolean }) {
 
       {/* Phones: the totals and the next step stay in reach while you scroll. */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-10 p-4 transition-[transform,visibility] duration-300 lg:hidden ${showBar ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
+        className={`fixed inset-x-0 bottom-0 z-10 p-4 transition-[transform,visibility] duration-300 motion-reduce:transition-none lg:hidden ${showBar ? "visible translate-y-0" : "invisible translate-y-[150%]"}`}
         aria-hidden={!showBar}
         data-bar={showBar ? "on" : "off"}
       >

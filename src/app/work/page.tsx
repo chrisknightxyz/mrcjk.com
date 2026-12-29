@@ -20,7 +20,7 @@ export default function WorkPage() {
     <>
       <SiteHeader />
       <main>
-        <PageTop eyebrow="Work" title="Websites I've designed" sub="Live now. Open any of them." />
+        <PageTop eyebrow="Work" title="Websites I've designed" sub="Open one and look around." />
         <section className={`${WRAP} pt-10 lg:pt-14`}>
           <WorkGrid />
         </section>
