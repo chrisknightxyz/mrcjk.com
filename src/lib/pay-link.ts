@@ -84,6 +84,11 @@ const stateOf = (s: Session | null): PayState => (s?.status !== "complete" ? "du
 
 export const payState = async (p: Pay) => stateOf((await lookUp(p)).session);
 
+// Stripe's customer for an order, so everything one buyer pays sits under one customer. Their login
+// (/login) only opens one, and the invoices for both halves should be in it.
+const buyerKey = (id: string) => `buyer:${code(id)}`;
+export const rememberBuyer = (id: string, customer: string) => redis("SET", buyerKey(id), customer, "EX", KEEP);
+
 // Stripe's page for this payment: the one already open, or a new one. null once it's paid. Throws when
 // the store or Stripe can't say, so nobody is charged twice.
 export async function openPayment(p: Pay, back: string, thanks: string): Promise<string | null> {
@@ -95,6 +100,7 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
     await stripe(`checkout/sessions/${before.id}/expire`, new URLSearchParams());
   }
   const monthly = p.part === "monthly";
+  const buyer = await redis<string | null>("GET", buyerKey(p.id));
   const name = payName(p);
   const form = new URLSearchParams({
     mode: monthly ? "subscription" : "payment",
@@ -108,17 +114,19 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
     "metadata[basket]": name,
     "metadata[business]": p.business,
     "metadata[pay]": orderKey(p),
+    "metadata[order]": p.id,
+    ...(buyer && { customer: buyer }),
   });
   if (monthly) {
     form.set("line_items[0][price_data][recurring][interval]", "month");
     form.set("subscription_data[metadata][basket]", name);
     form.set("custom_text[submit][message]", renews(p.amount));
   } else {
-    form.set("customer_creation", "always");
+    if (!buyer) form.set("customer_creation", "always");
     form.set("invoice_creation[enabled]", "true");
   }
   // Two clicks at the same moment get the same page.
-  const once = code([orderKey(p), p.amount, last, back, Math.floor(Date.now() / 600_000)].join("\n"));
+  const once = code([orderKey(p), p.amount, last, back, buyer, Math.floor(Date.now() / 600_000)].join("\n"));
   const session = (await stripe("checkout/sessions", form, once)) as Session;
   await redis("SET", orderKey(p), session.id, "EX", KEEP);
   if (!session.url) throw new Error("Stripe gave no page");

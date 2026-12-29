@@ -219,14 +219,17 @@ export type Service = {
   monthly?: number;
   from?: boolean;
   call?: string;
-  // Starts with a request, never paid online first: the website is paid for in halves, on approving
-  // the draft and before launch, hosting starts when the site is live, and a "from" price isn't final until it's agreed.
+  // Starts with a request, never paid online first: a "from" price isn't final until it's agreed.
   request?: boolean;
+  // Paid half upfront and half when completed (lib/basket.ts).
+  halves?: boolean;
+  // Bought with a website, its monthly payments start once the site is live. On its own it starts with a request.
+  whenLive?: boolean;
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, request: true },
-  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true },
+  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, halves: true },
+  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true, whenLive: true },
   { title: "AEO and SEO setup", body: "For the site you already have. Up to 10 pages", category: "Search", logos: aiAssistants, once: quoted.seoSetup },
   { title: "Google Business Profile setup", body: "Details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
   { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 299 },

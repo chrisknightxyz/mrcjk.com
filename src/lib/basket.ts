@@ -3,7 +3,7 @@ import { bundles, services, type Bundle, type Service } from "@/content/site";
 // What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
 // content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
 
-export type Line = { name: string; amount: number; monthly: boolean; from?: boolean };
+export type Line = { name: string; amount: number; monthly: boolean; from?: boolean; halves?: boolean };
 
 export const findService = (title: string): Service | undefined => services.find((s) => s.title === title);
 export const findBundle = (id: string | null | undefined): Bundle | undefined => bundles.find((b) => b.id === id);
@@ -21,7 +21,7 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
   const bundle = findBundle(bundleId);
   const lines: Line[] = [];
   if (bundle && !bundle.call) {
-    lines.push({ name: `${bundle.name} package`, amount: bundle.once, monthly: false, from: bundleFrom(bundle) });
+    lines.push({ name: `${bundle.name} package`, amount: bundle.once, monthly: false, from: bundleFrom(bundle), halves: bundle.includes.some((t) => findService(t)?.halves) });
     if (bundle.monthly) lines.push({ name: `${bundle.name} package`, amount: bundle.monthly, monthly: true });
   }
   const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
@@ -31,7 +31,7 @@ export function basketLines(titles: string[], bundleId?: string | null): Line[] 
     if (covered.has(title) || !buyable(title)) continue;
     const s = findService(title)!;
     // A service with both prices has a setup fee and a monthly fee.
-    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, monthly: false, from: s.from });
+    if (s.once !== undefined) lines.push({ name: s.monthly !== undefined ? `${s.title} setup` : s.title, amount: s.once, monthly: false, from: s.from, halves: s.halves });
     if (s.monthly !== undefined) lines.push({ name: s.title, amount: s.monthly, monthly: true });
   }
   return lines;
@@ -44,7 +44,29 @@ export function basketTotals(lines: Line[]) {
   return { today: lines.filter((l) => !l.monthly).reduce((n, l) => n + l.amount, 0) + monthly, monthly };
 }
 
-export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+// Some baskets start with a request instead of a payment. Hosting bought with a website doesn't,
+// because it only starts once the site is live.
+export function startsWithRequest(titles: string[], bundleId?: string | null) {
+  const all = [...titles, ...(findBundle(bundleId)?.includes ?? [])].map(findService);
+  const website = all.some((s) => s?.halves);
+  return all.some((s) => s?.request && !(website && s.whenLive));
+}
+
+// What checkout charges now, and what's left. A website is half upfront and half when completed, and
+// its monthly payments start once it's live. Everything else is charged now.
+export function split(lines: Line[]) {
+  const website = lines.find((l) => l.halves);
+  if (!website) return { now: lines, second: 0, whenLive: 0, website };
+  const first = Math.ceil(website.amount * 50) / 100;
+  return {
+    now: lines.filter((l) => !l.monthly).map((l) => (l.halves ? { ...l, name: `${l.name}: first half`, amount: first } : l)),
+    second: Math.round((website.amount - first) * 100) / 100,
+    whenLive: basketTotals(lines).monthly,
+    website,
+  };
+}
+
+export const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
 
 export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
 

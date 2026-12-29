@@ -8,7 +8,7 @@ import { cents, linksOn, partName, parts, seal, unseal } from "@/lib/pay-link";
 export const metadata: Metadata = { title: "Payment links", robots: { index: false, follow: false } };
 
 const FIELD = "mt-1.5 block h-11 w-full rounded-xl border border-ink/40 bg-card px-3.5 text-[16px] text-ink";
-const WHEN = { first: "Send when they approve the draft", second: "Send before launch", full: "Send once the work is agreed", monthly: "Send when the service starts" };
+const WHEN = { first: "Send once the price is agreed", second: "Send when it's completed", full: "Send once the work is agreed", monthly: "Send when the service starts" };
 
 // Chris's own page, opened from the email about a request: set the agreed price, get links to send.
 export default async function QuotePage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -49,7 +49,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
           <fieldset>
             <legend className="text-[15px] text-ink">How they pay it</legend>
             {[
-              ["halves", "Half on approval, half before launch"],
+              ["halves", "Half upfront, half when completed"],
               ["full", "All at once"],
             ].map(([value, label]) => (
               <label key={value} className="flex min-h-11 items-center gap-3 text-[16px] text-ink">

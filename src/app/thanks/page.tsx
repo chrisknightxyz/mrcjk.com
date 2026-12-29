@@ -13,7 +13,7 @@ import { stripe } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
 
-type Order = { state: "paid" | "processing" | "unpaid" | "unknown"; total?: string; items?: string[] };
+type Order = { state: "paid" | "processing" | "unpaid" | "unknown"; total?: string; items?: string[]; second?: string };
 
 // Asks Stripe about this order, so the page only says "paid" when it is.
 async function findOrder(id: unknown): Promise<Order> {
@@ -23,7 +23,7 @@ async function findOrder(id: unknown): Promise<Order> {
     const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`);
     const total = money(s.amount_total ?? 0, String(s.currency ?? "usd"));
     const items = (s.line_items?.data ?? []).map((l: { description?: string }) => l.description ?? "").filter(Boolean);
-    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items };
+    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items, second: Number(s.metadata?.second) ? money(Number(s.metadata.second)) : undefined };
     return { state: s.status === "complete" ? "processing" : "unpaid" };
   } catch (e) {
     console.error("Order lookup failed", e instanceof Error ? e.message : "");
@@ -56,7 +56,11 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
               order.state === "paid" ? (
                 <>
                   You paid {order.total}
-                  {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started. Questions? Email {site.email}.
+                  {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started.{order.second && ` The other half, ${order.second}, is due when your site is completed.`} Your invoice is in your{" "}
+                  <a href="/login" className="underline underline-offset-4">
+                    account
+                  </a>
+                  . Questions? Email {site.email}.
                 </>
               ) : order.state === "processing" ? (
                 <>I&apos;ll email you once it arrives. Nothing else to do for now. Questions? Email {site.email}.</>

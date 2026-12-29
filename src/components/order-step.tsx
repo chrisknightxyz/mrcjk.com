@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { basketLines, basketTotals, findService, usd, onceFrom, priceLabel } from "@/lib/basket";
+import { basketLines, basketTotals, findService, split, startsWithRequest, usd, onceFrom, priceLabel } from "@/lib/basket";
 import { budgetLimit, bundleFor } from "@/lib/order";
 import { track } from "@/lib/track";
 
@@ -29,9 +29,10 @@ export function OrderStep({
   const lines = basketLines(chosen, bundle?.id);
   const { today, monthly } = basketTotals(lines);
   const once = today - monthly;
-  const from = onceFrom(lines) ? "From " : "";
   const limit = budgetLimit(budget);
-  const payNow = checkout && chosen.length > 0 && !chosen.some((t) => findService(t)?.request);
+  const payNow = checkout && chosen.length > 0 && !startsWithRequest(chosen);
+  const due = split(lines);
+  const from = onceFrom(lines) && !payNow ? "From " : "";
   const website = chosen.includes("Website build");
 
   async function pay() {
@@ -101,9 +102,11 @@ export function OrderStep({
         {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {usd(limit)} you had in mind. Untick anything that can wait.</p>}
         <p className="mt-2 text-[14px] text-muted">
           {payNow
-            ? `${usd(today)} today${monthly ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
+            ? due.website
+              ? `${usd(basketTotals(due.now).today)} today and ${usd(due.second)} when it's completed.${monthly ? ` ${usd(monthly)} a month starts once it's live and renews until you cancel.` : ""} US dollars (USD).`
+              : `${usd(today)} today${monthly ? ", including your first month. Monthly services renew until you cancel" : ""}. US dollars (USD).`
             : website
-              ? "US dollars (USD). No payment now: for your website, half once you've approved the draft and half before launch."
+              ? "US dollars (USD). No payment now. Once we agree, your website is half upfront and half when completed."
               : "US dollars (USD). No payment now."}
         </p>
       </div>

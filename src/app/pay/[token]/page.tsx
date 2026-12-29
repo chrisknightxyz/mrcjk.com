@@ -45,8 +45,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           <>
             <span className="block break-words text-ink">{payName(p)}</span>
             <span className="mt-2 block text-muted">
-              {p.part === "first" && <>The first half of {money(p.total)}, now you&apos;ve approved your draft. The rest is due before launch.</>}
-              {p.part === "second" && <>The second half of {money(p.total)}, before launch.</>}
+              {p.part === "first" && <>The first half of {money(p.total)}. The other half is due when it&apos;s completed.</>}
+              {p.part === "second" && <>The second half of {money(p.total)}, now it&apos;s completed.</>}
               {p.part === "full" && <>One payment, in full.</>}
               {monthly && renews(p.amount)}
             </span>

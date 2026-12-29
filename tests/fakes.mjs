@@ -4,7 +4,7 @@
 /** @typedef {{ id: string, to: string, from: string, subject: string, text: string, html: string, reply_to?: string }} Email */
 
 export function fakes() {
-  const s = { emails: /** @type {Email[]} */ ([]), tried: 0, data: new Map(), sets: new Map(), sessions: new Map(), once: new Map(), checkouts: /** @type {Record<string, string>[]} */ ([]), emailDown: false, badReplyTo: "", monthly: "", stripeDown: false, storeDown: false, slow: 0 };
+  const s = { emails: /** @type {Email[]} */ ([]), tried: 0, data: new Map(), sets: new Map(), sessions: new Map(), once: new Map(), checkouts: /** @type {Record<string, string>[]} */ ([]), emailDown: false, badReplyTo: "", monthly: "", portal: "", stripeDown: false, storeDown: false, slow: 0 };
 
   function redis([cmd, key, ...a]) {
     const set = () => s.sets.get(key) ?? s.sets.set(key, new Set()).get(key);
@@ -39,6 +39,7 @@ export function fakes() {
       if (url.includes("invoice_payments")) return [200, { data: s.monthly ? [{ invoice: "in_1" }] : [] }];
       if (url.includes("/invoices/")) return [200, { parent: { subscription_details: { subscription: s.monthly } } }];
       if (s.stripeDown) return [500, { error: { code: "down" } }];
+      if (url.includes("billing_portal/configurations")) return [200, { data: [{ login_page: { enabled: !!s.portal, url: s.portal || null } }] }];
       const [, id, end] = url.match(/checkout\/sessions\/([^?/]+)(\/expire)?/) ?? [];
       if (end) return s.sessions.set(id, { ...s.sessions.get(id), status: "expired" }), [200, s.sessions.get(id)];
       if (id) return s.sessions.has(id) ? [200, s.sessions.get(id)] : [404, { error: { code: "resource_missing" } }];

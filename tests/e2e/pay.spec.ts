@@ -57,6 +57,28 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   expect(last["line_items[0][price_data][recurring][interval]"]).toBe("month");
 });
 
+test("a website is bought on the services page: half today, the rest shown before paying", async ({ page }) => {
+  await page.goto("/services?bundle=website");
+  const basket = page.locator("#basket");
+  // Pages are made at build time, so this needs a build with the three payment settings on.
+  test.skip(!(await basket.getByRole("button", { name: "Checkout" }).isVisible()), "Built with payment off");
+  await expect(basket.getByText("When completed, USD")).toBeVisible();
+  await expect(basket.getByText("Monthly once live, USD")).toBeVisible();
+  const today = await basket.getByText("Due today, USD").locator("xpath=following-sibling::*[1]").textContent();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await basket.getByRole("button", { name: "Checkout" }).click();
+  await page.waitForURL(/checkout\.stripe\.com/);
+  const { checkouts } = await state(page);
+  expect(checkouts[0].mode).toBe("payment");
+  expect(Number(checkouts[0]["line_items[0][price_data][unit_amount]"]) / 100).toBe(Number(today!.replace(/[$,]/g, "")));
+});
+
+test("log in goes to Stripe's customer page, or says who to ask", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Log in isn't open yet");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("a broken link says so", async ({ page }) => {
   await page.goto("/pay/nope");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("doesn't work");

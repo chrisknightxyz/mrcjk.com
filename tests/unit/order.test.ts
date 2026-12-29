@@ -39,6 +39,7 @@ describe("prices in the start flow", () => {
   });
   it("only takes payment first for work with a fixed price and scope", () => {
     expect(services.filter((s) => !s.request).map((s) => s.title)).toEqual([
+      "Website build",
       "AEO and SEO setup",
       "Google Business Profile setup",
       "AI visibility check",

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { site } from "@/content/site";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
 import { money } from "@/lib/money";
-import { reopen } from "@/lib/pay-link";
+import { linksOn, rememberBuyer, reopen, seal, type Pay } from "@/lib/pay-link";
 import { signed, stripe } from "@/lib/stripe";
 import { redis, storeReady } from "@/lib/store";
 
@@ -61,6 +61,18 @@ async function subscriptionOf(payment: string): Promise<string | null | undefine
   }
 }
 
+// A website bought at checkout is half paid. These are the links for the rest, for Chris to send when it's due.
+function stillDue(o: Obj, business: string): Row[] {
+  const [total, second, whenLive] = ["total", "second", "when_live"].map((k) => Number(o.metadata?.[k]) || 0);
+  if (!second) return [];
+  const pay = { kind: "pay" as const, id: String(o.id), business, what: String(o.metadata.website) };
+  const send = (p: Pay) => (linksOn() ? `${site.url}/pay/${seal(p)}` : "Payment links need the store set up, so ask for this in Stripe");
+  return [
+    ["Second half", `${money(second)}. Send when the site is completed: ${send({ ...pay, part: "second", amount: second, total })}`],
+    ...(whenLive ? ([["Monthly", `${money(whenLive)} a month. Send when the site is live: ${send({ ...pay, part: "monthly", amount: whenLive, total: whenLive })}`]] as Row[]) : []),
+  ];
+}
+
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) return NextResponse.json({ error: "Not set up" }, { status: 503 });
@@ -84,6 +96,15 @@ export async function POST(req: Request) {
   if (what.state === "failed" && storeReady()) {
     try {
       await reopen(o.metadata?.pay, String(o.id));
+    } catch {
+      return NextResponse.json({ error: "Could not save" }, { status: 500 });
+    }
+  }
+
+  // Before Chris gets the links for the rest, so those go to the same customer.
+  if (event.type.startsWith("checkout.") && what.state === "paid" && o.customer && storeReady()) {
+    try {
+      await rememberBuyer(String(o.metadata?.order ?? o.id), String(o.customer));
     } catch {
       return NextResponse.json({ error: "Could not save" }, { status: 500 });
     }
@@ -143,6 +164,7 @@ export async function POST(req: Request) {
     ["Bought", bought || "-"],
     ["Amount", amount(event.type === "charge.refunded" ? o.amount_refunded : (o.amount_total ?? o.amount_due ?? o.amount), o.currency)],
     ["Stripe reference", what.order],
+    ...(event.type.startsWith("checkout.") && what.state === "paid" ? stillDue(o, business || who.name || "Your website") : []),
   ];
   // Told on an earlier try that couldn't be saved. The email's fixed id only stops a repeat for a day.
   const already = storeReady() && !!(await redis("GET", `stripe:told:${event.id}`).catch(() => null));

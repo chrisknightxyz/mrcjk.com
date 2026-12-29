@@ -1,15 +1,10 @@
 import { createHmac } from "node:crypto";
-import { basketLines, findBundle, findService } from "@/lib/basket";
+import { basketLines, startsWithRequest } from "@/lib/basket";
 import { same } from "@/lib/secret";
 
 // Online payment needs three settings, so adding a key alone can't switch it on for visitors:
 // STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (so Chris is told about orders) and CHECKOUT_ENABLED=true.
 export const checkoutOn = () => !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && process.env.CHECKOUT_ENABLED === "true";
-
-// Some services start with a request: the website is paid for after the draft is approved, and a
-// "from" price isn't final until the job is agreed. A basket holding one goes to the request form.
-export const startsWithRequest = (titles: string[], bundleId?: string | null) =>
-  [...titles, ...(findBundle(bundleId)?.includes ?? [])].some((t) => findService(t)?.request);
 
 export const payable = (titles: string[], bundleId?: string | null) => basketLines(titles, bundleId).length > 0 && !startsWithRequest(titles, bundleId);
 
