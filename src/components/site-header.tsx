@@ -36,7 +36,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
               </svg>
               <span className="hidden sm:inline">Menu</span>
             </summary>
-            {/* A full-height sheet under the bar, with the two buttons at the foot (the elevenlabs.io phone menu).
+            {/* A full-height sheet under the bar, with the two buttons at the foot.
                 Sized with a height, not bottom-0: the header's blur makes it the sheet's containing block. */}
             <div className="fixed inset-x-0 top-16 z-30 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-canvas px-5 pt-2 text-[17px]">
               {links.map(([label, href]) => (

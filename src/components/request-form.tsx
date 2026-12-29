@@ -207,7 +207,7 @@ export function RequestForm({
       )}
 
       <p className="mt-6 text-sm text-muted">
-        No payment now. I use these details to answer your request.{" "}
+        I use these details to answer your request.{" "}
         <a href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
           Privacy
         </a>

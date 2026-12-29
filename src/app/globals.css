@@ -99,7 +99,8 @@ summary::-webkit-details-marker {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .orb,   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .rise { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
   .draw :is(path, circle, rect):not(.still) { stroke-dashoffset: 0; animation: none !important; }
 }
 
