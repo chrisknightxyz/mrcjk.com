@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { contact, site } from "@/content/site";
 import { overLimit, visitor } from "@/lib/limit";
 import { money } from "@/lib/money";
-import { linksOn, partName, payState, renews, unseal, type PayState } from "@/lib/pay-link";
+import { linksOn, partName, payName, payState, renews, unseal, type PayState } from "@/lib/pay-link";
 
 export const metadata: Metadata = { title: "Your payment", robots: { index: false, follow: false } };
 
@@ -43,7 +43,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         title={monthly ? `${money(p.amount)} a month` : money(p.amount)}
         intro={
           <>
-            <span className="block break-words text-ink">{p.what}</span>
+            <span className="block break-words text-ink">{payName(p)}</span>
             <span className="mt-2 block text-muted">
               {p.part === "first" && <>The first half of {money(p.total)}, now you&apos;ve approved your draft. The rest is due before launch.</>}
               {p.part === "second" && <>The second half of {money(p.total)}, before launch.</>}

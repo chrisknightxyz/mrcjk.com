@@ -30,6 +30,7 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   await expect(links.getByText("Second half: $975 USD")).toBeVisible();
   await expect(links.getByText("Monthly service: $129 USD a month")).toBeVisible();
 
+  const monthly = await links.getByRole("link", { name: "Open monthly service" }).getAttribute("href");
   await links.getByRole("link", { name: "Open first half" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("$975 USD");
   await expect(page.getByText("The first half of $1,950 USD")).toBeVisible();
@@ -43,6 +44,17 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   await page.request.post(`${MOCK}/state`, { data: { sessions: { [id]: { ...sessions[id], status: "complete", payment_status: "paid" } } } });
   await page.goto(link);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("already paid");
+
+  // The monthly part is its own payment, says what it is, and says it renews.
+  await page.goto(monthly!);
+  await expect(page.getByText("Website, up to 5 pages: monthly service")).toBeVisible();
+  await expect(page.getByText("then every month until you cancel")).toBeVisible();
+  await page.getByRole("button", { name: "Pay $129 USD" }).click();
+  await page.waitForURL(/checkout\.stripe\.com/);
+  const last = (await state(page)).checkouts.at(-1);
+  expect(last.mode).toBe("subscription");
+  expect(last["line_items[0][price_data][unit_amount]"]).toBe("12900");
+  expect(last["line_items[0][price_data][recurring][interval]"]).toBe("month");
 });
 
 test("a broken link says so", async ({ page }) => {

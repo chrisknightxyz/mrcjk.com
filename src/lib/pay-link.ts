@@ -56,6 +56,9 @@ export function parts(q: Quote): Pay[] {
 
 export const partName: Record<Part, string> = { first: "First half", second: "Second half", full: "Full payment", monthly: "Monthly service" };
 
+// What a payment is for, as the customer sees it: "Website, up to 5 pages: monthly service".
+export const payName = (p: Pay) => (p.part === "full" ? p.what : `${p.what}: ${partName[p.part].toLowerCase()}`);
+
 export const orderKey = (p: Pay) => `pay:${code([p.id, p.what, p.part].join("\n"))}`;
 
 export type PayState = "due" | "paid" | "processing";
@@ -92,7 +95,7 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
     await stripe(`checkout/sessions/${before.id}/expire`, new URLSearchParams());
   }
   const monthly = p.part === "monthly";
-  const name = p.part === "full" || monthly ? p.what : `${p.what}: ${partName[p.part].toLowerCase()}`;
+  const name = payName(p);
   const form = new URLSearchParams({
     mode: monthly ? "subscription" : "payment",
     success_url: thanks,
