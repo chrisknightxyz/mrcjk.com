@@ -94,9 +94,20 @@ test("the homepage form goes from questions to prices and an order", async ({ pa
   for (const t of ["Website build", "Connect a tool", "Launch", "Budget: Under $2,000"]) expect(mail.text).toContain(t);
 });
 
+test("choosing a package goes to a short brief", async ({ page }) => {
+  await page.goto("/pricing");
+  await page.getByRole("link", { name: "Choose Launch", exact: true }).click();
+  await expect(page.getByText("You picked: Launch package")).toBeVisible();
+  await page.getByRole("button", { name: "Trades" }).click();
+  await page.getByRole("button", { name: "Just exploring" }).click();
+  await fill(page);
+  await send(page).click();
+  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
+  expect((await ownerMail(page))[0].text).toContain("$2,900 one-off (US dollars)");
+});
+
 test("automation is priced beside a website", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "New website" }).click();
   await page.getByRole("button", { name: "Automation" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Trades" }).click();
@@ -108,7 +119,7 @@ test("automation is priced beside a website", async ({ page }) => {
   await fill(page);
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  expect((await ownerMail(page))[0].text).toContain("Automation");
+  expect((await ownerMail(page))[0].text).toContain("One automation");
 });
 
 test("something without a price goes straight to the details", async ({ page }) => {
