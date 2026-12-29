@@ -80,7 +80,7 @@ export function RequestForm({
     "",
     `Business: ${form.business}`,
     `Location: ${form.town || "-"}`,
-    `Looking for: ${services.join(", ")}`,
+    `Looking for: ${services.join(", ") || "Not sure yet"}`,
     ...notes.map(([k, v]) => `${k}: ${v}`),
     `Email: ${form.email}`,
     `Phone: ${phone || "-"}`,
