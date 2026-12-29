@@ -30,7 +30,7 @@ const key = (id: string) => `enquiry:${id}`;
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, max) : "");
 // Only what the form offers, so nobody can add rows of their own to Chris's email.
-const LABELS = questions.map((q) => q.label);
+const LABELS = [...questions.map((q) => q.label), "Asked about"];
 const OFFERED = new Set([...catalogue.map((s) => s.title), ...questions.flatMap((q) => q.options)]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

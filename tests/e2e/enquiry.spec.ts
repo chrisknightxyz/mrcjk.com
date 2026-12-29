@@ -93,6 +93,27 @@ test("the homepage form goes from questions to prices and an order", async ({ pa
   for (const t of ["Website build", "Connect a tool", "Budget: Under $2,000"]) expect(mail.text).toContain(t);
 });
 
+test("unticking everything at the prices isn't sent as a website request", async ({ page }) => {
+  await page.goto("/work");
+  await page.getByRole("link", { name: "Build my website" }).first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Home services" }).click();
+  await page.getByRole("button", { name: "Not sure yet" }).click();
+  await page.getByRole("button", { name: "Just exploring" }).click();
+  await expect(page.getByText("Here's what I'd start with")).toBeVisible();
+  for (const box of await page.getByRole("dialog").getByRole("checkbox", { checked: true }).all().then((all) => all.reverse())) await box.click();
+  await expect(page.getByText("Nothing ticked yet")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await fill(page);
+  await expect(page.getByRole("dialog")).not.toContainText("homepage");
+  await send(page).click();
+  await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
+  const [mail] = await ownerMail(page);
+  expect(mail.subject).not.toContain("Website request");
+  expect(mail.text).toContain("Wants: -");
+  expect(mail.text).toContain("Asked about: New website (then unticked)");
+});
+
 test("choosing a package goes to a short brief", async ({ page }) => {
   await page.goto("/pricing");
   await page.getByRole("link", { name: "Choose Website", exact: true }).click();

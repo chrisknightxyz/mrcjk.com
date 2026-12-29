@@ -87,13 +87,16 @@ export function StartFlow({
   const offer = suggest(services.length ? [] : needs);
   const priced = offer.core.length + offer.more.length > 0;
   const chosen = order?.needs === needs.join() ? order.titles : offer.core;
-  const wants = services.length ? services : chosen.length ? [...chosen, ...unpriced(needs)] : needs;
+  // Everything unticked at the prices stays unticked, rather than going back to the first answers.
+  const wants = services.length ? services : priced ? [...chosen, ...unpriced(needs)] : needs;
   const sendBundle = services.length ? bundle : (bundleFor(chosen)?.id ?? null);
   const detailsStep = asked.length + (priced ? 1 : 0);
   // Full only once it's sent, so the details screen sits one step short.
   const progress = sent ? 1 : (step + 1) / (detailsStep + 2);
   const draft = wants.some((w) => WEBSITE.includes(w));
   const notes = asked.filter((q) => q.id !== "needs" && answers[q.id]?.length).map((q) => [q.label, answers[q.id].join(", ")] as [string, string]);
+  // So Chris still knows what they came for.
+  if (!wants.length && needs.length) notes.unshift(["Asked about", `${needs.join(", ")} (then unticked)`]);
   const picked = bundles.find((b) => b.id === bundle);
   const extras = services.filter((s) => !picked?.includes.includes(s));
 
