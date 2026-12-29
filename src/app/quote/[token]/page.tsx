@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { Band, MUTED, PageHero } from "@/components/band";
+import { CopyLink } from "@/components/copy-link";
+import { site } from "@/content/site";
+import { money } from "@/lib/money";
+import { cents, linksOn, partName, parts, seal, unseal } from "@/lib/pay-link";
+
+export const metadata: Metadata = { title: "Payment links", robots: { index: false, follow: false } };
+
+const FIELD = "mt-1.5 block h-11 w-full rounded-xl border border-ink/40 bg-card px-3.5 text-[16px] text-ink";
+const WHEN = { first: "Send when they approve the draft", second: "Send before launch", full: "Send once the work is agreed", monthly: "Send when the service starts" };
+
+// Chris's own page, opened from the email about a request: set the agreed price, get links to send.
+export default async function QuotePage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { token } = await params;
+  const query = await searchParams;
+  const asked = unseal("quote", token);
+  if (!asked || !linksOn())
+    return (
+      <main>
+        <Band>
+          <PageHero center eyebrow="Payment links" title="This link doesn't work" intro={asked ? "Online payment is switched off." : "Open it again from the email about the request."} />
+        </Band>
+      </main>
+    );
+  const text = (k: string) => (typeof query[k] === "string" ? (query[k] as string).trim() : null);
+  const sent = text("what") !== null;
+  const what = (text("what") ?? asked.what).slice(0, 120);
+  const once = cents(text("once") ?? String(asked.once / 100));
+  const monthly = cents(text("monthly") ?? String(asked.monthly / 100));
+  const halves = sent ? text("split") === "halves" : asked.halves;
+  // Stripe won't take less than 50 cents, and nothing here costs under a dollar.
+  const tooSmall = [once, monthly].some((n) => n !== null && n > 0 && n < 200);
+  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use dollar amounts from 2 to 50,000, like 1950." : !once && !monthly ? "Add a price." : "";
+  const links = sent && !problem ? parts({ ...asked, what, once: once!, monthly: monthly!, halves }) : [];
+  return (
+    <main>
+      <Band>
+        <PageHero center eyebrow="Payment links" title={asked.business} intro="Set the price you agreed, then send each link when it's due. Only you should open this page." />
+        <form className="mx-auto grid max-w-md gap-5 px-5 pb-12 sm:px-8">
+          <label className="text-[15px] text-ink">
+            What it&apos;s for
+            <input name="what" defaultValue={what} maxLength={120} required className={FIELD} />
+          </label>
+          <label className="text-[15px] text-ink">
+            One-off price in US dollars
+            <input name="once" inputMode="decimal" defaultValue={text("once") ?? asked.once / 100} className={FIELD} />
+          </label>
+          <fieldset>
+            <legend className="text-[15px] text-ink">How they pay it</legend>
+            {[
+              ["halves", "Half on approval, half before launch"],
+              ["full", "All at once"],
+            ].map(([value, label]) => (
+              <label key={value} className="flex min-h-11 items-center gap-3 text-[16px] text-ink">
+                <input type="radio" name="split" value={value} defaultChecked={halves === (value === "halves")} className="h-5 w-5 accent-ink" />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <label className="text-[15px] text-ink">
+            Monthly price in US dollars, or 0
+            <input name="monthly" inputMode="decimal" defaultValue={text("monthly") ?? asked.monthly / 100} className={FIELD} />
+          </label>
+          {sent && problem && (
+            <p role="alert" className="text-[14px] text-danger">
+              {problem}
+            </p>
+          )}
+          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80">
+            Make links
+          </button>
+        </form>
+        {links.length > 0 && (
+          <ul aria-label="Payment links" className="mx-auto max-w-md divide-y divide-ink/5 border-t border-ink/5 px-5 pb-16 sm:px-8">
+            {links.map((l) => (
+              <li key={l.part} className="flex flex-wrap items-center justify-between gap-3 py-5">
+                <div>
+                  <p className="text-[16px] text-ink">
+                    {partName[l.part]}: {money(l.amount)}
+                    {l.part === "monthly" && " a month"}
+                  </p>
+                  <p className={MUTED}>{WHEN[l.part]}</p>
+                </div>
+                <CopyLink url={`${process.env.VERCEL_ENV === "production" ? site.url : ""}/pay/${seal(l)}`} label={partName[l.part]} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Band>
+    </main>
+  );
+}

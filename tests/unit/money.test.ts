@@ -324,7 +324,7 @@ describe("checkout", () => {
   it("charges the price on the site, whatever the browser says", async () => {
     setup(PAY);
     expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "69500", "line_items[0][price_data][currency]": "gbp" });
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "69500", "line_items[0][price_data][currency]": "usd" });
   });
   it("starts a subscription for a monthly service, with its setup fee", async () => {
     setup(PAY);
@@ -342,11 +342,102 @@ describe("checkout", () => {
   });
 });
 
+describe("payment links", () => {
+  const lib = () => import("@/lib/pay-link");
+  const job = { kind: "quote" as const, id: ID, business: "Dale & Sons", what: "Website", once: 195001, monthly: 12900, halves: true };
+  const press = async (token: string) => {
+    const res = await (await import("@/app/api/pay/route")).POST(new Request("http://localhost/api/pay", { method: "POST", headers: { "x-real-ip": `10.0.0.${ip}` }, body: new URLSearchParams({ token }) }));
+    expect(res.status).toBe(303);
+    return res.headers.get("location")!;
+  };
+  const made = () => [...f.state.sessions.keys()] as string[];
+  const mark = (id: string, now: object) => f.state.sessions.set(id, { ...f.state.sessions.get(id), ...now });
+  beforeEach(() => setup(EMAIL, STORE, PAY));
+
+  it("splits a price into two halves that add up", async () => {
+    const { parts } = await lib();
+    expect(parts(job).map((p) => [p.part, p.amount])).toEqual([["first", 97501], ["second", 97500], ["monthly", 12900]]);
+    expect(parts({ ...job, halves: false, monthly: 0 }).map((p) => [p.part, p.amount])).toEqual([["full", 195001]]);
+    expect(parts({ ...job, once: 0 }).map((p) => p.part)).toEqual(["monthly"]);
+  });
+  it.each([["1,950", 195000], ["$1950.50", 195050], ["", 0], ["12.345", null], ["-5", null], ["1e5", null], ["60000", null]])("reads %s", async (text, n) => {
+    expect((await lib()).cents(text)).toBe(n);
+  });
+  it("refuses a link with a changed price, and one kind used as the other", async () => {
+    const { parts, seal, unseal } = await lib();
+    const pay = parts(job)[0];
+    const [, mark] = seal(pay).split(".");
+    const cheap = `${Buffer.from(JSON.stringify({ ...pay, amount: 100 })).toString("base64url")}.${mark}`;
+    expect(unseal("pay", seal(pay))).toEqual(pay);
+    expect(unseal("pay", cheap)).toBeNull();
+    expect(unseal("quote", seal(pay))).toBeNull();
+    expect(unseal("pay", seal(job))).toBeNull();
+    expect(await press(cheap)).toBe("http://localhost/pay/unknown");
+    expect(f.state.checkouts).toHaveLength(0);
+  });
+  it("charges half in dollars, on one page however often it's pressed, and never twice", async () => {
+    const { parts, seal } = await lib();
+    const token = seal(parts(job)[0]);
+    const [a, b] = await Promise.all([press(token), press(token)]);
+    expect(a).toContain("https://checkout.stripe.com/");
+    expect(b).toBe(a);
+    expect(await press(token)).toBe(a);
+    expect(f.state.checkouts).toHaveLength(1);
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "adaptive_pricing[enabled]": "false", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "97501", "metadata[basket]": "Website: first half" });
+    mark(made()[0], { status: "complete", payment_status: "paid" });
+    expect(await press(token)).toBe(`http://localhost/pay/${token}`);
+    expect(await press(seal(parts(job)[1]))).toContain("https://checkout.stripe.com/");
+    expect(f.state.checkouts).toHaveLength(2);
+  });
+  it("closes the old page when the price changes, and opens a new one after it runs out", async () => {
+    const { parts, seal } = await lib();
+    await press(seal(parts(job)[0]));
+    await press(seal(parts({ ...job, once: 350000 })[0]));
+    expect(f.state.sessions.get(made()[0]).status).toBe("expired");
+    mark(made()[1], { status: "expired" });
+    await press(seal(parts({ ...job, once: 350000 })[0]));
+    expect(f.state.checkouts).toHaveLength(3);
+  });
+  it("starts a monthly service, saying it renews and how to cancel", async () => {
+    const { parts, seal } = await lib();
+    await press(seal(parts(job)[2]));
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "subscription", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][unit_amount]": "12900" });
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toBe("$129 USD is taken today, then every month until you cancel. To cancel, email chris@mrcjk.com.");
+  });
+  it.each(["storeDown", "stripeDown"])("takes nothing when it can't check what's paid: %s", async (down) => {
+    const { parts, seal } = await lib();
+    Object.assign(f.state, { [down]: true });
+    expect(await press(seal(parts(job)[0]))).toContain("?problem=1");
+    expect(f.state.checkouts).toHaveLength(0);
+  });
+  it("can be used again after the bank refuses", async () => {
+    const { parts, seal, orderKey } = await lib();
+    const pay = parts(job)[0];
+    await press(seal(pay));
+    mark(made()[0], { status: "complete", payment_status: "unpaid" });
+    const body = JSON.stringify({ id: "evt_f", type: "checkout.session.async_payment_failed", created: 1, livemode: true, data: { object: { ...f.state.sessions.get(made()[0]), metadata: { pay: orderKey(pay), basket: "Website: first half", business: "Dale & Sons" } } } });
+    const at = Math.floor(Date.now() / 1000);
+    const res = await (await import("@/app/api/stripe/webhook/route")).POST(post("/api/stripe/webhook", body, { "stripe-signature": `t=${at},v1=${createHmac("sha256", "whsec_x").update(`${at}.${body}`).digest("hex")}` }));
+    expect(res.status).toBe(200);
+    expect(toOwner()[0].text).toContain("Business: Dale & Sons");
+    expect(await press(seal(pay))).toContain("https://checkout.stripe.com/");
+    expect(f.state.checkouts).toHaveLength(2);
+  });
+  it("gives Chris the link to make them only once payment is on", async () => {
+    await enquire();
+    const [, token] = toOwner()[0].text.match(/\/quote\/(\S+)/)!;
+    expect((await lib()).unseal("quote", token)).toMatchObject({ business: "Test Café", halves: true });
+    setup({ CHECKOUT_ENABLED: "" });
+    await enquire({ ...good, id: ID.replace(/^1/, "2") });
+    expect(toOwner()[1].text).not.toContain("/quote/");
+  });
+});
+
 describe("Stripe webhook", () => {
   const event = (type: string, object: object, id = "evt_1", created = 0) => JSON.stringify({ id, type, created, livemode: true, data: { object } });
   const sign = (body: string, secret = "whsec_x", at = Math.floor(Date.now() / 1000)) => `t=${at},v1=${createHmac("sha256", secret).update(`${at}.${body}`).digest("hex")}`;
   const hook = async (body: string, signature = sign(body)) => (await import("@/app/api/stripe/webhook/route")).POST(post("/api/stripe/webhook", body, { "stripe-signature": signature }));
-  const session = { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 69500, currency: "gbp", metadata: { basket: "AI training" }, customer_details: { name: "Sam", email: "sam@example.com" } };
+  const session = { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 69500, currency: "usd", metadata: { basket: "AI training" }, customer_details: { name: "Sam", email: "sam@example.com" } };
   const state = (id = "pi_1") => JSON.parse(f.state.data.get(`order:${id}`) ?? "null")?.state;
 
   beforeEach(() => setup(EMAIL, STORE, PAY));
@@ -357,7 +448,7 @@ describe("Stripe webhook", () => {
     expect((await hook(body)).status).toBe(200);
     expect(toOwner()).toHaveLength(1);
     expect(toOwner()[0].subject).toBe("Paid order");
-    expect(toOwner()[0].text).toContain("£695.00");
+    expect(toOwner()[0].text).toContain("$695 USD");
     expect(state()).toBe("paid");
   });
   it("asks Stripe to try again when Chris can't be told", async () => {

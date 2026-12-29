@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { site } from "@/content/site";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
+import { money } from "@/lib/money";
+import { reopen } from "@/lib/pay-link";
 import { signed, stripe } from "@/lib/stripe";
 import { redis, storeReady } from "@/lib/store";
 
@@ -9,8 +11,7 @@ import { redis, storeReady } from "@/lib/store";
 
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-const money = (minor: unknown, currency = "gbp") =>
-  typeof minor === "number" ? new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(minor / 100) : "-";
+const amount = (minor: unknown, currency?: string) => (typeof minor === "number" ? money(minor, currency) : "-");
 
 // Long enough for the six years of records UK tax law asks for.
 const SEVEN_YEARS = 7 * 365 * 24 * 60 * 60;
@@ -80,6 +81,14 @@ export async function POST(req: Request) {
     what.order = monthly ?? what.order;
   }
 
+  if (what.state === "failed" && storeReady()) {
+    try {
+      await reopen(o.metadata?.pay, String(o.id));
+    } catch {
+      return NextResponse.json({ error: "Could not save" }, { status: 500 });
+    }
+  }
+
   const lock = `lock:${what.order}`;
   let locked = false;
   let stored = false;
@@ -123,7 +132,7 @@ export async function POST(req: Request) {
   }
   const unlock = () => (locked ? redis("DEL", lock).catch(() => {}) : null);
 
-  const business = (o.custom_fields as Obj[] | undefined)?.find((f) => f.key === "business")?.text?.value;
+  const business = (o.custom_fields as Obj[] | undefined)?.find((f) => f.key === "business")?.text?.value ?? o.metadata?.business;
   const who = o.customer_details ?? o.billing_details ?? {};
   const rows: Row[] = [
     ["What happened", what.subject],
@@ -132,7 +141,7 @@ export async function POST(req: Request) {
     ["Email", who.email || o.customer_email || "-"],
     ["Phone", who.phone || "-"],
     ["Bought", bought || "-"],
-    ["Amount", money(event.type === "charge.refunded" ? o.amount_refunded : (o.amount_total ?? o.amount_due ?? o.amount), o.currency)],
+    ["Amount", amount(event.type === "charge.refunded" ? o.amount_refunded : (o.amount_total ?? o.amount_due ?? o.amount), o.currency)],
     ["Stripe reference", what.order],
   ];
   // Told on an earlier try that couldn't be saved. The email's fixed id only stops a repeat for a day.

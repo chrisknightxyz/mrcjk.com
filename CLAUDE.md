@@ -5,6 +5,7 @@ Next.js 15 site for Chris Knight's web design business, for businesses worldwide
 - Prices, services and copy: `src/content/site.ts`. UK English, pounds.
 - Enquiries: `src/app/api/enquiry` saves, emails Chris, then confirms to the visitor (`src/lib/enquiries.ts`). It only says "sent" if the enquiry was saved or emailed. `/api/cron/enquiries` retries failed emails.
 - Payments: `src/app/api/checkout` and `src/app/api/stripe/webhook`. Off unless `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `CHECKOUT_ENABLED=true` are all set. Services marked `request: true` are never paid for before the draft.
+- Payment links: for work agreed first. The email about a request links to `/quote`, where Chris sets the price and gets signed `/pay` links (`src/lib/pay-link.ts`): two halves or all at once, and monthly. They need payment on and the store set up, so nothing is paid twice.
 - "24 hours" always means the homepage draft. Example screens stay labelled "Example".
 - The share image is `public/og.jpg`. After changing `src/app/og/route.tsx`, open `/og` and save it as a JPEG under 300KB.
 

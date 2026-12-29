@@ -13,10 +13,11 @@ export const startsWithRequest = (titles: string[], bundleId?: string | null) =>
 
 export const payable = (titles: string[], bundleId?: string | null) => basketLines(titles, bundleId).length > 0 && !startsWithRequest(titles, bundleId);
 
-export async function stripe(path: string, form?: URLSearchParams) {
+// `once`: the same code twice gets the same answer, not a second charge.
+export async function stripe(path: string, form?: URLSearchParams, once?: string) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? "POST" : "GET",
-    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, ...(form && { "Content-Type": "application/x-www-form-urlencoded" }) },
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, ...(form && { "Content-Type": "application/x-www-form-urlencoded" }), ...(once && { "Idempotency-Key": once }) },
     body: form,
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),

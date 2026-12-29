@@ -3,6 +3,7 @@ import { basketLines, findBundle, gbp, onceFrom } from "@/lib/basket";
 import { isEmail } from "@/lib/is-email";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
 import { code, overLimit, overToday } from "@/lib/limit";
+import { linksOn, seal, type Quote } from "@/lib/pay-link";
 import { redis, together, tryAgain } from "@/lib/store";
 
 // An enquiry is saved first, then emailed to Chris. If the email fails it stays on the "untold" list and
@@ -77,6 +78,14 @@ export const isSaved = async (id: string) => !!(await redis<number>("EXISTS", ke
 export const markTold = (id: string) => redis("SREM", UNTOLD, id);
 export const untoldCount = () => redis<number>("SCARD", UNTOLD);
 
+// What they asked for and its listed price, to start their payment links from.
+function quoteFor(e: Enquiry): Quote {
+  const lines = basketLines(e.services, e.bundle);
+  const sum = (monthly: boolean) => lines.filter((l) => l.monthly === monthly).reduce((n, l) => n + l.amount, 0) * 100;
+  const what = [findBundle(e.bundle)?.name, ...e.services].filter(Boolean).join(", ") || "Website";
+  return { kind: "quote", id: e.id, business: e.business, what: what.slice(0, 120), once: sum(false), monthly: sum(true), halves: e.draft };
+}
+
 export function ownerRows(e: Enquiry): Row[] {
   const known = e.services.filter((t) => catalogue.some((s) => s.title === t));
   const lines = basketLines(known, e.bundle);
@@ -94,6 +103,7 @@ export function ownerRows(e: Enquiry): Row[] {
     ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${gbp(once)} one-off` : "", monthly ? `${gbp(monthly)} a month` : ""].filter(Boolean).join(", ")]] as Row[]) : []),
     ...e.notes,
     ["Sent", new Date(e.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })],
+    ...(linksOn() ? ([["Get paid", `Agree the price, then make their payment links: ${site.url}/quote/${seal(quoteFor(e))}`]] as Row[]) : []),
     ["Promised", e.draft ? "Homepage draft within 24 hours of the time above" : "A reply with the price and next step"],
   ];
 }

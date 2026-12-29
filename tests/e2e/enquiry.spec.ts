@@ -252,11 +252,11 @@ test("the thank-you page only says paid when Stripe does", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("I can't confirm a payment");
   await page.goto(`/thanks?session_id=${id}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("I can't confirm a payment");
-  const s = { status: "complete", payment_status: "paid", amount_total: 69500, currency: "gbp", line_items: { data: [{ description: "AI training" }] } };
+  const s = { status: "complete", payment_status: "paid", amount_total: 69500, currency: "usd", line_items: { data: [{ description: "AI training" }] } };
   await behave(page, { sessions: { [id]: s } });
   await page.goto(`/thanks?session_id=${id}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Payment received");
-  await expect(page.getByText("You paid £695.00 for AI training")).toBeVisible();
+  await expect(page.getByText("You paid $695 USD for AI training")).toBeVisible();
   await behave(page, { sessions: { [id]: { ...s, status: "open", payment_status: "unpaid" } } });
   await page.goto(`/thanks?session_id=${id}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("hasn't been paid");
@@ -276,7 +276,7 @@ test("adding from another page keeps what was already picked", async ({ page }) 
 
 test("the basket empties once it's paid for or sent, and only then", async ({ page }) => {
   const id = "cs_test_abcdefghij12345";
-  await behave(page, { sessions: { [id]: { payment_status: "paid", status: "complete", amount_total: 39900, currency: "gbp" }, cs_test_unpaid1234567: { payment_status: "unpaid", status: "open" } } });
+  await behave(page, { sessions: { [id]: { payment_status: "paid", status: "complete", amount_total: 39900, currency: "usd" }, cs_test_unpaid1234567: { payment_status: "unpaid", status: "open" } } });
   const kept = () => page.evaluate(() => sessionStorage.getItem("basket") ?? "");
   await page.goto("/services?add=local-seo");
   await expect.poll(kept).toContain("Local SEO");

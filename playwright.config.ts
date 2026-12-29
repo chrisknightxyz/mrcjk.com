@@ -13,6 +13,7 @@ const env = {
   CRON_SECRET: "test",
   STRIPE_SECRET_KEY: "sk_test_x",
   STRIPE_WEBHOOK_SECRET: "whsec_x",
+  CHECKOUT_ENABLED: "true",
 };
 
 export default defineConfig({

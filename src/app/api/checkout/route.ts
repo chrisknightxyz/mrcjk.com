@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { site, slug } from "@/content/site";
 import { basketLines, findBundle } from "@/lib/basket";
 import { overLimit, visitor } from "@/lib/limit";
+import { renews } from "@/lib/pay-link";
 import { checkoutOn, startsWithRequest, stripe } from "@/lib/stripe";
 
 // Turns a basket into a Stripe Checkout page. Prices come from content/site.ts, never from the
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     success_url: `${origin}/thanks?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/services?${back}#services`,
     allow_promotion_codes: "true",
-    // Always charge in pounds, matching the basket, rather than converting for visitors abroad.
+    // Always charge in US dollars, matching the basket, rather than converting for visitors abroad.
     "adaptive_pricing[enabled]": "false",
     "phone_number_collection[enabled]": "true",
     "custom_fields[0][key]": "business",
@@ -48,14 +49,17 @@ export async function POST(req: Request) {
     "custom_fields[0][type]": "text",
     "metadata[basket]": [findBundle(bundle)?.name, ...items].filter(Boolean).join(", ").slice(0, 500),
   });
-  if (subscription) form.set("subscription_data[metadata][basket]", form.get("metadata[basket]")!);
-  else {
+  if (subscription) {
+    form.set("subscription_data[metadata][basket]", form.get("metadata[basket]")!);
+    const monthly = lines.filter((l) => l.monthly).reduce((n, l) => n + l.amount, 0);
+    form.set("custom_text[submit][message]", renews(monthly * 100));
+  } else {
     form.set("customer_creation", "always");
     form.set("invoice_creation[enabled]", "true");
   }
   lines.forEach((l, i) => {
     form.set(`line_items[${i}][quantity]`, "1");
-    form.set(`line_items[${i}][price_data][currency]`, "gbp");
+    form.set(`line_items[${i}][price_data][currency]`, "usd");
     form.set(`line_items[${i}][price_data][unit_amount]`, String(l.amount * 100));
     form.set(`line_items[${i}][price_data][product_data][name]`, l.name);
     if (l.monthly) form.set(`line_items[${i}][price_data][recurring][interval]`, "month");
