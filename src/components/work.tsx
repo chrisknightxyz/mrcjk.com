@@ -4,13 +4,13 @@ import { Button } from "@/components/button";
 import { Reveal } from "@/components/reveal";
 import { caseStudies, clients, contact, portfolio, projects, social } from "@/content/site";
 
-// The proof, shared by the homepage (the three websites) and /work (everything).
+// The proof, shared by the homepage (the websites) and /work (everything).
 
 export function WorkCards() {
   return (
-    <Cells>
+    <Cells cols={2}>
       {caseStudies.map((c, i) => (
-        <Reveal key={c.url} delay={i * 80}>
+        <Reveal key={c.url} delay={(i % 2) * 80} className={i > 1 ? "md:border-t md:border-ink/5" : undefined}>
           <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block p-3 sm:p-4">
             <span className="block overflow-hidden rounded-2xl bg-stone p-4 pb-0 ring-[0.5px] ring-ink/10 sm:p-6 sm:pb-0">
               <span className="theme-light block overflow-hidden rounded-t-xl bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_12px_32px_rgba(30,20,10,0.12)] transition duration-500 group-hover:-translate-y-1">
@@ -20,14 +20,14 @@ export function WorkCards() {
                   <span className="h-2 w-2 rounded-full bg-line" />
                   <span className="ml-2 truncate font-mono text-[10px] text-muted">{c.domain}</span>
                 </span>
-                <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 1220px) 313px, (min-width: 768px) calc(33vw - 90px), calc(100vw - 96px)" className="w-full" />
+                <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 1220px) 510px, (min-width: 768px) calc(50vw - 96px), calc(100vw - 96px)" className="w-full" />
               </span>
             </span>
             <span className="block px-2 pb-4 pt-5">
               <span className="block break-words text-[20px] leading-[27px] group-hover:underline group-hover:underline-offset-4">{c.name}</span>
               <span className="mt-2 flex flex-wrap gap-x-2 text-[14px]">
                 <span>{c.sector}</span>
-                {"own" in c && c.own && <span className="text-muted md:max-lg:hidden">My product</span>}
+                {"own" in c && c.own && <span className="text-muted">My product</span>}
               </span>
               <span className={`mt-2 block ${MUTED}`}>{c.summary}</span>
             </span>

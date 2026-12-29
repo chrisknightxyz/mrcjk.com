@@ -30,7 +30,7 @@ export function Footer() {
         { label: "Work", href: "/work" },
         { label: "Services", href: "/services" },
         { label: "AI for your business", href: "/ai" },
-        { label: "Pricing", href: "/#pricing" },
+        { label: "Pricing", href: "/pricing" },
         { label: "Build my website", href: "/start" },
         { label: "Privacy", href: "/privacy" },
       ],

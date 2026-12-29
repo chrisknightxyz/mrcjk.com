@@ -8,8 +8,8 @@ import { contact } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = pageMeta({
-  title: "Work: websites designed and built by Chris Knight",
-  description: "Live websites designed and built by Chris Knight, past work for Nike, Google, Snapchat and Manchester City, and press.",
+  title: "Work: websites designed by Chris Knight",
+  description: "Live websites designed by Chris Knight, past work for Nike, Google, Snapchat and Manchester City, and press.",
   path: "/work",
 });
 
@@ -23,7 +23,7 @@ export default function WorkPage() {
           <PageHero
             center
             eyebrow="Work"
-            title="Websites I've designed, built and look after"
+            title="Websites I've designed"
             intro="Live sites, past work for global brands, and the press about it."
             actions={<Button href="/start">Build my website</Button>}
           />
@@ -32,7 +32,7 @@ export default function WorkPage() {
         <LogoStrip link={false} />
 
         <Band>
-          <BandHead title="Recent websites" intro="Live sites, designed and built by me. Open any of them." />
+          <BandHead title="Recent websites" intro="Live sites, designed by me. Open any of them." />
           <WorkCards />
         </Band>
 

@@ -17,7 +17,8 @@ export function GET() {
 - WhatsApp: +${contact.whatsapp}
 
 ## Pages
-- [Websites and pricing](${site.url}/): the website offer
+- [Start](${site.url}/): the request form
+- [Website pricing](${site.url}/pricing): the website offer, how it works and common questions
 - [Services](${site.url}/services): every service with its price
 - [AI for your business](${site.url}/ai): AI receptionist, website chat, automation and training
 - [Work](${site.url}/work): recent websites, past work and press

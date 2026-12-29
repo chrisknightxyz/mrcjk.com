@@ -9,7 +9,7 @@ type Opened = { need: string | null; services: string[]; bundle: string | null; 
 
 // Every "/start" link opens the qualification flow in a dialog over the page.
 // /start itself redirects to "/?start=1" (next.config), which opens it on load.
-export function StartModal() {
+export function StartModal({ checkout }: { checkout: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   // Closed while a request is on its way: the form is kept, so opening it again shows how that went.
   const sending = useRef(false);
@@ -68,7 +68,7 @@ export function StartModal() {
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
       className="m-0 h-full max-h-full w-full max-w-full scroll-pb-6 scroll-pt-24 overflow-y-auto border-0 bg-card p-0 text-ink backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:h-[min(90dvh,780px)] sm:w-[calc(100%-3rem)] sm:max-w-2xl sm:rounded-[28px] sm:shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_64px_rgba(30,20,10,0.25)]"
     >
-      {opened && <StartFlow key={opened.n} need={opened.need} services={opened.services} bundle={opened.bundle} onClose={() => dialog.current?.close()} onSending={(on) => (sending.current = on)} />}
+      {opened && <StartFlow key={opened.n} need={opened.need} services={opened.services} bundle={opened.bundle} checkout={checkout} onClose={() => dialog.current?.close()} onSending={(on) => (sending.current = on)} />}
     </dialog>
   );
 }

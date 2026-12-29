@@ -378,6 +378,16 @@ export const portfolio: { title: string; kind: string; source: string; url: stri
 
 export const caseStudies = [
   {
+    name: "The London Grooming Company",
+    url: "https://www.londongrooming.com",
+    domain: "londongrooming.com",
+    image: "/work/londongrooming.jpg",
+    variant: "dusk",
+    sector: "Online shop",
+    summary: "A men's grooming brand, made in England, with a routine finder that suggests what to buy.",
+    built: ["Design"],
+  },
+  {
     name: "Richard Knight, ACSI",
     url: "https://www.richardknightuk.com",
     domain: "richardknightuk.com",
@@ -415,7 +425,7 @@ export const caseStudies = [
 export const steps = [
   {
     title: "Send your request",
-    body: "Pick your services, then answer two quick questions. About two minutes.",
+    body: "Pick your services, then answer a few quick questions. About two minutes.",
   },
   {
     title: "Draft in 24 hours",
@@ -525,7 +535,7 @@ export const faqs = [
 ];
 
 // The /start questions. Each answer goes with the request. Someone who arrives with services already
-// picked skips the first.
+// picked skips what they want and their budget.
 export type Question = {
   id: string;
   // Short label used in the WhatsApp message and call notes.
@@ -550,6 +560,13 @@ export const questions: Question[] = [
     label: "Business",
     title: "What kind of business do you run?",
     options: [...bookingTools.map((b) => b.sector), "Something else"],
+  },
+  {
+    id: "budget",
+    label: "Budget",
+    title: "What do you want to spend to start?",
+    hint: "It helps me suggest the right size of job. Monthly costs are separate.",
+    options: ["Under £1,000", "£1,000 to £5,000", "More than £5,000", "Not sure yet"],
   },
   {
     id: "timing",
