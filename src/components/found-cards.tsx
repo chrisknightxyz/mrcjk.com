@@ -1,4 +1,3 @@
-import { Grow } from "@/components/floor";
 import { Moving } from "@/components/moving";
 import { AnswerScene, DesignScene, SearchScene } from "@/components/scenes";
 
@@ -11,8 +10,7 @@ const cards = [
 // What every website comes with, as three moving pictures. On a phone or tablet they're one row to swipe.
 export function FoundCards() {
   return (
-    <Grow className="mt-6 lg:mt-10">
-      <Moving>
+    <Moving className="mt-6 lg:mt-10">
         <ul tabIndex={0} aria-label="With every website" className="swipe lg:grid-cols-3">
           {cards.map((x) => (
             <li key={x.title}>
@@ -22,7 +20,6 @@ export function FoundCards() {
             </li>
           ))}
         </ul>
-      </Moving>
-    </Grow>
+    </Moving>
   );
 }
