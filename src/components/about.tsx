@@ -11,7 +11,7 @@ export function About({ className = "" }: { className?: string }) {
         <h2 className="text-[30px] leading-[38px] tracking-[-0.014em] sm:text-[36px] sm:leading-[45px]">
           {site.name} <span className="block text-muted">{site.role}</span>
         </h2>
-        <p className="mt-6 max-w-[42ch] text-[18px] leading-7">I design it, write it and build it. You talk to one person, from the first message to launch and after.</p>
+        <p className="mt-6 max-w-[42ch] text-[17px] leading-7">I design it, write it and build it. You talk to one person, from the first message to launch and after.</p>
         <p className="mt-5">
           <TextLink href={linkedin}>LinkedIn</TextLink>
         </p>

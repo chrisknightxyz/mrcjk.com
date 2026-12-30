@@ -24,7 +24,7 @@ export function PageTop({ eyebrow, title, sub, children }: { eyebrow: React.Reac
   return (
     <div className={`${WRAP} pt-12 lg:pt-20`}>
       <h1 className="rise">
-        <span className="block text-[15px] text-muted">{eyebrow}</span>{" "}
+        <span className="block text-[16px] text-muted">{eyebrow}</span>{" "}
         <span className="mt-4 block text-balance text-[36px] leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">
           {title} <span className="block text-muted">{sub}</span>
         </span>
@@ -69,7 +69,7 @@ export function Steps({ items }: { items: { art: React.ReactNode; title: string;
           <Corners />
           <span className="font-mono text-[13px] text-muted">0{i + 1}</span>
           {x.art}
-          <span className="text-[18px] leading-6">
+          <span className="text-[17px] leading-6">
             {x.title}
             <span className="block text-[16px] text-muted">{x.line}</span>
           </span>
@@ -88,7 +88,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
       <div className="border-t border-ink/10">
         {items.map((f) => (
           <details key={f.q} className="group border-b border-ink/10">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px]">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px]">
               {f.q}
               <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition group-open:rotate-45">
                 <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -116,7 +116,7 @@ export function Close({ title = "Start your website", sub = "It takes two minute
   );
   if (photo)
     return (
-      <section className={`${WRAP} ${GAP} grid items-center gap-10 pb-24 lg:grid-cols-2 lg:gap-20 lg:pb-36`}>
+      <section className={`${WRAP} grid items-center gap-10 pb-24 pt-12 lg:pt-20 lg:grid-cols-2 lg:gap-20 lg:pb-36`}>
         <div className="max-lg:text-center">
           <h2 className={HEAD}>
             {title} <span className="block text-muted">{sub}</span>

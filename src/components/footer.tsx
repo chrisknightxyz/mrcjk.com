@@ -46,7 +46,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-10 pb-16 pt-20 lg:pt-[110px] md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Wordmark />
-            <p className="mt-3 max-w-xs text-[15px] text-muted">Websites that make money</p>
+            <p className="mt-3 max-w-xs text-[16px] text-muted">Websites that make money</p>
           </div>
           {columns.map((c) => (
             <div key={c.title}>

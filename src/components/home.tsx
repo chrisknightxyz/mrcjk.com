@@ -6,6 +6,7 @@ import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, HowItWorks, Included } from "@/components/home-sections";
 import { GetDiscovered } from "@/components/logos";
 import { SectorTabs } from "@/components/sector-tabs";
+import { Settle } from "@/components/settle";
 import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
@@ -65,6 +66,9 @@ export async function Home() {
         <Included />
         <AiBand />
         <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
+        <section className={`${WRAP} ${GAP}`}>
+          <Settle />
+        </section>
         <Close photo />
       </main>
       <Footer />

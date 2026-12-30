@@ -22,7 +22,7 @@ export function AskAi() {
     <div className="flex flex-col gap-5 border-t border-ink/5 py-8 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-[16px]">
         Ask AI about {site.name}
-        <span aria-live="polite" className="block text-[15px] text-muted">
+        <span aria-live="polite" className="block text-[16px] text-muted">
           {copied ? `Question copied. Paste it into ${copied}.` : `“${question}”`}
         </span>
       </p>

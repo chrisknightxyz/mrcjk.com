@@ -39,16 +39,16 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
       <div className={`${WRAP} mt-10`}>
         <p className="max-w-md text-[16px] leading-6 text-muted">Then send each link when it&apos;s due. Only you should open this page.</p>
         <form className="mt-8 grid max-w-md gap-5">
-          <label className="text-[15px] text-ink">
+          <label className="text-[16px] text-ink">
             What it&apos;s for
             <input name="what" defaultValue={what} maxLength={120} required className={FIELD} />
           </label>
-          <label className="text-[15px] text-ink">
+          <label className="text-[16px] text-ink">
             One-off price in {currencyName[asked.currency]}
             <input name="once" inputMode="decimal" defaultValue={text("once") ?? asked.once / 100} className={FIELD} />
           </label>
           <fieldset>
-            <legend className="text-[15px] text-ink">How they pay it</legend>
+            <legend className="text-[16px] text-ink">How they pay it</legend>
             {[
               ["halves", "Half upfront, half when completed"],
               ["full", "All at once"],
@@ -59,11 +59,11 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
               </label>
             ))}
           </fieldset>
-          <label className="text-[15px] text-ink">
+          <label className="text-[16px] text-ink">
             24-hour rush, paid in full with the first half, or 0
             <input name="upfront" inputMode="decimal" defaultValue={text("upfront") ?? (asked.upfront ?? 0) / 100} className={FIELD} />
           </label>
-          <label className="text-[15px] text-ink">
+          <label className="text-[16px] text-ink">
             Monthly price in {currencyName[asked.currency]}, or 0
             <input name="monthly" inputMode="decimal" defaultValue={text("monthly") ?? asked.monthly / 100} className={FIELD} />
           </label>

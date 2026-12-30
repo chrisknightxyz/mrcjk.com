@@ -11,7 +11,7 @@ export function Marks({ ids, className = "h-5 w-5" }: { ids: LogoId[]; className
 // The small line above the homepage headline: where customers look, not partners.
 export function GetDiscovered() {
   return (
-    <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[15px] text-muted">
+    <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[16px] text-muted">
       Get discovered by{" "}
       <span className="flex items-center gap-2.5">
         <Marks ids={discoveredBy} />

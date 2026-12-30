@@ -82,7 +82,7 @@ summary::-webkit-details-marker {
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--delay, 0ms);
 }
 .js [data-reveal][data-shown] {
@@ -96,9 +96,13 @@ summary::-webkit-details-marker {
   stroke-dashoffset: 1.1;
 }
 [data-shown] .draw :is(path, circle, rect):not(.still) {
-  animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  animation-delay: calc(var(--delay, 0ms) + 200ms);
+  animation: draw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + 200ms + var(--nth, 0) * 90ms) forwards;
 }
+.draw :nth-child(2) { --nth: 1; }
+.draw :nth-child(3) { --nth: 2; }
+.draw :nth-child(4) { --nth: 3; }
+.draw :nth-child(5) { --nth: 4; }
+.draw :nth-child(n + 6) { --nth: 5; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -116,7 +120,7 @@ summary::-webkit-details-marker {
   .lit { animation: none; }
 }
 
-/* The moving picture (components/flow.tsx): lines draw, a pulse runs along each, the wireframe fills in. */
+/* The moving picture (components/flow.tsx): lines draw, a pulse runs along each. */
 @keyframes pulse-along {
   0% { stroke-dashoffset: 0.06; opacity: 0; }
   8%, 42% { opacity: 1; }
@@ -136,11 +140,8 @@ summary::-webkit-details-marker {
 }
 .flow-line { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: draw 1s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
 .flow-pulse { stroke-dasharray: 0.06 2; stroke-dashoffset: 0.06; opacity: 0; animation: pulse-along 4.4s ease-in-out infinite; }
-.wire { animation: appear 0.6s ease 1.9s reverse both; }
-.fill-in { animation: appear 0.9s ease 1.6s both; }
 .flow-settled .flow-line { stroke-dashoffset: 0; animation: none; }
-.flow-settled .wire { display: none; }
-.flow-settled :is(.fill-in, .rise) { animation: none; }
+.flow-settled .flow-settled .rise { animation: none; }
 .flow-paused .flow-pulse { animation: none; }
 .flow-paused .glint::after { animation-play-state: paused; }
 /* A rule that draws itself from the left once it's in view. */
@@ -156,20 +157,19 @@ summary::-webkit-details-marker {
   background: conic-gradient(from var(--glint), rgb(255 255 255 / 0.12) 0 70%, rgb(255 255 255 / 0.75) 85%, rgb(255 255 255 / 0.12));
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
-  animation: glint 9s linear infinite;
+  animation: glint 16s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .flow-line { stroke-dashoffset: 0; animation: none; }
-  .flow-pulse, .wire { display: none; }
-  .fill-in, .glint::after { animation: none; }
+  .flow-pulse,   .fill-in, .glint::after { animation: none; }
   .js [data-reveal] .grow-x { transform: none; transition: none; }
 }
 
 /* The Design, SEO and AEO pictures (components/scenes.tsx). Paused until components/moving.tsx plays them. */
 @keyframes deal {
   0% { opacity: 0; transform: translate3d(-80%, 104%, -90px); }
-  9%, 33% { opacity: 0.4; transform: translate3d(-57%, 76%, -60px); }
-  42.3%, 66.4% { opacity: 0.75; transform: translate3d(-30%, 38%, -30px); }
+  9%, 33% { opacity: 1; filter: brightness(0.45); transform: translate3d(-57%, 76%, -60px); }
+  42.3%, 66.4% { opacity: 1; filter: brightness(0.7); transform: translate3d(-30%, 38%, -30px); }
   75.6%, 91% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translate3d(18%, -30%, 40px); }
 }
@@ -182,22 +182,22 @@ summary::-webkit-details-marker {
   100% { opacity: 0; transform: none; }
 }
 @keyframes slip-3 {
-  0% { opacity: 0; transform: translate3d(0, -26cqh, -92px); }
-  6%, 14% { opacity: 0.5; transform: translate3d(0, -26cqh, -92px); }
-  22%, 94% { opacity: 0.35; transform: translate3d(0, -39cqh, -138px); }
-  100% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
+  0% { opacity: 0; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  6%, 14% { opacity: 1; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  22%, 94% { opacity: 1; filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
+  100% { opacity: 0; filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
 }
 @keyframes slip-2 {
-  0% { opacity: 0; transform: translate3d(0, -13cqh, -46px); }
-  6%, 30% { opacity: 0.68; transform: translate3d(0, -13cqh, -46px); }
-  38%, 94% { opacity: 0.5; transform: translate3d(0, -26cqh, -92px); }
-  100% { opacity: 0; transform: translate3d(0, -26cqh, -92px); }
+  0% { opacity: 0; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  6%, 30% { opacity: 1; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  38%, 94% { opacity: 1; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  100% { opacity: 0; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
 }
 @keyframes slip-1 {
   0% { opacity: 0; transform: none; }
-  6%, 46% { opacity: 0.8; transform: none; }
-  54%, 94% { opacity: 0.68; transform: translate3d(0, -13cqh, -46px); }
-  100% { opacity: 0; transform: translate3d(0, -13cqh, -46px); }
+  6%, 46% { opacity: 1; filter: none; transform: none; }
+  54%, 94% { opacity: 1; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  100% { opacity: 0; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
 }
 @keyframes ask {
   0% { opacity: 0; transform: translateY(10px); }
@@ -240,8 +240,41 @@ summary::-webkit-details-marker {
 }
 .scroll-page { animation: scroll-page 18s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
 .win { animation: win 18s ease-out infinite; }
-:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: paused; }
-[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: running; }
+/* The closing picture (components/settle.tsx): each question drifts, then sinks into the booking in the middle. */
+@keyframes settle {
+  0% { opacity: 0; translate: 0 10px; }
+  8% { opacity: 0.75; translate: 0 0; }
+  30% { opacity: 0.75; translate: 0 -8px; }
+  44% { opacity: 0; translate: var(--x) var(--y); scale: 0.5; }
+  45%, 60% { opacity: 0; translate: 0 10px; scale: 1; }
+  72%, 94% { opacity: 0.3; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -4px; }
+}
+@keyframes booked {
+  0%, 30% { opacity: 0; transform: scale(0.9); }
+  38%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.settle { animation: settle 12s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+.booked { animation: booked 12s cubic-bezier(0.2, 0.7, 0.2, 1) -9s infinite; }
+:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: paused; }
+[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: running; }
+
+/* A row of drawings answers the pointer: its neighbors dim and its own lines draw again. */
+@media (hover: hover) {
+  .respond > li { transition: opacity 0.15s; }
+  .respond:hover > li:not(:hover) { opacity: 0.4 !important; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .respond > [data-shown]:hover .draw :is(path, circle, rect):not(.still) {
+    animation: draw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + 200ms + var(--nth, 0) * 90ms) forwards,
+      redraw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--nth, 0) * 90ms) backwards;
+  }
+}
+@keyframes redraw {
+  from { stroke-dashoffset: 1.1; }
+  to { stroke-dashoffset: 0; }
+}
 
 /* Without JavaScript nothing can unfold, so the service groups stay open. */
 html:not(.js) .fold {

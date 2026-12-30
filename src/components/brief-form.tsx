@@ -144,7 +144,7 @@ export function BriefForm({ token, id, rush }: { token: string; id: string; rush
           That didn&apos;t send. Your answers are still here. Try again, or email {site.email}.
         </p>
       )}
-      <button type="submit" data-main disabled={status === "sending"} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-[15px] font-medium text-canvas transition hover:bg-ink/80 disabled:opacity-50 sm:max-w-[300px]">
+      <button type="submit" data-main disabled={status === "sending"} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] font-medium text-canvas transition hover:bg-ink/80 disabled:opacity-50 sm:max-w-[300px]">
         {status === "sending" ? "Sending…" : "Send my brief"}
       </button>
     </form>

@@ -21,7 +21,7 @@ export default async function StopPage({ params }: { params: Promise<{ id: strin
           ) : (
             <form action="/api/stop" method="post" className="grid">
               <input type="hidden" name="id" value={id} />
-              <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[15px] font-medium text-canvas transition hover:bg-ink/80">
+              <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] font-medium text-canvas transition hover:bg-ink/80">
                 Stop reminders
               </button>
             </form>

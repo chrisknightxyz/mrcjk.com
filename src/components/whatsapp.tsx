@@ -45,7 +45,7 @@ export function WhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className={`whatsapp fixed bottom-4 right-5 z-20 flex h-16 w-16 items-center justify-center gap-3 rounded-full bg-surface text-[15px] text-ink shadow-[0_10px_40px_rgb(0_0_0/0.35)] ring-1 ring-inset ring-ink/10 transition hover:bg-line lg:bottom-5 lg:h-14 lg:w-auto lg:pl-4 lg:pr-5 ${aside ? "invisible opacity-0" : ""}`}
+      className={`whatsapp fixed bottom-4 right-5 z-20 flex h-16 w-16 items-center justify-center gap-3 rounded-full bg-surface text-[16px] text-ink shadow-[0_10px_40px_rgb(0_0_0/0.35)] ring-1 ring-inset ring-ink/10 transition hover:bg-line lg:bottom-5 lg:h-14 lg:w-auto lg:pl-4 lg:pr-5 ${aside ? "invisible opacity-0" : ""}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logos/whatsapp.svg" alt="" className="h-7 w-7" />

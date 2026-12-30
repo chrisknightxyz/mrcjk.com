@@ -1,7 +1,8 @@
 import { Reveal } from "@/components/reveal";
 import { Moving } from "@/components/moving";
 import { Flow } from "@/components/flow";
-import { AnswerScene, DesignScene, Drawing, SearchScene, SiteScreen } from "@/components/scenes";
+import { ExampleShot } from "@/components/example-shot";
+import { AnswerScene, DesignScene, Drawing, SearchScene } from "@/components/scenes";
 import { ConnectScene, DraftScene, LaunchScene, RequestScene } from "@/components/step-scenes";
 import { GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
 import { everyWebsite, picturedSteps } from "@/content/site";
@@ -24,19 +25,19 @@ const flows = [
     name: "Main street",
     asks: [["Who fixes burst pipes?", "ChatGPT"], ["Plumber near me", "Google"], ["Plumber open now", "Google Maps"], ["Best plumber in Austin", "Gemini"]] as [string, string][],
     outs: [["New call", "8:04 PM"], ["Estimate request", "8:31 PM"], ["Visit booked", "Tomorrow, 9 AM"]] as [string, string][],
-    screen: <SiteScreen biz="Your Plumbing Co." nav={["Repairs", "Drains", "Heaters"]} tag="Plumbing · Austin, TX" title="Burst pipe? We're on our way" ctas={["Call now", "Get an estimate"]} tone="bg-[radial-gradient(90%_130%_at_85%_10%,#3f63d6,#16234f_45%,#0c0f1a_80%)]" />,
+    screen: <ExampleShot name="home-services" sizes="560px" className="object-top" />,
   },
   {
     name: "Ecommerce",
-    asks: [["Best coffee beans?", "ChatGPT"], ["Coffee subscription", "Google"], ["Gift for a coffee lover", "Gemini"], ["Fresh roasted coffee", "Google"]] as [string, string][],
-    outs: [["New order", "2 bags"], ["New subscriber", "Every 2 weeks"], ["Gift card sold", "To a friend"]] as [string, string][],
-    screen: <SiteScreen biz="Your Coffee Co." nav={["Beans", "Gear", "Gifts"]} tag="Roasted to order" title="Fresh coffee, to your door" ctas={["Shop now", "Subscribe"]} tone="bg-[radial-gradient(90%_130%_at_85%_10%,#b0552f,#46200f_45%,#140d0a_80%)]" />,
+    asks: [["Who delivers flowers today?", "ChatGPT"], ["Flower delivery Chicago", "Google"], ["Best thank you gift", "Gemini"], ["Florist open now", "Google Maps"]] as [string, string][],
+    outs: [["New order", "Peach vase, $74"], ["New subscriber", "Every 2 weeks"], ["Wedding enquiry", "June, 80 guests"]] as [string, string][],
+    screen: <ExampleShot name="ecommerce" sizes="560px" className="object-top" />,
   },
   {
     name: "Startups",
     asks: [["Easiest payroll app?", "ChatGPT"], ["Small team payroll", "Google"], ["Compare payroll tools", "Perplexity"], ["Payroll with Slack", "Google"]] as [string, string][],
     outs: [["Demo booked", "Thursday, 2 PM"], ["New signup", "Team of 12"], ["Investor email", "Reply today"]] as [string, string][],
-    screen: <SiteScreen biz="Your Startup" nav={["Product", "Customers", "Docs"]} tag="Payroll software" title="Payroll in two clicks" ctas={["Get a demo", "Pricing"]} tone="bg-[radial-gradient(90%_130%_at_85%_10%,#2b8a86,#0f3a3d_45%,#0b1213_80%)]" />,
+    screen: <ExampleShot name="saas" sizes="560px" className="object-top" />,
   },
 ];
 
@@ -54,7 +55,7 @@ export function HowItWorks() {
             <Reveal as="li" key={x.title} delay={i * 80}>
               <Picture />
               <span className="mt-5 block font-mono text-[13px] text-muted">0{i + 1}</span>
-              <h3 className="mt-1 text-[18px] leading-6">{x.title}</h3>
+              <h3 className="mt-1 text-[17px] leading-6">{x.title}</h3>
               <p className="text-[16px] leading-6 text-muted">{x.line}</p>
             </Reveal>
           );
@@ -73,7 +74,7 @@ export function Included() {
         <Flow sets={flows} label="what customers ask Google and AI assistants leads to your website, and your website to calls, bookings and orders" />
       </div>
       <Moving className="mt-10 lg:mt-16">
-      <ul className="grid gap-x-8 gap-y-14 md:grid-cols-3">
+      <ul className="grid gap-x-5 gap-y-14 md:grid-cols-3">
         {included.map((x, i) => (
           <Reveal as="li" key={x.title} delay={i * 80}>
             {x.art}
@@ -106,7 +107,7 @@ export function AiBand() {
         <Head title="Let AI do the busywork" sub="You do the work that pays" link={<TextLink href="/ai">See AI services</TextLink>} />
       </div>
       <div className="mt-12 border-y border-ink/10 lg:mt-16">
-        <ul className={`${WRAP} grid md:grid-cols-3`}>
+        <ul className={`respond ${WRAP} grid md:grid-cols-3`}>
           {ai.map((x, i) => (
             <Reveal as="li" key={x.title} delay={i * 120} className="border-ink/10 max-md:border-b max-md:last:border-b-0 md:border-r md:first:border-l">
               <span className="flex h-44 items-center justify-center md:h-[340px] md:border-b md:border-ink/10">

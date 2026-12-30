@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const PILL = "inline-flex h-11 items-center justify-center rounded-full px-4 text-[15px] text-ink";
+const PILL = "inline-flex h-11 items-center justify-center rounded-full px-4 text-[16px] text-ink";
 
 // A link to send to someone: copy it, or open it to check.
 export function CopyLink({ url, label }: { url: string; label: string }) {

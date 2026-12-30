@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <noscript>
-          <p className="bg-stone px-5 py-3 text-center text-[15px]">
+          <p className="bg-stone px-5 py-3 text-center text-[16px]">
             Ordering needs JavaScript, which is off in your browser. Email me at{" "}
             <a href={`mailto:${site.email}`} className="underline">
               {site.email}

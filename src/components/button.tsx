@@ -1,4 +1,4 @@
-// Pill buttons: 44px tall, 15px medium. Primary is ink, with a small chevron when it moves the visitor on; secondary is a quiet grey. External links open in a new tab.
+// Pill buttons: 44px tall, 16px medium. Primary is ink, with a small chevron when it moves the visitor on; secondary is a quiet grey. External links open in a new tab.
 export function Button({
   href,
   children,
@@ -22,7 +22,7 @@ export function Button({
       data-main
       href={href}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-      className={`inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 text-[15px] font-medium transition ${styles} ${className}`}
+      className={`inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 text-[16px] font-medium transition ${styles} ${className}`}
     >
       {children}
       {arrow && (

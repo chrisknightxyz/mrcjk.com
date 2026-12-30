@@ -46,7 +46,7 @@ export function WorkGrid() {
         {shown.map((c) => (
           <li key={c.url} className="rise">
             <WorkTile site={c} moving={moving} />
-            <p className="mt-2 text-[15px] text-muted">{c.built.join(" · ")}</p>
+            <p className="mt-2 text-[16px] text-muted">{c.built.join(" · ")}</p>
           </li>
         ))}
         {type === "All" &&

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 
 // The site's own moving picture: what customers ask on the left, the thing that answers in the
-// middle, and what the business gets on the right. Thin lines draw from one to the next, the screen
-// is drawn as a wireframe and then filled in, and small pulses keep travelling along the lines.
+// middle, and what the business gets on the right. Thin lines draw from one to the next, and small
+// pulses keep travelling along the lines.
 export type FlowSet = { name: string; asks: [string, string][]; outs: [string, string][]; screen: React.ReactNode };
 
 const SECONDS = 9;
@@ -28,22 +28,10 @@ function Card({ top, bottom, delay, className, style }: { top: string; bottom: s
   );
 }
 
-// The outline of the screen, drawn first and gone once the screen fills in.
-function Wire() {
-  return (
-    <svg viewBox="0 0 560 520" className="wire absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth={1}>
-      {["M24 34h120", "M330 34h200", "M24 68h512v250h-512z", "M52 170h260", "M52 206h210", "M52 252h96v34h-96z", "M160 252h110v34h-110z", "M24 334h160v150h-160z", "M200 334h160v150h-160z", "M376 334h160v150h-160z"].map((d, i) => (
-        <path key={d} d={d} pathLength={1} className="flow-line" style={{ animationDelay: `${350 + i * 90}ms` }} />
-      ))}
-    </svg>
-  );
-}
-
 function Screen({ children }: { children: React.ReactNode }) {
   return (
     <div className="dark glint relative text-ink h-[520px] w-[560px] overflow-hidden rounded-xl bg-canvas sm:shadow-[0_0_90px_rgb(0_0_0/0.35)]">
-      <Wire />
-      <div className="fill-in relative h-full">{children}</div>
+      {children}
     </div>
   );
 }
@@ -90,7 +78,7 @@ export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string;
                 type="button"
                 aria-pressed={i === active}
                 onClick={() => setActive(i)}
-                className={`h-11 whitespace-nowrap px-2 text-[15px] transition min-[360px]:px-3 sm:text-[16px] ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}
+                className={`h-11 whitespace-nowrap px-2 text-[14px] transition min-[360px]:px-3 sm:text-[16px] ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}
               >
                 {x.name}
               </button>

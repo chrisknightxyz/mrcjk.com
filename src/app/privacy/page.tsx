@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <div className={`${WRAP} pb-24 pt-12 lg:pb-36 lg:pt-20`}>
           <div className="max-w-[720px]">
             <h1 className="text-[36px] leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">Privacy</h1>
-            <p className="mt-3 text-[15px] text-muted">Last updated 30 December 2026</p>
+            <p className="mt-3 text-[16px] text-muted">Last updated 30 December 2026</p>
             {sections().map(([title, lines]) => (
               <section key={title} className="mt-11">
                 <h2 className="text-[24px] leading-8">{title}</h2>

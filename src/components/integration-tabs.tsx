@@ -15,7 +15,7 @@ function ToolTile({ tool }: { tool: Tool }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={tool.logo} alt="" className="h-full w-full object-contain" loading="lazy" />
       </span>
-      <span className="min-w-0 flex-1 text-[15px]">{tool.name}</span>
+      <span className="min-w-0 flex-1 text-[16px]">{tool.name}</span>
       <span aria-hidden="true" className="text-muted opacity-0 transition max-sm:hidden group-hover:opacity-100">
         ↗
       </span>
@@ -38,7 +38,7 @@ export function IntegrationTabs() {
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] transition ${
+            className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[16px] transition ${
               i === active ? "bg-card text-ink shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_1px_2px_rgb(var(--ink)/0.06)]" : "text-muted hover:text-ink"
             }`}
           >
@@ -57,7 +57,7 @@ export function IntegrationTabs() {
 
       <div className="border-t border-ink/10 pt-8">
         <h3 className="text-[17px]">Payments</h3>
-        <p className="mt-1 text-[15px] text-muted">On your site, in person and by link.</p>
+        <p className="mt-1 text-[16px] text-muted">On your site, in person and by link.</p>
         <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-1 sm:gap-x-6 lg:grid-cols-5">
           {paymentTools.map((tool) => (
             <li key={tool.name}>

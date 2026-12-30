@@ -12,7 +12,7 @@ import { openCheckout } from "@/lib/open-checkout";
 import { source } from "@/lib/source";
 import { track } from "@/lib/track";
 
-const PRIMARY = "inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] font-medium text-canvas transition hover:bg-ink/80 disabled:opacity-50";
+const PRIMARY = "inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] font-medium text-canvas transition hover:bg-ink/80 disabled:opacity-50";
 export const INPUT = "mt-1.5 block h-12 w-full rounded-xl bg-card px-4 text-[16px] text-ink outline-none ring-1 ring-inset ring-ink/40 transition placeholder:text-muted focus:ring-2 focus:ring-ink";
 const H1 = "text-balance text-[36px] leading-[42px] tracking-[-0.02em] outline-none sm:text-[48px] sm:leading-[56px]";
 

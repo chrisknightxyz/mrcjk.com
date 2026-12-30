@@ -177,7 +177,7 @@ export function SiteStack() {
                     <span ref={(el) => void (bars.current[i] = el)} className={`absolute inset-0 origin-left bg-ink ${i === active ? "" : "invisible"}`} />
                   </span>
                   <span className="text-[16px] leading-6 max-md:sr-only md:mt-4 md:block">{c.name}</span>
-                  <span className="hidden text-[15px] leading-6 text-muted lg:block">{c.line}</span>
+                  <span className="hidden text-[14px] leading-6 text-muted lg:block">{c.line}</span>
                 </button>
               </li>
             ))}
