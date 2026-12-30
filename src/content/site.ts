@@ -86,6 +86,9 @@ const logoList = {
   stripe: { name: "Stripe", src: "/integrations/stripe.png" },
   square: { name: "Square", src: "/integrations/square.svg", mono: true },
   doordash: { name: "DoorDash", src: "/integrations/doordash.svg" },
+  quickbooks: { name: "QuickBooks", src: "/integrations/quickbooks.svg" },
+  jobber: { name: "Jobber", src: "/integrations/getjobber.png" },
+  calendly: { name: "Calendly", src: "/integrations/calendly.png" },
   ubereats: { name: "Uber Eats", src: "/integrations/ubereats.png" },
 } satisfies Record<string, Logo>;
 export type LogoId = keyof typeof logoList;
@@ -124,8 +127,8 @@ export const services: Service[] = [
   { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Website and hosting", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
   { id: "seo", title: "SEO and AEO", line: "For the site you already have. Up to 10 pages.", category: "Search", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
   { id: "profile", title: "Google Business Profile", line: "Set up for Maps, with photos, hours and a review link.", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, from: true, call: true },
-  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "chatgpt", "google", "googleads"], monthly: quoted.retainer },
+  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
+  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "shopify", "google", "googleads", "instagram", "chatgpt"], monthly: quoted.retainer },
 ];
 
 // A website already comes with these, so they're never charged on top of one.
@@ -296,17 +299,16 @@ export const websiteIncludes = [
 ];
 
 export const automationIncludes = ["One job, start to finish", "Connected to up to two of your tools", "Tested with you before it goes live", "30 days of fixes", "Yours to keep"];
-export const automationJobs = [
-  { title: "Answer calls", line: "Every call answered, and booked in." },
-  { title: "Send estimates", line: "Written, sent and followed up." },
-  { title: "Chase invoices", line: "Reminders go out until they're paid." },
-  { title: "Reply on your site", line: "Questions answered, day and night." },
-  { title: "Follow up", line: "Nobody who asks gets forgotten." },
-  { title: "Report", line: "The numbers you need, every week." },
+export const automationJobs: { title: string; line: string; logos: LogoId[] }[] = [
+  { title: "Answer calls", line: "Every call answered, and booked in.", logos: ["googlecalendar", "calendly", "jobber"] },
+  { title: "Send estimates", line: "Written, sent and followed up.", logos: ["jobber", "quickbooks"] },
+  { title: "Chase invoices", line: "Reminders go out until they're paid.", logos: ["quickbooks", "stripe", "square"] },
+  { title: "Reply on your site", line: "Questions answered, day and night.", logos: ["chatgpt", "claude", "gemini"] },
+  { title: "Follow up", line: "Nobody who asks gets forgotten.", logos: ["whatsapp", "mailchimp", "zapier"] },
+  { title: "Report", line: "The numbers you need, every week.", logos: ["googleanalytics", "googleads", "quickbooks"] },
 ];
 
-export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Cancel anytime"];
-export const retainerWork = ["New pages", "Design", "SEO and AEO", "Google Business Profile", "Ads", "AI automation", "Branding", "Online stores", "Fixes and changes"];
+export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Yours to keep, even if you cancel", "Cancel anytime"];
 
 // What happens if it isn't right. Shown before anyone pays.
 export const refunds = {
