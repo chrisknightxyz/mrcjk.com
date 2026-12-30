@@ -1,3 +1,4 @@
+import { CloseDay } from "@/components/close-day";
 import { About } from "@/components/about";
 import { Button } from "@/components/button";
 import { Clients } from "@/components/clients";
@@ -6,10 +7,9 @@ import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, HowItWorks, Included } from "@/components/home-sections";
 import { ExpertWith, GetDiscovered } from "@/components/logos";
 import { NameIt } from "@/components/name-it";
-import { Settle } from "@/components/settle";
 import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
-import { Close, Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
+import { Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
 import { contact, faqsOn, promises } from "@/content/site";
 import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
@@ -67,10 +67,7 @@ export async function Home() {
         <Included />
         <AiBand />
         <Faq items={faqsOn("home", currency)} />
-        <section className={`${WRAP} ${GAP}`}>
-          <Settle />
-        </section>
-        <Close photo />
+        <CloseDay />
       </main>
       <Footer />
     </>

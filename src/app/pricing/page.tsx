@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Close } from "@/components/close";
 import { Book } from "@/components/book";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
@@ -7,7 +8,7 @@ import { PayLine } from "@/components/pay-line";
 import { Retainer } from "@/components/retainer";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
-import { Close, Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
+import { Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
 import { faqsOn, quoted, refunds, services, websiteIncludes } from "@/content/site";
 import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";

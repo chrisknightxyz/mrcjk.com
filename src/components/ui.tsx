@@ -1,5 +1,3 @@
-import Image from "next/image";
-import { Button } from "@/components/button";
 import { Marks } from "@/components/logos";
 import { Reveal } from "@/components/reveal";
 import { contact } from "@/content/site";
@@ -107,40 +105,6 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
           </span>
         </a>
       </div>
-    </section>
-  );
-}
-
-// The last word on every page.
-export function Close({ title = "Start your website", sub = "It takes two minutes", call = false, photo = false }: { title?: string; sub?: string; call?: boolean; photo?: boolean }) {
-  const build = (
-    <Button key="build" href="/start" variant={call ? "secondary" : "primary"} arrow={!call}>
-      Build my website
-    </Button>
-  );
-  const book = (
-    <Button key="book" href={contact.calUrl} variant={call ? "primary" : "secondary"}>
-      Book a 15-minute call
-    </Button>
-  );
-  if (photo)
-    return (
-      <section className={`${WRAP} grid items-center gap-10 pb-24 pt-12 lg:pt-20 lg:grid-cols-2 lg:gap-20 lg:pb-36`}>
-        <div className="max-lg:text-center">
-          <h2 className={HEAD}>
-            {title} <span className="block text-muted">{sub}</span>
-          </h2>
-          <div className="mt-8 grid max-w-[300px] gap-3 max-lg:mx-auto">{[build, book]}</div>
-        </div>
-        <Image src="/chris-knight.jpg" alt="Chris Knight" width={1518} height={1012} sizes="(min-width: 1024px) 600px, 100vw" className="w-full rounded-xl max-lg:order-first" />
-      </section>
-    );
-  return (
-    <section className={`${WRAP} pb-24 pt-28 text-center lg:pb-36 lg:pt-52`}>
-      <h2 className={HEAD}>
-        {title} <span className="block text-muted">{sub}</span>
-      </h2>
-      <div className="mx-auto mt-8 grid max-w-[300px] gap-3">{call ? [book, build] : [build, book]}</div>
     </section>
   );
 }

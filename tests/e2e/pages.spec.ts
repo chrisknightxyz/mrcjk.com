@@ -237,7 +237,7 @@ test("the example website lays itself out for a phone when its edge is pulled, b
   for (const width of [1280, 320]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
     await page.goto("/");
-    const edge = page.getByRole("slider");
+    const edge = page.getByRole("slider", { name: /^Pull/ });
     await edge.scrollIntoViewIfNeeded();
     const site = page.frameLocator('iframe[src*="?pull"]').locator("html");
     const wide = () => site.evaluate(() => innerWidth);
@@ -309,4 +309,49 @@ test("the retainer's requests each open their finished piece, by pressing or swi
   if (!isMobile) return;
   await page.getByRole("list", { name: "Requests" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
   await expect(picture).toHaveAccessibleName(/day 21/);
+});
+
+test("the closing section names the visitor's own deadline, plays its 24 hours once, and the time can be dragged", async ({ browser }) => {
+  test.slow(); // The light is drawn without a graphics card here.
+  const context = await browser.newContext({ reducedMotion: "no-preference", timezoneId: "America/New_York" });
+  const page = await context.newPage();
+  await page.clock.install({ time: new Date("2026-06-03T13:28:00-04:00") });
+  await page.goto("/");
+  const room = page.locator("section.room");
+  await expect(room.getByRole("heading")).toContainText("by 1:28 PM tomorrow");
+  const day = room.getByRole("slider");
+  await expect(day).toHaveValue("1");
+  // Pictures above may still settle, so look again until the time is in view.
+  await expect(async () => {
+    await day.scrollIntoViewIfNeeded();
+    await page.clock.runFor(200);
+    expect(Number(await day.inputValue())).toBeLessThan(0.3);
+  }).toPass();
+  // Nearly there, then the last second plays out and it rests.
+  await day.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await room.getByRole("button", { name: "Play the 24 hours" }).click();
+  await page.clock.runFor(800);
+  await expect(day).toHaveValue("1");
+  await day.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowLeft");
+  await expect(room.getByText("The layout")).toBeVisible();
+  await expect(room.getByText("Tomorrow, 1:20 AM")).toBeVisible();
+  await expect(day).toHaveAttribute("aria-valuetext", "The layout, 12 hours after paying");
+  await expect(room.getByRole("button", { name: "Play the 24 hours" })).toBeVisible();
+});
+
+test("the question in the footer can be changed, and goes to the assistant picked", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/privacy");
+  const footer = page.locator("footer");
+  await footer.getByRole("button", { name: "Your business" }).click();
+  const chatgpt = footer.getByRole("link", { name: "Ask ChatGPT" });
+  await chatgpt.click();
+  await expect(footer.getByText("Add your trade first.")).toBeVisible();
+  await footer.getByRole("textbox", { name: "Your trade" }).fill("baker");
+  await footer.getByRole("textbox", { name: "Your city" }).fill("Leeds & York");
+  await expect(chatgpt).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
+  await expect(footer.getByRole("link", { name: /^Ask Gemini/ })).toHaveAttribute("href", "https://gemini.google.com/app");
 });

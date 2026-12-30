@@ -27,12 +27,6 @@ export const social = [
   { name: "GitHub", url: "https://github.com/chrisknightxyz" },
 ];
 
-export const projects = [
-  { name: "HackHouse", url: "https://www.hackhouse.xyz" },
-  { name: "CreatorBrands", url: "https://creatorbrands.xyz" },
-  { name: "Private Clubs", url: "https://www.theprivateclubs.com" },
-];
-
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 

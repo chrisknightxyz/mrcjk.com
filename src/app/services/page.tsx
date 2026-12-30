@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { Close } from "@/components/close";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { IntegrationTabs } from "@/components/integration-tabs";
 import { ServiceCards } from "@/components/service-cards";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
-import { Close, Faq, GAP, Head, PageTop, WRAP } from "@/components/ui";
+import { Faq, GAP, Head, PageTop, WRAP } from "@/components/ui";
 import { contact, faqsOn, services } from "@/content/site";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
