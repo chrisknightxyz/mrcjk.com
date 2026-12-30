@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Close } from "@/components/close";
 import { About } from "@/components/about";
 import { Clients } from "@/components/clients";
 import { Footer } from "@/components/footer";
 import { SectorTabs } from "@/components/sector-tabs";
 import { SiteHeader } from "@/components/site-header";
-import { Close, GAP, Head, PageTop, WRAP } from "@/components/ui";
+import { GAP, Head, PageTop, WRAP } from "@/components/ui";
 import { WorkGrid } from "@/components/work";
 import { portfolio } from "@/content/site";
 import { pageMeta } from "@/lib/meta";

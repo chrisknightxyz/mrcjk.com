@@ -235,33 +235,14 @@ summary::-webkit-details-marker {
 }
 .scroll-page { animation: scroll-page 18s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
 .win { animation: win 18s ease-out infinite; }
-/* The closing picture (components/settle.tsx): each question drifts, then sinks into the booking in the middle. */
-@keyframes settle {
-  0% { opacity: 0; translate: 0 10px; }
-  8% { opacity: 1; color: rgb(var(--ink)); translate: 0 0; }
-  30% { opacity: 1; color: rgb(var(--ink)); translate: 0 -8px; }
-  44% { opacity: 0; translate: var(--x) var(--y); scale: 0.5; }
-  45%, 60% { opacity: 0; translate: 0 10px; scale: 1; }
-  72%, 94% { opacity: 1; translate: 0 0; }
-  100% { opacity: 0; translate: 0 -4px; }
-}
-@keyframes booked {
-  0%, 30% { opacity: 0; transform: scale(0.9); }
-  38%, 95% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
-}
-.settle { animation: settle 12s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
-.booked { animation: booked 12s cubic-bezier(0.2, 0.7, 0.2, 1) -9s infinite; }
 @media (prefers-reduced-motion: reduce) {
   /* Still and complete, until someone presses play. */
-  .scroll-page, .win, .settle, .booked { animation-name: none; }
+  .scroll-page, .win { animation-name: none; }
   [data-playing] .scroll-page { animation-name: scroll-page; }
   [data-playing] .win { animation-name: win; }
-  [data-playing] .settle { animation-name: settle; }
-  [data-playing] .booked { animation-name: booked; }
 }
-:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: paused; }
-[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: running; }
+:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: paused; }
+[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: running; }
 
 /* A row of drawings answers the pointer: its neighbors dim and its own lines draw again. */
 @media (hover: hover) {
@@ -292,3 +273,21 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
 @media (max-width: 639px) {
   .stage { zoom: tan(atan2(100vw - 40px, var(--w) * 1px)); }
 }
+
+/* The closing section (components/close.tsx): a wall that lib/daylight.ts lights. Until it does, a still evening. */
+.wall { background: radial-gradient(70% 60% at 45% 60%, #2a2622, #0a0a0a); }
+[data-lit] > .wall { background: #fff; }
+.room > canvas { visibility: hidden; }
+.room[data-lit] > canvas { visibility: visible; }
+/* The day, as a ruler with the hours marked. The handle is the sun. */
+.day { appearance: none; background: transparent; cursor: grab; touch-action: pan-y; }
+.day:active { cursor: grabbing; }
+.day::-webkit-slider-runnable-track { height: 26px; }
+.day::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--orb); box-shadow: var(--shine); }
+.day::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--orb); box-shadow: var(--shine); }
+.day { --orb: color-mix(in srgb, #e6ebf5 calc(var(--night, 0) * 100%), #ffd08a); --shine: 0 0 0 5px color-mix(in srgb, var(--orb) 20%, transparent), 0 0 28px 6px color-mix(in srgb, var(--orb) 45%, transparent); }
+/* The footer's large words (components/lit-words.tsx): letters show where the window's light falls, six panes leaning with the sun. */
+.lit-words { --panes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-20%25' width='120%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='6 4'/%3E%3C/filter%3E%3Cg filter='url(%23b)' transform='skewY(10)'%3E%3Crect x='30' y='12' width='184' height='72'/%3E%3Crect x='30' y='94' width='184' height='72'/%3E%3Crect x='226' y='12' width='184' height='72'/%3E%3Crect x='226' y='94' width='184' height='72'/%3E%3Crect x='422' y='12' width='184' height='72'/%3E%3Crect x='422' y='94' width='184' height='72'/%3E%3C/g%3E%3C/svg%3E");
+  --x: 0.5; --w: 72cqw; container-type: inline-size; letter-spacing: -0.045em; }
+.panes { -webkit-mask-image: var(--panes); mask-image: var(--panes); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: var(--w) 100%; mask-size: var(--w) 100%; -webkit-mask-position: calc(var(--x) * 100cqw - var(--w) / 2) 0; mask-position: calc(var(--x) * 100cqw - var(--w) / 2) 0; }
+@media (max-width: 639px) { .lit-words { --w: 112cqw; } }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Close } from "@/components/close";
 import { Button } from "@/components/button";
 import { Book } from "@/components/book";
 import { Flow } from "@/components/flow";
@@ -7,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
-import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
+import { Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
 import { automationIncludes, automationJobs, caseStudies, faqsIn, quoted, refunds, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
@@ -102,7 +103,7 @@ export default async function AiPage() {
         </section>
 
         <Faq items={questions} />
-        <Close title="Need a website too?" sub="It takes two minutes" />
+        <Close title="Need a website too?" />
       </main>
       <Footer />
     </>
