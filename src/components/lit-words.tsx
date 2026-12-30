@@ -80,7 +80,7 @@ export function LitWords({ lines, className = "" }: { lines: string[]; className
     </span>
   ));
   return (
-    <div ref={ref} data-lit={lit ? "" : undefined} className={`lit-words relative isolate select-none ${className}`}>
+    <div ref={ref} data-main data-lit={lit ? "" : undefined} className={`lit-words relative isolate select-none ${className}`}>
       {/* The wall, white letters and the light, clipped together a little inside, so no layer shows past another. */}
       <div aria-hidden="true" className="lit pointer-events-none absolute left-1/2 -inset-y-[1.1em] isolate -z-10 w-[calc(100vw+12px)] -translate-x-1/2 text-ink [clip-path:inset(3px)] sm:-inset-y-[1.5em]">
         <div className="absolute inset-0 bg-white dark:bg-[#333]" />
