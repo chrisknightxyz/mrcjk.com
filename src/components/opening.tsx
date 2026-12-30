@@ -12,7 +12,9 @@ const n = caseStudies.length;
 // The live websites that finish the opening. They hold in place while the page scrolls, and each comes up over the last,
 // one name at a time, in the light of its own colors. A computer shows the computer version, a phone the phone version.
 export function Opening() {
-  const [active, setActive] = useState(0);
+  const [want, setWant] = useState(0); // where the scroll is
+  const [{ at: active, was }, setShow] = useState({ at: 0, was: 0 }); // the one on screen, and the one before it
+  const [quiet, setQuiet] = useState(false); // the caption steps aside while one screen slides over another
   const [playing, setPlaying] = useState(false);
   const [seen, setSeen] = useState(true);
   const [met, setMet] = useState(1); // how many are on the page
@@ -31,7 +33,7 @@ export function Opening() {
       const held = room();
       if (held < 10) return;
       const past = 64 - track.current!.getBoundingClientRect().top;
-      setActive(Math.min(n - 1, Math.max(0, Math.round((past / held) * (n - 0.4) - 0.3))));
+      setWant(Math.min(n - 1, Math.max(0, Math.round((past / held) * (n - 0.4) - 0.3))));
     };
     const soon = () => (frame ||= requestAnimationFrame(read));
     read();
@@ -41,19 +43,44 @@ export function Opening() {
     io.observe(track.current!);
     return () => (removeEventListener("scroll", soon), removeEventListener("resize", soon), cancelAnimationFrame(frame), io.disconnect());
   }, []);
-  // The first one loads with the page. The rest follow when the visitor starts to move, so none is still loading when it comes up.
+  // The first one loads with the page. The rest follow once the page is done, or as soon as the visitor moves.
   useEffect(() => {
     const all = () => setMet(n);
     const on = ["scroll", "pointermove", "touchstart", "keydown"] as const;
     on.forEach((e) => addEventListener(e, all, { once: true, passive: true }));
+    let wait: ReturnType<typeof setTimeout>;
+    const idle = () => (wait = setTimeout(all, 600));
     if (scrollY > 0) all();
-    return () => on.forEach((e) => removeEventListener(e, all));
+    else if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
+    return () => (on.forEach((e) => removeEventListener(e, all)), removeEventListener("load", idle), clearTimeout(wait));
   }, []);
+  // A screen only comes up once its pictures are ready to draw. First the caption goes, then the screen comes, then the new name.
+  useEffect(() => {
+    let off = false;
+    let wait: ReturnType<typeof setTimeout>;
+    const still = isStill();
+    if (want === active) {
+      wait = setTimeout(() => setQuiet(false), still ? 0 : 620);
+    } else {
+      const pics = [...(cards.current[want]?.querySelectorAll("img") ?? [])];
+      // The other shape's pictures aren't on screen, so they never hold it up. Nor does a picture that is stuck.
+      const shown = pics.filter((p) => p.offsetWidth);
+      const late = new Promise((r) => setTimeout(r, 4000));
+      if (!pics.length) return setMet(n);
+      Promise.race([late, Promise.all(shown.map((p) => p.decode().catch(() => {})))]).then(() => {
+        if (off) return;
+        setQuiet(!still);
+        wait = setTimeout(() => setShow({ at: want, was: active }), still ? 0 : 160);
+      });
+    }
+    return () => ((off = true), clearTimeout(wait));
+  }, [want, active, met]);
 
   const go = (i: number) => {
     const to = (i + n) % n;
     const held = room();
-    if (held < 10) return setActive(to);
+    if (held < 10) return setWant(to);
     scrollTo({ top: track.current!.getBoundingClientRect().top + scrollY - 64 + ((to + 0.3) / (n - 0.4)) * held, behavior: "smooth" });
   };
 
@@ -91,7 +118,7 @@ export function Opening() {
             }}
           >
             {caseStudies.map((c, i) => (
-              <a key={c.url} ref={(el) => void (cards.current[i] = el)} href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} homepage`} data-at={i === active ? "now" : i > active ? "next" : "past"} aria-hidden={i !== active} tabIndex={i === active ? undefined : -1} style={{ zIndex: i }}>
+              <a key={c.url} ref={(el) => void (cards.current[i] = el)} href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} homepage`} data-at={i === active ? "now" : i > active ? "next" : "past"} data-moves={i === active || i === was ? "" : undefined} aria-hidden={i !== active} tabIndex={i === active ? undefined : -1} style={{ zIndex: i }}>
                 {i < met && (
                   <>
                     <span className="absolute inset-0 block overflow-clip rounded-xl bg-stone shadow-[0_30px_90px_rgb(0_0_0/0.5)] ring-1 ring-white/20 tall:hidden lg:rounded-2xl">
@@ -112,11 +139,11 @@ export function Opening() {
             ))}
           </div>
         </div>
-        <div className="absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-0 lg:inset-x-12 lg:bottom-8">
+        <div className={`absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-0 lg:inset-x-12 lg:bottom-8 ${quiet ? "opacity-0 transition-opacity duration-150" : "transition-opacity duration-300"}`}>
           <p className="min-w-0 flex-1 text-[17px] leading-6 lg:text-[20px] lg:leading-7" aria-live="off">
             {now.name}
             {/* All in one place, so nothing moves when the words change length. */}
-            <span className="grid text-[14px] leading-5 text-body max-[359px]:hidden lg:text-[16px] lg:leading-6">
+            <span className="grid text-[14px] leading-5 text-body max-[359px]:hidden [@media(max-height:719px)]:tall:hidden lg:text-[16px] lg:leading-6">
               {caseStudies.map((c, i) => (
                 <span key={c.url} className={`[grid-area:1/1] ${i === active ? "" : "invisible"}`}>
                   {c.line}
@@ -126,7 +153,7 @@ export function Opening() {
           </p>
           <div data-main className="flex shrink-0 items-center max-[359px]:-ml-2 max-[359px]:justify-between">
             {caseStudies.map((c, i) => (
-              <button key={c.url} type="button" aria-label={c.name} aria-pressed={i === active} onClick={() => go(i)} className="group flex h-11 w-6 items-center justify-center lg:w-8">
+              <button key={c.url} type="button" aria-label={c.name} aria-pressed={i === want} onClick={() => go(i)} className="group flex h-11 w-6 items-center justify-center lg:w-8">
                 <span className={`block h-1 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-ink lg:w-7" : "w-2 bg-ink/40 group-hover:bg-ink"}`} />
               </button>
             ))}

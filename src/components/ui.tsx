@@ -80,10 +80,10 @@ export function Steps({ items }: { items: { art: React.ReactNode; title: string;
 }
 
 // Five questions at most (`faqsOn` in site.ts), then a person to ask.
-export function Faq({ items, tone = "paper" }: { items: { q: string; a: string }[]; tone?: Tone }) {
-  return (
-    <Floor id="faq" tone={tone}>
-    <div className={`${WRAP} grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+// `bare`: only the questions, to stand on a floor that another point already has.
+export function Faq({ items, tone = "paper", bare }: { items: { q: string; a: string }[]; tone?: Tone; bare?: boolean }) {
+  const body = (
+    <div id={bare ? "faq" : undefined} className={`${WRAP} grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
       <h2 className={HEAD}>
         Questions <span className="block text-muted">Straight answers</span>
       </h2>
@@ -108,6 +108,11 @@ export function Faq({ items, tone = "paper" }: { items: { q: string; a: string }
         </a>
       </div>
     </div>
+  );
+  if (bare) return body;
+  return (
+    <Floor id="faq" tone={tone}>
+      {body}
     </Floor>
   );
 }

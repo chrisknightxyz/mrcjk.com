@@ -37,7 +37,7 @@ export function Brands({ className = "" }: { className?: string }) {
       <p className="text-[20px] leading-7">
         I&apos;ve made work for the world&apos;s biggest brands. <span className="text-muted">Now it&apos;s your turn.</span>
       </p>
-      <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-4">
+      <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-4 max-[359px]:grid max-[359px]:grid-cols-2 max-[359px]:justify-items-start">
         {clients.map((c) => (
           <li key={c.name}>
             <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={c.name} className="flex h-12 min-w-11 items-center justify-center">
