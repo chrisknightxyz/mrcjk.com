@@ -36,38 +36,47 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_120px_400px]">
-      <ul className="border-t border-ink/10" aria-label="Services">
-        {menu.map((m) => {
-          const included = hasWebsite && m.title === WITH_WEBSITE;
-          const on = included || picked.includes(m.title);
-          const own = basketLines(m.items, m.bundle, currency);
-          const t = basketTotals(own);
-          return (
-            <li key={m.title} className="border-b border-ink/10 lg:h-[92px]">
-              <button type="button" aria-pressed={on} disabled={included} onClick={() => toggle(m.title)} className="group flex h-full w-full items-center gap-4 py-4 text-left">
-                <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition ${on ? "border-ink bg-ink text-canvas" : "border-ink/30 group-hover:border-ink"}`}>
-                  {on && <span className="-mt-1"><Tick /></span>}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[18px] leading-6 sm:text-[20px] sm:leading-7">{m.title}</span>
-                  <span className="hidden text-[15px] leading-5 text-muted sm:block">{m.line}</span>
-                </span>
-                <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[18px]">
-                  {included ? (
-                    <span className="text-muted">Included</span>
-                  ) : (
-                    <>
-                      {onceFrom(own) && <span className="text-muted">From </span>}
-                      {price(t.once, currency)}
-                      {t.monthly > 0 && <span className="block text-[14px] leading-5 text-muted">+ {price(t.monthly, currency)} a month</span>}
-                    </>
-                  )}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div>
+        <ul className="border-t border-ink/10" aria-label="Services">
+          {menu.map((m) => {
+            const included = hasWebsite && m.title === WITH_WEBSITE;
+            const on = included || picked.includes(m.title);
+            const own = basketLines(m.items, m.bundle, currency);
+            const t = basketTotals(own);
+            return (
+              <li key={m.title} className="border-b border-ink/10 lg:h-[92px]">
+                <button type="button" aria-pressed={on} disabled={included} onClick={() => toggle(m.title)} className="group flex h-full w-full items-center gap-4 py-4 text-left">
+                  <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition ${on ? "border-ink bg-ink text-canvas" : "border-ink/30 group-hover:border-ink"}`}>
+                    {on && <span className="-mt-1"><Tick /></span>}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[18px] leading-6 sm:text-[20px] sm:leading-7">{m.title}</span>
+                    <span className="hidden text-[15px] leading-5 text-muted sm:block">{m.line}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[18px]">
+                    {included ? (
+                      <span className="text-muted">Included</span>
+                    ) : (
+                      <>
+                        {onceFrom(own) && <span className="text-muted">From </span>}
+                        {price(t.once, currency)}
+                        {t.monthly > 0 && <span className="block text-[14px] leading-5 text-muted">+ {price(t.monthly, currency)} a month</span>}
+                      </>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {/* On a phone the running total follows the list, then slides behind the order. The order itself is what gets read out. */}
+        {rows.length > 0 && (
+          <a href="#order" aria-hidden="true" tabIndex={-1} className="dark sticky bottom-4 -mb-24 mt-8 flex h-16 items-center justify-between rounded-xl bg-surface px-5 text-ink shadow-[0_10px_40px_rgb(0_0_0/0.5)] lg:hidden">
+            <span className="text-[16px] text-muted">{totals[0][0]}</span>
+            <span className="text-[22px] tabular-nums tracking-[-0.01em]">{totals[0][1]}</span>
+          </a>
+        )}
+      </div>
 
       <svg viewBox={`0 0 120 ${HEIGHT}`} width={120} height={HEIGHT} aria-hidden="true" className="hidden lg:block">
         {menu.map((m, i) => {
@@ -78,7 +87,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
         })}
       </svg>
 
-      <section aria-label="Your order" className="dark glint relative mt-6 flex flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[552px]">
+      <section id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 scroll-mt-24 flex flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[552px]">
         <div className="-my-3 flex items-center justify-between">
           <h2 className="font-mono text-[13px] text-muted">Your order</h2>
           <CurrencySwitch className="-mr-3" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { caseStudies } from "@/content/site";
 
 const SECONDS = 5;
@@ -11,6 +11,7 @@ export function SiteStack() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const n = caseStudies.length;
+  const from = useRef<[number, number] | null>(null);
 
   useEffect(() => {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true);
@@ -21,11 +22,23 @@ export function SiteStack() {
     return () => clearTimeout(t);
   }, [playing, active, n]);
 
+  // A sideways swipe moves one screen on or back; up and down still scrolls the page.
+  const swipe = (x: number, y: number) => {
+    if (!from.current) return;
+    const [dx, dy] = [x - from.current[0], y - from.current[1]];
+    from.current = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) setActive((a) => (a + (dx < 0 ? 1 : n - 1)) % n);
+  };
+
   const now = caseStudies[active];
   return (
     <div className={playing ? "" : "flow-paused"}>
-      <div className="pt-[15%] sm:pt-[12%]">
-        <div className="relative mx-auto aspect-[16/10] w-[92%] sm:w-[78%]">
+      <div
+        className="touch-pan-y pt-[13%] sm:pt-[12%]"
+        onTouchStart={(e) => (from.current = [e.touches[0].clientX, e.touches[0].clientY])}
+        onTouchEnd={(e) => swipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
+      >
+        <div className="relative mx-auto aspect-[16/10] w-full sm:w-[78%]">
           {caseStudies.map((c, i) => {
             const depth = (i - active + n) % n;
             const leaving = depth === n - 1;
@@ -45,14 +58,14 @@ export function SiteStack() {
                   transform: leaving ? "translateY(14%) scale(1.03)" : `translateY(${-depth * 5.6}%) scale(${1 - depth * 0.075})`,
                 }}
               >
-                <Image src={c.image} alt={depth ? "" : `${c.name} homepage`} width={1440} height={900} priority={i === 0} sizes="(min-width: 1280px) 1000px, 92vw" className="h-full w-full object-cover object-top" />
+                <Image src={c.image} alt={depth ? "" : `${c.name} homepage`} width={1440} height={900} priority={i === 0} sizes="(min-width: 1280px) 1000px, 100vw" className="h-full w-full object-cover object-top" />
               </a>
             );
           })}
         </div>
       </div>
 
-      <div className="mt-8 flex items-start gap-4 lg:mt-10">
+      <div className="mt-6 flex items-start gap-4 lg:mt-10">
         <ul className="grid flex-1 grid-cols-5 gap-2 sm:gap-4">
           {caseStudies.map((c, i) => (
             <li key={c.url}>

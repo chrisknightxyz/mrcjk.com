@@ -23,7 +23,7 @@ The tokens are the source of truth: colors in `src/app/globals.css`, shadows and
 - Color: near-black canvas, white ink, `muted` grey, `stone` panels, hairlines at `ink/10`, `danger` for errors. Dark is the default; visitors can pick light in the footer or phone menu. Both must meet AA.
 - Type: one grotesque (Inter Tight), regular weight. Each section opens with a white line and a grey line at the same size. 16px body; Geist Mono only for step numbers, statuses and example screens.
 - Pictures: drawn in code in `src/components/scenes.tsx`, dark in both modes, labelled "Example". Their small text and colors are part of the picture. Prices and service names wrap, never "…".
-- Homepage: opens with the menu as an order that adds up (`order-builder.tsx`), then the live websites as a stack (`site-stack.tsx`).
+- Homepage: opens with the live websites as a stack (`site-stack.tsx`, swiped on a phone), then the menu as an order that adds up (`order-builder.tsx`, with a running total on a phone). `/option-3` opens with the order instead; it is there to compare and stays out of search.
 - Moving picture: `src/components/flow.tsx`, "searches in, customers out". Lines draw from what customers ask, into a website, out to calls and orders. It never leaves the page's sides and has a pause button.
 - Buttons: `src/components/button.tsx`. Pills, 44px tall; one primary per section, grey secondary.
 - Layout: open sections up to 1280px wide, built from `src/components/ui.tsx` (PageTop, Head, Steps, Faq, Close). One h1 per page, 44px targets, no sideways scroll from 320px.

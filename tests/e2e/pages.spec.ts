@@ -5,7 +5,7 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/option-3", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
@@ -118,4 +118,36 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
   await page.getByRole("button", { name: "HackHouse" }).click();
   await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
+});
+
+test("on a phone the stack is swiped and the running total follows the list", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })).newPage();
+  await page.goto("/");
+  const swipe = (from: number, to: number) =>
+    page.locator("#work a").first().evaluate(
+      (el, [a, b]) => {
+        const fire = (type: string, x: number) => {
+          const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+          el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchstart" ? [touch] : [], changedTouches: [touch] }));
+        };
+        fire("touchstart", a);
+        fire("touchend", b);
+      },
+      [from, to],
+    );
+  await swipe(300, 100);
+  await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
+  await swipe(100, 300);
+  await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
+
+  const total = page.locator('a[href="#order"]');
+  await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
+  await expect(total).toContainText("From $1,172.50");
+  await expect(total).toBeInViewport();
+});
+
+test("the homepage kept to compare stays out of search", async ({ request }) => {
+  expect(await (await request.get("/option-3")).text()).toContain('name="robots" content="noindex, nofollow"');
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("option-3");
 });
