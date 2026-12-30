@@ -9,7 +9,7 @@ import { Retainer } from "@/components/retainer";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
-import { faqsIn, quoted, refunds, services, servicesFaq, websiteIncludes } from "@/content/site";
+import { faqsOn, quoted, refunds, services, websiteIncludes } from "@/content/site";
 import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMeta({
 // Every price in one place: the website offer in full, the retainer, the single services, and a calendar to book a call.
 export default async function PricingPage() {
   const currency = await shownCurrency();
-  const questions = faqsIn(currency).filter((f) => !servicesFaq(f.q) || /retainer|ad spend/i.test(f.q));
+  const questions = faqsOn("pricing", currency);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Retainer", services.filter((s) => s.id === "retainer")), faqJsonLd(questions)] }) }} />

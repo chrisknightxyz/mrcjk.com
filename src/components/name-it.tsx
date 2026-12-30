@@ -153,8 +153,8 @@ function Shot({ id, page = id, stops, name, label, className = "" }: { id: strin
   }, [ready, stops]);
 
   return (
-    <div ref={box} data-main role="img" aria-label={label} className={`relative overflow-hidden rounded-xl bg-stone ${className}`} style={{ aspectRatio: s.ratio }}>
-      <Image src={`/shots/${id}.webp`} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="object-cover" />
+    <div ref={box} data-main role="img" aria-label={label} className={`relative overflow-clip rounded-xl bg-stone ${className}`} style={{ aspectRatio: s.ratio }}>
+      <Image src={s.src} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="object-cover" />
       {near && size[0] > 0 && (
         <iframe
           ref={frame}
@@ -168,7 +168,7 @@ function Shot({ id, page = id, stops, name, label, className = "" }: { id: strin
           style={{ transform: onto(bleed(s.quad.map(([x, y]) => [x * size[0], y * size[1]])), w, h), borderRadius: w === 390 ? 50 : 8 }}
         />
       )}
-      {s.front && <Image src={`/shots/${id}-front.webp`} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="pointer-events-none object-cover" />}
+      {s.front && <Image src={s.front} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="pointer-events-none object-cover" />}
     </div>
   );
 }

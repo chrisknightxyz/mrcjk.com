@@ -5,12 +5,12 @@ import { Clients } from "@/components/clients";
 import { Footer } from "@/components/footer";
 import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, HowItWorks, Included } from "@/components/home-sections";
-import { GetDiscovered } from "@/components/logos";
+import { ExpertWith, GetDiscovered } from "@/components/logos";
 import { NameIt } from "@/components/name-it";
 import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsIn, promises, servicesFaq } from "@/content/site";
+import { contact, faqsOn, promises } from "@/content/site";
 import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
@@ -42,6 +42,7 @@ export async function Home() {
               Book a 15-minute call
             </Button>
           </div>
+          <ExpertWith className="rise mt-6 [animation-delay:180ms]" />
         </div>
         <section id="work" aria-label="Websites I've designed" className={`${WRAP} rise [animation-delay:240ms]`}>
           <SiteStack />
@@ -65,7 +66,7 @@ export async function Home() {
         <About className={GAP} />
         <Included />
         <AiBand />
-        <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
+        <Faq items={faqsOn("home", currency)} />
         <CloseDay />
       </main>
       <Footer />

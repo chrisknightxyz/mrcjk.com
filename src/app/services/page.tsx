@@ -7,7 +7,7 @@ import { ServiceCards } from "@/components/service-cards";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, GAP, Head, PageTop, WRAP } from "@/components/ui";
-import { contact, faqsIn, services, servicesFaq } from "@/content/site";
+import { contact, faqsOn, services } from "@/content/site";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMeta({
 
 // The three things sold here, then what goes with a website and what suits a site they already have.
 export default async function ServicesPage() {
-  const questions = faqsIn(await shownCurrency()).filter((f) => servicesFaq(f.q));
+  const questions = faqsOn("services", await shownCurrency());
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Services", services), faqJsonLd(questions)] }) }} />

@@ -1,4 +1,4 @@
-import { ExampleShot } from "@/components/example-shot";
+import { PageShot } from "@/components/example-shot";
 import { designTools, discoveredBy, logos, type LogoId } from "@/content/site";
 
 // The site's pictures: dark, drawn in code, always the same in light and dark mode.
@@ -35,19 +35,19 @@ const at = (seconds: number) => ({ animationDelay: `${-seconds}s` });
 
 // Pages of one example website, dealt one after the other from the back to the front.
 export function DesignScene() {
-  const pages: [string, string, number, number][] = [
-    ["Visit", "restaurants", 100, 1.5],
-    ["Menu", "restaurants", 52, 4.5],
-    ["Home", "restaurants", 0, 7.5],
+  const pages: [string, string, number][] = [
+    ["Delivery", "flowers-done", 1.5],
+    ["Shop", "flowers-product", 4.5],
+    ["Home", "flowers-front", 7.5],
   ];
   return (
-    <Scene label={`Example: the pages of a restaurant's website, one after the other. Made with ${names(designTools)}`} className="aspect-square md:aspect-[4/5]">
+    <Scene label={`Example: the pages of a flower shop's website, one after the other. Made with ${names(designTools)}`} className="aspect-square md:aspect-[4/5]">
       <div className="absolute inset-0 [perspective:900px]">
         <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(18deg)_rotateY(-28deg)_rotateZ(8deg)]">
-          {pages.map(([name, shot, down, start]) => (
-            <div key={name} style={at(start)} className={`deal absolute left-[24%] top-[7%] h-[62%] w-[92%] overflow-hidden rounded-2xl bg-surface ${Edge}`}>
+          {pages.map(([name, page, start]) => (
+            <div key={name} style={at(start)} className={`deal absolute left-[24%] top-[7%] h-[62%] w-[92%] overflow-hidden max-md:h-[76%] rounded-2xl bg-surface ${Edge}`}>
               <p className="flex h-9 items-center px-4 text-[14px]">{name}</p>
-              <ExampleShot name={shot} at={down} sizes="420px" className="!h-[calc(100%-36px)] object-left" />
+              <PageShot page={page} sizes="420px" className="!h-[calc(100%-36px)] object-left-top" />
             </div>
           ))}
         </div>

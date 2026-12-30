@@ -80,6 +80,9 @@ const logoList = {
   stripe: { name: "Stripe", src: "/integrations/stripe.png" },
   square: { name: "Square", src: "/integrations/square.svg", mono: true },
   doordash: { name: "DoorDash", src: "/integrations/doordash.svg" },
+  quickbooks: { name: "QuickBooks", src: "/integrations/quickbooks.svg" },
+  jobber: { name: "Jobber", src: "/integrations/getjobber.png" },
+  calendly: { name: "Calendly", src: "/integrations/calendly.png" },
   ubereats: { name: "Uber Eats", src: "/integrations/ubereats.png" },
 } satisfies Record<string, Logo>;
 export type LogoId = keyof typeof logoList;
@@ -118,8 +121,8 @@ export const services: Service[] = [
   { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Website and hosting", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
   { id: "seo", title: "SEO and AEO", line: "For the site you already have. Up to 10 pages.", category: "Search", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
   { id: "profile", title: "Google Business Profile", line: "Set up for Maps, with photos, hours and a review link.", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, from: true, call: true },
-  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "chatgpt", "google", "googleads"], monthly: quoted.retainer },
+  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
+  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "shopify", "google", "googleads", "instagram", "chatgpt"], monthly: quoted.retainer },
 ];
 
 // A website already comes with these, so they're never charged on top of one.
@@ -290,17 +293,16 @@ export const websiteIncludes = [
 ];
 
 export const automationIncludes = ["One job, start to finish", "Connected to up to two of your tools", "Tested with you before it goes live", "30 days of fixes", "Yours to keep"];
-export const automationJobs = [
-  { title: "Answer calls", line: "Every call answered, and booked in." },
-  { title: "Send estimates", line: "Written, sent and followed up." },
-  { title: "Chase invoices", line: "Reminders go out until they're paid." },
-  { title: "Reply on your site", line: "Questions answered, day and night." },
-  { title: "Follow up", line: "Nobody who asks gets forgotten." },
-  { title: "Report", line: "The numbers you need, every week." },
+export const automationJobs: { title: string; line: string; logos: LogoId[] }[] = [
+  { title: "Answer calls", line: "Every call answered, and booked in.", logos: ["googlecalendar", "calendly", "jobber"] },
+  { title: "Send estimates", line: "Written, sent and followed up.", logos: ["jobber", "quickbooks"] },
+  { title: "Chase invoices", line: "Reminders go out until they're paid.", logos: ["quickbooks", "stripe", "square"] },
+  { title: "Reply on your site", line: "Questions answered, day and night.", logos: ["chatgpt", "claude", "gemini"] },
+  { title: "Follow up", line: "Nobody who asks gets forgotten.", logos: ["whatsapp", "mailchimp", "zapier"] },
+  { title: "Report", line: "The numbers you need, every week.", logos: ["googleanalytics", "googleads", "quickbooks"] },
 ];
 
-export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Cancel anytime"];
-export const retainerWork = ["New pages", "Design", "SEO and AEO", "Google Business Profile", "Ads", "AI automation", "Branding", "Online stores", "Fixes and changes"];
+export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Yours to keep, even if you cancel", "Cancel anytime"];
 
 // What happens if it isn't right. Shown before anyone pays.
 export const refunds = {
@@ -312,8 +314,6 @@ export const refunds = {
 
 // The same steps with a picture each, including the tools that get connected.
 export const picturedSteps = [
-  { title: "Order your website", line: `Pay half to start. ${price(quoted.website / 2)} for a 5-page site` },
-  { title: "See your homepage", line: "Within 24 hours of paying" },
   { title: "Connect your tools", line: "Booking, payments and forms" },
   { title: "Launch", line: "Pay the other half when it's completed" },
 ];
@@ -325,67 +325,97 @@ export const steps = [
   { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
 ];
 
-// Questions about the other services; the homepage leaves these to /services.
-export const servicesFaq = (q: string) => /ad spend|automation|retainer/i.test(q);
-
 export const faqsIn = (currency: Currency) => [
   {
+    id: "get",
     q: `What do I get for ${price(quoted.website)}?`,
     a: "Up to 5 pages, designed, written and set up for Google and AI, plus your Google Business Profile and one form, booking tool or CRM connected. Need more? You'll get a fixed price for the extra pages first.",
   },
   {
+    id: "pay",
     q: "When do I pay?",
     a: `Half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.`,
   },
   {
+    id: "time",
     q: "How long does it take?",
     a: "You get a homepage draft within 24 hours of paying the first half. Then I give you a launch date.",
   },
   {
+    id: "rush",
     q: "What's the 24-hour rush?",
     a: `For ${price(quoted.rush)} more, you get a first version of every page in 24 hours, not just the homepage. The clock starts once you've paid and finished your brief. I take one a day. ${refunds.rush}`,
   },
   {
+    id: "hosting",
     q: "Do I need your hosting?",
     a: `No. You can host it yourself. Or I host it for ${price(quoted.care)} a month from launch, with updates, fixes and a monthly report. Cancel anytime.`,
   },
   {
+    id: "aeo",
     q: "What's AEO?",
     a: "Answer engine optimization. It helps ChatGPT, Gemini and other AI assistants understand your business, so they can suggest it. SEO does the same for Google.",
   },
   {
+    id: "promise",
     q: "Can you guarantee ChatGPT will recommend me?",
     a: "No. Nobody can. I make your business easy for AI to find, read and quote.",
   },
   {
+    id: "own",
     q: "Do I own my website?",
     a: "Yes. All of it.",
   },
   {
+    id: "refund",
+    q: "Can I get a refund, or cancel?",
+    a: `${refunds.website} Cancel hosting or the retainer anytime, by logging in or emailing me.`,
+  },
+  {
+    id: "existing",
     q: "I already have a website. Can you help?",
     a: `Yes. I can redesign it, or set it up for Google and AI for ${price(quoted.seoSetup)}.`,
   },
   {
+    id: "automation",
     q: "How is an automation priced?",
     a: `From ${price(quoted.automation)} for one job. We talk for 15 minutes, then I send a fixed price and a link to pay.`,
   },
   {
+    id: "automation-own",
     q: "Do I own the automation?",
     a: "Yes. If it uses a paid tool, I'll tell you the cost before you buy.",
   },
   {
+    id: "automation-refund",
+    q: "What if I change my mind?",
+    a: refunds.other,
+  },
+  {
+    id: "retainer",
     q: "What can I ask for on the retainer?",
     a: "Any service on this site. Send as many requests as you like. I do one at a time, most in about two business days.",
   },
   {
+    id: "cancel",
     q: "How do I cancel the retainer?",
     a: "Log in or email me, any time before the next payment. You keep everything made so far.",
   },
   {
+    id: "ads",
     q: "Where does my ad spend go?",
     a: "Straight to Google, Meta or OpenAI, on your card. No markup.",
   },
 ];
+
+// Five questions at most on a page: the ones that decide it there. Everything a buyer must know is also by the price or in the order.
+const asked = {
+  home: ["get", "pay", "time", "own", "refund"],
+  pricing: ["pay", "time", "own", "retainer", "refund"],
+  services: ["existing", "hosting", "automation", "retainer", "refund"],
+  ai: ["automation", "automation-own", "automation-refund"],
+};
+export const faqsOn = (page: keyof typeof asked, currency: Currency) => asked[page].map((id) => faqsIn(currency).find((f) => f.id === id)!);
 
 // The brief, filled in after paying for a website. `label` is what Chris reads.
 export type BriefField = { name: string; label: string; ask: string; hint?: string; options?: string[]; long?: boolean; optional?: boolean };

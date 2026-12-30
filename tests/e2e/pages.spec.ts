@@ -48,6 +48,8 @@ test("each page has its own title, description, canonical, h1, share card and va
       const data = JSON.parse(json);
       const faq = [data, ...(data["@graph"] ?? [])].find((g) => g["@type"] === "FAQPage");
       const page = html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+      expect((faq?.mainEntity ?? []).length, `${path} asks five questions at most`).toBeLessThanOrEqual(5);
+      if (faq) expect(page, `${path} offers WhatsApp under the questions`).toContain("Ask Chris on WhatsApp");
       for (const q of faq?.mainEntity ?? []) expect(page, `${path} shows "${q.name}"`).toMatch(new RegExp(`<summary[^>]*>${q.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
     }
   }
@@ -257,6 +259,27 @@ test("the example website lays itself out for a phone when its edge is pulled, b
   }
 });
 
+test("scrolling runs the day from the first payment to the homepage draft, and with reduced motion it's done", async ({ browser }) => {
+  for (const width of [1280, 320]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
+    await page.goto("/");
+    const part = page.locator("#how-it-works");
+    const picture = part.getByRole("img", { name: /made in a day/ });
+    const to = (y: number) => picture.evaluate((e, top) => scrollBy({ top: e.getBoundingClientRect().top - top, behavior: "instant" }), y);
+    await to(700);
+    await expect(part.getByText("10:05 AM")).toBeVisible();
+    await to(80);
+    await expect(part.getByText("9:12 AM")).toBeVisible();
+    await expect(part.getByText("Tuesday")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.close();
+  }
+  const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await still.goto("/");
+  await expect(still.locator("#how-it-works").getByText("9:12 AM")).toBeVisible();
+  await still.close();
+});
+
 test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {
   await page.goto("/");
   const ai = page.locator("#ai");
@@ -317,4 +340,18 @@ test("the question in the footer can be changed, and goes to the assistant picke
   await footer.getByRole("textbox", { name: "Your city" }).fill("Leeds & York");
   await expect(chatgpt).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
   await expect(footer.getByRole("link", { name: /^Ask Gemini/ })).toHaveAttribute("href", "https://gemini.google.com/app");
+});
+
+test("the retainer's requests each open their finished piece, by pressing or swiping", async ({ page, isMobile }) => {
+  await page.goto("/pricing");
+  const picture = page.locator("#retainer [role=img]");
+  await expect(picture).toHaveAccessibleName(/day 2, a logo/);
+  const asks = page.getByRole("list", { name: "Requests" }).getByRole("button");
+  await expect(asks).toHaveCount(9);
+  await asks.nth(1).click();
+  await expect(picture).toHaveAccessibleName(/day 4, a wedding page/);
+  await expect(asks.nth(1)).toHaveAttribute("aria-pressed", "true");
+  if (!isMobile) return;
+  await page.getByRole("list", { name: "Requests" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect(picture).toHaveAccessibleName(/day 21/);
 });
