@@ -339,19 +339,19 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
   60% { scale: 1; translate: -50% var(--fall); opacity: 1; }
   66%, 100% { translate: -50% var(--fall); scale: 1.4 0.2; opacity: 0; }
 }
-@keyframes rising { from { translate: 0 100%; } }
-@keyframes pouring { from { clip-path: inset(0 0 100% 0); } 14%, 100% { clip-path: inset(0); } }
+@keyframes rising { from { translate: 0 42%; } }
+@keyframes route { from { stroke-dashoffset: 1.02; } }
 @keyframes running { to { background-position: 0 1040px; } }
 .drip { transform-origin: top; }
 [data-now] .act { animation-name: arrive, act; animation-duration: 0.55s; }
 [data-now] .land { animation-name: arrive, land; animation-duration: 0.55s, 0.4s; }
-[data-now] .typed { animation-name: arrive, typed; animation-duration: 0.55s, 1.1s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), steps(18); }
+[data-now] .typed { animation-name: arrive, typed; animation-duration: 0.55s, 0.7s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), steps(18); }
 [data-now] .drip { animation: drip 1.4s 3; }
 [data-now] .plate { animation: turn-plate 3.6s cubic-bezier(0.4, 0, 0.2, 1); }
 [data-now] .voice { animation: voice 0.8s ease-in-out 5; }
-[data-now] .route { animation: ink-in 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.3s backwards; }
-[data-now] .rising { animation: rising 2.6s cubic-bezier(0.3, 0, 0.3, 1) 0.4s backwards; }
-[data-now] .pouring { animation: pouring 3.6s cubic-bezier(0.5, 0, 0.9, 0.6), running 2.4s linear 2; }
+[data-now] .route { animation: route 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+[data-now] .rising { animation: rising 1.3s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+[data-now] .pouring { animation: running 2.2s linear 2; }
 @media (hover: hover) {
   .group\/stage:hover .plate { rotate: 5deg; scale: 1.04; }
   .group\/stage:hover .voice { animation: voice 0.9s ease-in-out infinite; }

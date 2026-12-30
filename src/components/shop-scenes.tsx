@@ -363,7 +363,7 @@ export const jobs: Job[] = [
     behind: <div className={`absolute right-9 top-[160px] h-[310px] w-[338px] bg-[#4a0d23] ${Card} !rounded-br-[10px]`} />,
     front: (
       <div className="text-[24px] leading-8 text-[#2c0614]">
-        <In className="left-9 top-9 rounded-[30px] rounded-bl-[10px] bg-white px-7 py-5">Do you deliver today?</In>
+        <In className="left-9 top-5 rounded-[30px] rounded-bl-[10px] bg-white px-7 py-5">Do you deliver today?</In>
         <In i={3} className="right-9 top-[104px] rounded-[30px] rounded-br-[10px] bg-[#4a0d23] px-7 py-5 text-white">Yes, this one can be there by 5</In>
         <In i={4} className="left-10 top-[262px]">
           <Serif className="text-[62px] leading-[60px] text-[#4a0d23]">
