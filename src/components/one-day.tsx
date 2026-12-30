@@ -46,7 +46,7 @@ export function OneDay({ half }: { half: string }) {
     const goal = () => {
       const { top, height } = box.current!.getBoundingClientRect();
       const [from, to] = [innerHeight * 0.62, Math.max(80, (innerHeight - height) * 0.45)];
-      return Math.min(1, Math.max(0, (from - top) / (from - to)));
+      return Math.min(1, Math.max(0, (1.03 * (from - top)) / (from - to)));
     };
     const step = () => {
       const left = goal() - shown;
@@ -90,7 +90,7 @@ export function OneDay({ half }: { half: string }) {
         </p>
       </div>
       <div className="min-w-0">
-        <div ref={box} data-main role="img" aria-label="Example: a flower shop's homepage made in a day, from notes to words, type and color, and pictures" className="relative overflow-hidden rounded-xl bg-stone" style={{ aspectRatio: width ? `${w} / ${h}` : "8 / 5" }}>
+        <div ref={box} data-main role="img" aria-label="Example: a flower shop's homepage made in a day, from notes to words, type and color, and pictures" className="relative overflow-clip rounded-xl bg-stone" style={{ aspectRatio: width ? `${w} / ${h}` : "8 / 5" }}>
           {near && width > 0 && (
             <iframe ref={frame} src="/e/day.html" title="Example homepage being made" aria-hidden tabIndex={-1} width={w} height={h} className={`pointer-events-none max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`} style={{ transform: `scale(${width / w})` }} />
           )}

@@ -83,7 +83,7 @@ export function Pull() {
           <div
             role="img"
             aria-label="Example payroll website, at the width you pull it to"
-            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-hidden bg-[#0b2f23] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
+            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-clip bg-[#0b2f23] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
             style={{ width: shown, height: tall, borderRadius: 10 + 18 * at }}
           >
             {near && (

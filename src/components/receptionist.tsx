@@ -16,6 +16,7 @@ const LETTER = 26; // ms
 
 export function Receptionist() {
   const box = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
   const [active, setActive] = useState(0);
   const [at, setAt] = useState(Infinity); // letters typed so far, then the diary, then the text
   const t = talks[active];
@@ -25,6 +26,7 @@ export function Receptionist() {
   const over = at > t.answer.length + 60;
 
   const play = (i: number) => {
+    asked.current = true;
     setActive(i);
     setAt(matchMedia("(prefers-reduced-motion: reduce)").matches ? Infinity : -18);
   };
@@ -34,7 +36,7 @@ export function Receptionist() {
     return () => clearInterval(timer);
   }, [over, active]);
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (io.disconnect(), play(0)), { threshold: 0.6 });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (io.disconnect(), asked.current || play(0)), { threshold: 0.6 });
     io.observe(box.current!);
     return () => io.disconnect();
   }, []);
