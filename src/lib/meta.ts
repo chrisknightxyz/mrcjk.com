@@ -19,19 +19,19 @@ export const faqJsonLd = (faqs: Faq[]) => ({
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-// Services with the prices their page shows; work quoted on a call has no price here.
+// Services with the prices their page shows.
 export const offersJsonLd = (name: string, list: Service[]) => ({
   "@type": "OfferCatalog",
   name,
   itemListElement: list.map((s) => ({
     "@type": "Offer",
-    itemOffered: { "@type": "Service", name: s.title, description: s.body },
-    ...(!s.call && {
+    itemOffered: { "@type": "Service", name: s.title, description: s.line },
+    ...{
       priceCurrency: "USD",
       priceSpecification: [
         ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "USD", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
         ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "USD", price: s.monthly, unitCode: "MON" }] : []),
       ],
-    }),
+    },
   })),
 });

@@ -20,7 +20,7 @@ export function Head({ title, sub, link, center }: { title: React.ReactNode; sub
 }
 
 // The top of a page: its one h1 (small line, white line, grey line), then what to do next.
-export function PageTop({ eyebrow, title, sub, children }: { eyebrow: string; title: React.ReactNode; sub: React.ReactNode; children?: React.ReactNode }) {
+export function PageTop({ eyebrow, title, sub, children }: { eyebrow: React.ReactNode; title: React.ReactNode; sub: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className={`${WRAP} pt-12 lg:pt-20`}>
       <h1 className="rise">

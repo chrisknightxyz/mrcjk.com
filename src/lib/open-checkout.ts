@@ -1,20 +1,17 @@
+import type { Kind } from "@/lib/places";
 import { track } from "@/lib/track";
 
-// Opens Stripe's page for a basket. False if it couldn't, so the page can offer a request instead.
-export async function openCheckout(items: string[], bundle: string | null) {
+// Opens Stripe's page for an order. Says why if it couldn't: the last place went, or it didn't open.
+export async function openCheckout(order: object): Promise<"opened" | "failed" | Kind> {
   try {
-    const res = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, bundle }),
-      signal: AbortSignal.timeout(20_000),
-    });
+    const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order), signal: AbortSignal.timeout(30_000) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.url) return false;
+    if (data.full) return data.full;
+    if (!res.ok || !data.url) return "failed";
     track("checkout_opened");
     window.location.href = data.url;
-    return true;
+    return "opened";
   } catch {
-    return false;
+    return "failed";
   }
 }

@@ -1,18 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { site } from "@/content/site";
 
-const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
+const PAGES = ["/", "/services", "/ai", "/retainer", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/start", "/start?pick=retainer", "/stop/nope", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(e.message));
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.addInitScript((t) => window === top && localStorage.setItem("theme", t), theme);
       await page.goto(path);
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -56,7 +57,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["$1,495", "$135 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
+  for (const s of ["$1,495", "$99 a month", "$2,995 a month", site.email]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {
@@ -108,17 +109,42 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await page.goto("/");
   const order = page.getByRole("region", { name: "Your order" });
   await expect(order.getByText("From $1,495")).toBeVisible();
-  await expect(order.getByText("+ $135 a month")).toBeVisible();
-  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
-  await expect(order.getByText("From $1,920")).toBeVisible();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(order.getByText("From $1,794")).toBeVisible();
+  await page.getByRole("button", { name: /^Hosting and maintenance/ }).click();
+  await expect(order.getByText("+ $99 a month from launch")).toBeVisible();
   await expect(page.getByRole("button", { name: /^SEO and AEO/ })).toBeDisabled();
+  await expect(order.getByRole("link")).toHaveAttribute("href", "/start?pick=website,rush,hosting");
+  // Without the website, what goes with it goes too. Picking one of those brings the website back.
   await page.getByRole("button", { name: /^Website/ }).click();
+  await expect(order.getByText("Pick a service to start.")).toBeVisible();
+  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
   await expect(order.getByText("$425")).toBeVisible();
-  await expect(order.getByRole("link")).toHaveAttribute("href", /Google%20Business%20Profile%20setup$/);
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(order.getByText("From $1,794")).toBeVisible();
 
   await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
   await page.getByRole("button", { name: "HackHouse" }).click();
   await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
+});
+
+test("the total counts to its new amount, and lands on it", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "no-preference" })).newPage();
+  await page.goto("/");
+  const order = page.getByRole("region", { name: "Your order" });
+  const total = order.getByText(/^From \$/);
+  await total.evaluate((el) => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    new MutationObserver(() => seen.push(el.textContent!)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(total).toHaveText("From $1,794");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.map((t) => Number(t.replace(/\D/g, ""))));
+  expect(seen.some((n) => n > 1495 && n < 1794)).toBe(true);
+  expect(Math.max(...seen)).toBeLessThanOrEqual(1794);
+  await expect(order.locator("[aria-busy]")).toHaveCount(0);
 });
 
 test("on a phone the stack is swiped and the running total follows the list", async ({ browser }) => {
@@ -143,8 +169,8 @@ test("on a phone the stack is swiped and the running total follows the list", as
 
   const total = page.locator('a[href="#order"]');
   await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
-  await expect(total).toContainText("From $1,920");
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(total).toContainText("From $1,794");
   await expect(total).toBeInViewport();
 });
 
@@ -176,17 +202,6 @@ test("on a phone the top bar is the wordmark and the menu, and the main buttons 
     expect(call!.y).toBeGreaterThanOrEqual(build!.y + build!.height);
     expect([call!.x, call!.width]).toEqual([build!.x, build!.width]);
   }
-});
-
-test("the form's buttons go one per row on a phone, main one first", async ({ page }) => {
-  await page.setViewportSize({ width: 440, height: 760 });
-  await page.goto("/start?services=AI%20plan");
-  await page.getByRole("button", { name: "Home services" }).click();
-  await page.getByRole("button", { name: "Just exploring" }).click();
-  await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
-  const [main, back] = await Promise.all(["Send my request", "← Back"].map((name) => page.getByRole("button", { name }).boundingBox()));
-  expect(back!.y).toBeGreaterThanOrEqual(main!.y + main!.height);
-  expect([back!.x, back!.width]).toEqual([main!.x, main!.width]);
 });
 
 test("every page has its title and description in its head", async ({ request }) => {

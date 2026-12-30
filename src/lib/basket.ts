@@ -1,75 +1,45 @@
-import { bundles, services, type Bundle, type Service } from "@/content/site";
+import { inWebsite, services, type Service, type ServiceId } from "@/content/site";
 import { price } from "@/lib/currency";
 
-// What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
-// content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
+// What an order costs, worked out the same way on the page and in /api/checkout, from content/site.ts.
 
-// `due` is what's paid when ordering: half of a website, nothing yet for its hosting (it starts at
-// launch), and everything else in full, with the first month of anything monthly.
-export type Line = { name: string; amount: number; due: number; monthly: boolean; from?: boolean };
+export const find = (id: ServiceId): Service => services.find((s) => s.id === id)!;
 
-export const findService = (title: string): Service | undefined => services.find((s) => s.title === title);
-export const findBundle = (id: string | null | undefined): Bundle | undefined => bundles.find((b) => b.id === id);
-
-// A bundle's setup is a starting price when it includes something that has one.
-export const bundleFrom = (b: Bundle) => b.includes.some((t) => findService(t)?.from);
-
-const hasHalf = (titles: string[]) => titles.some((t) => findService(t)?.half);
-const HOSTING = "Hosting and maintenance";
-
-// Does this basket start with a request? A website doesn't, and brings its hosting and package with it.
-export function startsWithRequest(titles: string[], bundleId?: string | null) {
-  const inside = findBundle(bundleId)?.includes ?? [];
-  const website = hasHalf([...titles, ...inside]);
-  return [...titles.filter((t) => !inside.includes(t)), ...(hasHalf(inside) ? [] : inside)].some((t) => findService(t)?.request && !(website && t === HOSTING));
+// An order as it can really be placed: known services only, extras only with a website, nothing twice,
+// and the retainer on its own, because it's paid monthly from today.
+export function tidy(picks: unknown): ServiceId[] {
+  const asked = Array.isArray(picks) ? picks : typeof picks === "string" ? picks.split(",") : [];
+  const known = services.filter((s) => asked.includes(s.id) && !s.call).map((s) => s.id);
+  if (known.includes("retainer")) return ["retainer"];
+  return known.filter((id) => (known.includes("website") ? !inWebsite.includes(id) : !find(id).add));
 }
 
-// The services that can be bought online (everything with a price and no call).
-export const buyable = (title: string) => {
-  const s = findService(title);
-  return !!s && !s.call && (s.once !== undefined || s.monthly !== undefined);
-};
+// `due` is what's paid when ordering: half of a website, nothing yet for its hosting (it starts at launch), and everything else in full.
+export type Line = { id: ServiceId; name: string; amount: number; due: number; monthly: boolean };
 
-export function basketLines(titles: string[], bundleId?: string | null): Line[] {
-  const bundle = findBundle(bundleId);
-  const lines: Line[] = [];
-  const website = hasHalf([...titles, ...(bundle?.includes ?? [])]);
-  if (bundle && !bundle.call) {
-    const { once = 0, monthly = 0 } = bundle;
-    if (once) lines.push({ name: `${bundle.name} package`, amount: once, due: hasHalf(bundle.includes) ? once / 2 : once, monthly: false, from: bundleFrom(bundle) });
-    if (monthly) lines.push({ name: `${bundle.name} package`, amount: monthly, due: hasHalf(bundle.includes) ? 0 : monthly, monthly: true });
-  }
-  const covered = new Set(bundle && !bundle.call ? bundle.includes : []);
-  // A new website already comes with its AEO and SEO.
-  if (titles.includes("Website build") || bundle?.includes.includes("Website build")) covered.add("AEO and SEO setup");
-  for (const title of Array.from(new Set(titles))) {
-    if (covered.has(title) || !buyable(title)) continue;
-    const s = findService(title)!;
-    const { once, monthly } = s;
-    // A service with both prices has a setup fee and a monthly fee.
-    if (once !== undefined) lines.push({ name: monthly !== undefined ? `${s.title} setup` : s.title, amount: once, due: s.half ? once / 2 : once, monthly: false, from: s.from });
-    if (monthly !== undefined) lines.push({ name: s.title, amount: monthly, due: website && title === HOSTING ? 0 : monthly, monthly: true });
-  }
-  return lines;
+export const lines = (picks: ServiceId[]): Line[] =>
+  tidy(picks).map((id) => {
+    const s = find(id);
+    const amount = (s.once ?? s.monthly)!;
+    return { id, name: s.title, amount, due: id === "hosting" ? 0 : s.half ? amount / 2 : amount, monthly: s.once === undefined };
+  });
+
+// Paid today, paid when the website is completed, monthly from today and monthly from launch.
+export function totals(picks: ServiceId[]) {
+  const all = lines(picks);
+  const sum = (n: (l: Line) => number) => all.reduce((t, l) => t + n(l), 0);
+  return {
+    today: sum((l) => l.due),
+    later: sum((l) => (l.monthly ? 0 : l.amount - l.due)),
+    once: sum((l) => (l.monthly ? 0 : l.amount)),
+    monthly: sum((l) => (l.monthly ? l.due : 0)),
+    atLaunch: sum((l) => (l.monthly ? l.amount - l.due : 0)),
+  };
 }
 
-// The whole one-off price, the monthly total, what's paid when ordering, and the monthly part of that.
-export function basketTotals(lines: Line[]) {
-  const sum = (of: Line[], k: "amount" | "due") => of.reduce((n, l) => n + l[k], 0);
-  const every = lines.filter((l) => l.monthly);
-  return { once: sum(lines.filter((l) => !l.monthly), "amount"), monthly: sum(every, "amount"), today: sum(lines, "due"), monthlyNow: sum(every, "due") };
-}
+export const startLink = (...picks: ServiceId[]) => `/start?pick=${picks.join(",")}`;
 
-export { price };
-export const usd = (n: number) => price(n);
+export const usd = price;
 
-export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
-
-// A service's price as one short label, e.g. "$500, then $199 a month" or "From $950".
-export function priceLabel(s: Service) {
-  if (s.call) return s.call;
-  const p = s;
-  const once = p.once !== undefined ? `${s.from ? "From " : ""}${price(p.once)}` : "";
-  const monthly = p.monthly !== undefined ? `${price(p.monthly)} a month` : "";
-  return [once, monthly].filter(Boolean).join(", then ");
-}
+// A service's price as one short label, e.g. "From $1,495" or "$99 a month".
+export const priceLabel = (s: Service) => `${s.from ? "From " : ""}${price((s.once ?? s.monthly)!)}${s.monthly !== undefined ? " a month" : ""}`;

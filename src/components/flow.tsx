@@ -23,7 +23,7 @@ function Card({ top, bottom, delay, className, style }: { top: string; bottom: s
   return (
     <div className={`rise absolute rounded-lg border border-ink/10 bg-stone px-3.5 py-2.5 ${className}`} style={{ ...style, animationDelay: `${delay}ms` }}>
       <p className="whitespace-nowrap text-[14px] leading-5 max-sm:text-[13px]">{top}</p>
-      <p className="font-mono text-[11px] leading-4 text-muted">{bottom}</p>
+      <p className="font-mono text-[12px] leading-4 text-muted">{bottom}</p>
     </div>
   );
 }
@@ -58,7 +58,8 @@ export function Pause({ playing, onChange, what = "the animation" }: { playing: 
   );
 }
 
-export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
+// `settled` opens on the finished picture, with only the pulses moving.
+export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string; settled?: boolean }) {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const many = sets.length > 1;
@@ -79,7 +80,7 @@ export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
   const pause = <Pause playing={playing} onChange={setPlaying} />;
 
   return (
-    <div className={playing ? "" : "flow-paused"}>
+    <div className={`${playing ? "" : "flow-paused"} ${settled ? "flow-settled" : ""}`}>
       <div className={`mb-6 flex min-h-11 items-center justify-between gap-4 ${many ? "" : "max-sm:hidden"}`}>
         {many ? (
           <div role="group" aria-label="Kinds of business" className="-ml-3 flex">

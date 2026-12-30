@@ -5,33 +5,36 @@ import { code } from "@/lib/limit";
 import { money } from "@/lib/money";
 import { same } from "@/lib/secret";
 import { checkoutOn, stripe } from "@/lib/stripe";
-import { redis, storeReady } from "@/lib/store";
+import { redis } from "@/lib/store";
 
 // Payment links for work that is agreed first. The email about each request holds a private link to
 // /quote, where Chris sets the agreed price and gets links to send. Each opens /pay, then Stripe.
 // The links are signed, so nobody can change a price. A new STRIPE_WEBHOOK_SECRET ends the old ones.
 
-// What a request asked for, to fill in /quote. Amounts are in cents or pence.
-export type Quote = { kind: "quote"; id: string; business: string; currency: Currency; what: string; once: number; monthly: number; halves: boolean };
+// What a request asked for, to fill in /quote. Amounts are in cents. `upfront` is the rush: paid in full with the first half.
+export type Quote = { kind: "quote"; id: string; business: string; currency: Currency; what: string; once: number; monthly: number; halves: boolean; upfront?: number };
 export type Part = "first" | "second" | "full" | "monthly";
-export type Pay = { kind: "pay"; id: string; business: string; currency: Currency; what: string; part: Part; amount: number; total: number };
+export type Pay = { kind: "pay"; id: string; business: string; currency: Currency; what: string; part: Part; amount: number; total: number; upfront?: number };
 
-// The store remembers which links are paid. Without it someone could pay twice, so links wait for it.
-export const linksOn = () => checkoutOn() && storeReady();
+// The private page where someone who paid for a website fills in their brief. `id` is Stripe's id for the payment.
+export type Brief = { kind: "brief"; id: string; rush: boolean };
+type Sealed = Quote | Pay | Brief;
+
+export const linksOn = checkoutOn;
 
 const sign = (data: string) => createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET!).update(`pay-link.${data}`).digest("base64url");
 
-export function seal(value: Quote | Pay) {
+export function seal(value: Sealed) {
   const data = Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${data}.${sign(data)}`;
 }
 
-export function unseal<K extends "quote" | "pay">(kind: K, token: unknown): Extract<Quote | Pay, { kind: K }> | null {
+export function unseal<K extends Sealed["kind"]>(kind: K, token: unknown): Extract<Sealed, { kind: K }> | null {
   if (typeof token !== "string" || token.length > 3000 || !process.env.STRIPE_WEBHOOK_SECRET) return null;
   const [data, mark, ...rest] = token.split(".");
   if (!data || !mark || rest.length || !same(mark, sign(data))) return null;
-  const value = JSON.parse(Buffer.from(data, "base64url").toString()) as Quote | Pay;
-  return value.kind === kind ? (value as Extract<Quote | Pay, { kind: K }>) : null;
+  const value = JSON.parse(Buffer.from(data, "base64url").toString()) as Sealed;
+  return value.kind === kind ? (value as Extract<Sealed, { kind: K }>) : null;
 }
 
 export const MAX = 50_000_00;
@@ -49,8 +52,9 @@ export function cents(text: string): number | null {
 export function parts(q: Quote): Pay[] {
   const link = (part: Part, amount: number): Pay => ({ kind: "pay", id: q.id, business: q.business, currency: q.currency, what: q.what, part, amount, total: part === "monthly" ? amount : q.once });
   const first = Math.ceil(q.once / 2);
+  const upfront = (q.halves && q.upfront) || 0;
   return [
-    ...(q.once ? (q.halves ? [link("first", first), link("second", q.once - first)] : [link("full", q.once)]) : []),
+    ...(q.once ? (q.halves ? [{ ...link("first", first + upfront), ...(upfront && { upfront }) }, link("second", q.once - first)] : [link("full", q.once)]) : []),
     ...(q.monthly ? [link("monthly", q.monthly)] : []),
   ];
 }
@@ -58,7 +62,7 @@ export function parts(q: Quote): Pay[] {
 export const partName: Record<Part, string> = { first: "First half", second: "Second half", full: "Full payment", monthly: "Monthly service" };
 
 // What a payment is for, as the customer sees it: "Website, up to 5 pages: monthly service".
-export const payName = (p: Pay) => (p.part === "full" ? p.what : `${p.what}: ${partName[p.part].toLowerCase()}`);
+export const payName = (p: Pay) => (p.part === "full" ? p.what : `${p.what}: ${partName[p.part].toLowerCase()}${p.upfront ? ", with the 24-hour rush" : ""}`);
 
 export const orderKey = (p: Pay) => `pay:${code([p.id, p.what, p.part].join("\n"))}`;
 
@@ -116,6 +120,7 @@ export async function openPayment(p: Pay, back: string, thanks: string): Promise
     "metadata[business]": p.business,
     "metadata[pay]": orderKey(p),
     "metadata[order]": p.id,
+    ...(p.part === "first" && { "metadata[brief]": p.upfront ? "rush" : "website" }),
     ...(buyer && { customer: buyer }),
   });
   if (monthly) {

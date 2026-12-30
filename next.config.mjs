@@ -6,8 +6,6 @@ const nextConfig = {
   htmlLimitedBots: /.*/,
   async redirects() {
     return [
-      // The start flow is a modal on the homepage; the query (need, services) carries over.
-      { source: "/start", destination: "/?start=1", permanent: false },
       // Browsers and crawlers that ask for the old icon path.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
     ];

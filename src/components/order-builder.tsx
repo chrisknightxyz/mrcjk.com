@@ -1,120 +1,142 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/button";
+import { Count } from "@/components/count";
 import { Lines } from "@/components/flow";
 import { Marks } from "@/components/logos";
-import { OrderButton } from "@/components/order-button";
 import { Tick } from "@/components/ui";
-import { menu } from "@/content/site";
-import { basketLines, basketTotals, onceFrom, startsWithRequest, price } from "@/lib/basket";
+import { inWebsite, services, type Service, type ServiceId } from "@/content/site";
+import { find, priceLabel, startLink, tidy, totals } from "@/lib/basket";
+import { price } from "@/lib/currency";
 
 const ROW = 124;
-const HEIGHT = ROW * menu.length;
-const website = menu.find((m) => m.bundle)!;
-// Already part of a new website, so it isn't charged twice.
-const WITH_WEBSITE = "SEO and AEO";
+// Bought another way, so these lead to their own page instead of the order.
+const elsewhere: Partial<Record<ServiceId, string>> = { automation: "/ai", retainer: "/retainer" };
+const HEIGHT = ROW * services.length;
 
 // Order from the menu: pick services on the left, and a line runs from each into the order on the right.
 export function OrderBuilder({ checkout }: { checkout: boolean }) {
-  const [picked, setPicked] = useState<string[]>([website.title]);
-  const hasWebsite = picked.includes(website.title);
-  const rows = menu.filter((m) => picked.includes(m.title) && !(hasWebsite && m.title === WITH_WEBSITE));
-  const items = rows.flatMap((m) => m.items);
-  const bundle = hasWebsite ? website.bundle! : null;
-  const lines = basketLines(items, bundle);
-  const { once, monthly, today, monthlyNow } = basketTotals(lines);
-  const request = startsWithRequest(items, bundle);
-  const from = onceFrom(lines) ? "From " : "";
-  const total = from + price(once);
-  // With payment on, the button below takes the first half, so the split is said here.
-  const halves = checkout && !request && today - monthlyNow < once;
-  const toggle = (title: string) => setPicked((p) => (p.includes(title) ? p.filter((t) => t !== title) : [...p, title]));
+  const [picked, setPicked] = useState<ServiceId[]>(["website"]);
+  const [added, setAdded] = useState<ServiceId>();
+  const hasWebsite = picked.includes("website");
+  const order = tidy(picked);
+  const { once, atLaunch } = totals(order);
+  const from = order.some((id) => find(id).from) ? "From " : "";
+
+  // The rush and the hosting go with a website: picking one adds it, and dropping the website drops them.
+  const toggle = (s: Service) => {
+    setAdded(s.id);
+    setPicked((p) => {
+      if (!p.includes(s.id)) return s.add && !p.includes("website") ? [...p, "website", s.id] : [...p, s.id];
+      return p.filter((id) => id !== s.id && !(s.id === "website" && find(id).add));
+    });
+  };
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_120px_400px]">
       <div>
         <ul className="border-t border-ink/10" aria-label="Services">
-          {menu.map((m) => {
-            const included = hasWebsite && m.title === WITH_WEBSITE;
-            const on = included || picked.includes(m.title);
-            const own = basketLines(m.items, m.bundle);
-            const t = basketTotals(own);
-            return (
-              <li key={m.title} className="border-b border-ink/10 lg:h-[124px]">
-                <button type="button" aria-pressed={on} disabled={included} onClick={() => toggle(m.title)} className="group flex h-full w-full items-center gap-4 py-4 text-left">
-                  <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition ${on ? "border-ink bg-ink text-canvas" : "border-ink/30 group-hover:border-ink"}`}>
-                    {on && <span className="-mt-1"><Tick /></span>}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[18px] leading-6 sm:text-[20px] sm:leading-7">{m.title}</span>
-                    <span className="hidden text-[15px] leading-5 text-muted sm:block">{m.line}</span>
+          {services.map((s) => {
+            const included = hasWebsite && inWebsite.includes(s.id);
+            const on = included || picked.includes(s.id);
+            const page = elsewhere[s.id];
+            const cell = "group flex h-full w-full items-center gap-4 py-4 text-left";
+            const words = (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] leading-6 sm:text-[20px] sm:leading-7">{s.title}</span>
+                  <span className="hidden text-[14px] leading-5 text-muted sm:block">{included ? "Part of every new website." : s.line}</span>
+                  {s.logos.length > 0 && (
                     <span className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                      <Marks ids={m.logos} className="h-[18px] w-[18px]" />
+                      <Marks ids={s.logos} className="h-[18px] w-[18px]" />
                     </span>
-                  </span>
-                  <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[18px]">
-                    {included ? (
-                      <span className="text-muted">Included</span>
-                    ) : (
-                      <>
-                        {onceFrom(own) && <span className="text-muted">From </span>}
-                        {price(t.once)}
-                        {t.monthly > 0 && <span className="block text-[14px] leading-5 text-muted">+ {price(t.monthly)} a month</span>}
-                      </>
-                    )}
-                  </span>
-                </button>
+                  )}
+                </span>
+                <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[17px]">
+                  {included ? (
+                    <span className="text-muted">Included</span>
+                  ) : s.monthly !== undefined ? (
+                    <>
+                      {price(s.monthly)}
+                      <span className="block text-[14px] leading-5 text-muted">a month</span>
+                    </>
+                  ) : (
+                    `${s.add ? "+ " : ""}${priceLabel(s)}`
+                  )}
+                </span>
+              </>
+            );
+            return (
+              <li key={s.id} className="border-b border-ink/10 lg:h-[124px]">
+                {page ? (
+                  <a href={page} className={cell}>
+                    <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center text-muted transition group-hover:translate-x-0.5 group-hover:text-ink">
+                      →
+                    </span>
+                    {words}
+                  </a>
+                ) : (
+                  <button type="button" aria-pressed={on} disabled={included} onClick={() => toggle(s)} className={cell}>
+                    <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition ${on ? "border-ink bg-ink text-canvas" : "border-ink/30 group-hover:border-ink"}`}>
+                      {on && (
+                        <span className="-mt-1">
+                          <Tick />
+                        </span>
+                      )}
+                    </span>
+                    {words}
+                  </button>
+                )}
               </li>
             );
           })}
         </ul>
         {/* On a phone the running total follows the list, then slides behind the order. The order itself is what gets read out. */}
-        {rows.length > 0 && (
+        {order.length > 0 && (
           <a href="#order" aria-hidden="true" tabIndex={-1} className="dark sticky bottom-4 -mb-24 mr-[76px] mt-8 flex h-16 items-center justify-between rounded-xl bg-surface px-5 text-ink shadow-[0_10px_40px_rgb(0_0_0/0.5)] lg:hidden">
             <span className="text-[16px] text-muted">Total</span>
-            <span className="text-[22px] tabular-nums tracking-[-0.01em]">{total}</span>
+            <Count value={once} from={from} className="text-[20px] tabular-nums tracking-[-0.01em]" />
           </a>
         )}
       </div>
 
       <svg viewBox={`0 0 120 ${HEIGHT}`} width={120} height={HEIGHT} aria-hidden="true" className="hidden lg:block">
-        {menu.map((m, i) => {
-          if (!rows.includes(m)) return null;
+        {services.map((s, i) => {
+          if (!order.includes(s.id)) return null;
           const y = ROW * i + ROW / 2;
           const mid = HEIGHT / 2;
-          return <Lines key={m.title} delay={0} paths={[`M8 ${y}C72 ${y} 48 ${mid} 120 ${mid + 0.01}`]} />;
+          return <Lines key={s.id} delay={0} paths={[`M8 ${y}C72 ${y} 48 ${mid} 120 ${mid + 0.01}`]} />;
         })}
       </svg>
 
-      <section id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 scroll-mt-24 flex flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[420px] lg:self-center">
-        <div className="-my-3 flex items-center justify-between">
-          <h2 className="font-mono text-[13px] text-muted">Your order</h2>
-        </div>
-        <ul className="mt-6 space-y-3 text-[18px] leading-7">
-          {rows.map((m) => (
-            <li key={m.title} className="rise">
-              {m.title}
-              {m.bundle && <span className="block text-[15px] leading-6 text-muted">{m.line}</span>}
+      <section id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 flex scroll-mt-24 flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[420px] lg:self-center">
+        <h2 className="font-mono text-[13px] text-muted">Your order</h2>
+        <ul className="mt-6 space-y-3 text-[17px] leading-7">
+          {order.map((id) => (
+            <li key={id} className={id === added ? "lit" : ""}>
+              {find(id).title}
+              {id === "website" && <span className="block text-[14px] leading-6 text-muted">{find(id).line}</span>}
             </li>
           ))}
-          {!rows.length && <li className="text-muted">Pick a service to start.</li>}
+          {!order.length && <li className="text-muted">Pick a service to start.</li>}
         </ul>
         <div className="mt-10 lg:mt-auto lg:pt-10" aria-live="polite">
-          {rows.length > 0 && (
+          {order.length > 0 && (
             <div className="border-t border-ink/10 pt-5">
               <p className="flex items-baseline justify-between gap-4">
                 <span className="text-[16px] text-muted">Total</span>
-                <span key={total} className="rise whitespace-nowrap text-[28px] tabular-nums tracking-[-0.01em] sm:text-[34px]">{total}</span>
+                <Count value={once} from={from} className="whitespace-nowrap text-[30px] tabular-nums tracking-[-0.01em] sm:text-[36px]" />
               </p>
-              {monthly > 0 && <p className="mt-1 text-right text-[15px] tabular-nums text-muted">+ {price(monthly)} a month</p>}
-              {halves && <p className="mt-1 text-right text-[15px] text-muted">Half now, half when it&apos;s completed</p>}
+              {atLaunch > 0 && <p className="mt-1 text-right text-[14px] tabular-nums text-muted">+ {price(atLaunch)} a month from launch</p>}
+              {hasWebsite && <p className="mt-1 text-right text-[14px] text-muted">Website: half now, half when it&apos;s completed</p>}
             </div>
           )}
         </div>
-        {rows.length > 0 && (
-          <>
-            <OrderButton name="your order" items={items} bundle={bundle} checkout={checkout} label={checkout && !request ? undefined : request ? "Request this" : "Order this"} primary className="mt-6 w-full" />
-          </>
+        {order.length > 0 && (
+          <Button href={startLink(...order)} arrow className="mt-6 w-full">
+            {checkout ? "Continue" : hasWebsite ? "Build my website" : "Order this"}
+          </Button>
         )}
       </section>
     </div>

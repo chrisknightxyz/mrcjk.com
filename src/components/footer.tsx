@@ -30,7 +30,8 @@ export function Footer() {
       links: [
         { label: "Work", href: "/work" },
         { label: "Services", href: "/services" },
-        { label: "AI for your business", href: "/ai" },
+        { label: "AI automation", href: "/ai" },
+        { label: "Retainer", href: "/retainer" },
         { label: "Pricing", href: "/pricing" },
         { label: "Build my website", href: "/start" },
         { label: "Log in", href: "/login" },

@@ -5,12 +5,16 @@ Next.js 15 site for Chris Knight's web design business, for businesses in the US
 - Prices, services and copy: `src/content/site.ts`. US English. Keep copy short and plain.
 - One wording for everyone: name the US, UK and Canada, never by location.
 - US dollars only, for every visitor: prices, requests, payments and links. The server ignores any currency a browser sends. Pages render per request (`dynamic` in `layout.tsx`), so switching payment on or off shows at once.
+- What is sold: `services` in `site.ts`. A website (from $1,495); with it, the 24-hour rush ($299) and hosting ($99 a month from launch), neither ever ticked for the customer; SEO and AEO or a Google Business Profile for a site they already have; AI automation (from $1,495, agreed on a call at `/ai`); the retainer ($2,995 a month, `/retainer`). `src/lib/basket.ts` works out what is due when.
+- Ordering: `/start` (`funnel.tsx`, links like `/start?pick=website,rush`): email, options, then Stripe, or a request to Chris while payment is off. One id follows an order from the first email to the last payment. The email is saved first (`api/lead`), and failing there never stops an order. The brief comes after paying, on a private link (`/brief`).
+- One rush a day and three retainers at a time: `limits` in `site.ts`, counted in `src/lib/places.ts`. Never show a count or a timer that isn't real.
+- Reminders to customers (`src/lib/leads.ts`) are off unless `REMINDERS_ENABLED=true`. One each, with a link to stop.
 - Enquiries: `src/app/api/enquiry` saves, emails Chris, then confirms to the visitor (`src/lib/enquiries.ts`). It only says "sent" if the enquiry was saved or emailed. `/api/cron/enquiries` retries failed emails.
-- Payments: `src/app/api/checkout` and `src/app/api/stripe/webhook`. Off unless `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `CHECKOUT_ENABLED=true` are all set. A website (`half: true`) is paid half to start and half when it's completed; hosting and package monthly fees start at launch. `src/lib/basket.ts` works out what is due today. Services marked `request: true` are agreed first, then paid.
+- Payments: `src/app/api/checkout` and `src/app/api/stripe/webhook`. Off unless the store is set up and `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `CHECKOUT_ENABLED=true` are all set. A website is paid half to start and half when it's completed; the rush in full at the start.
 - What's left of a website: the "paid" email holds signed links for the second half and the hosting. Work agreed first gets its links from `/quote`, in the email about the request (`src/lib/pay-link.ts`). Links need payment on and the store set up, so nothing is paid twice.
 - Customer login: `/login` goes to Stripe's customer portal (`src/lib/portal.ts`), switched on in Stripe. Each order stays one Stripe customer, so all its invoices are there.
-- Prices already include card fees; never add a fee on top. The short menu is `menu` in `site.ts`; a row's price comes from its services.
-- "24 hours" always means the homepage draft, counted from the first payment. Example screens stay labelled "Example".
+- Prices already include card fees; never add a fee on top.
+- "24 hours" means the homepage draft, counted from the first payment. Only with the rush does it mean a first version of every page, counted from payment and a finished brief. It never means a finished site. Example screens stay labelled "Example".
 - The share image is `public/og.jpg`. After changing `src/app/og/route.tsx`, open `/og` and save it as a JPEG under 300KB.
 
 Settings are named in `src/lib/`. Never commit their values. `/api/health` says whether enquiries can get through.
@@ -32,7 +36,9 @@ The tokens are the source of truth: colors in `src/app/globals.css`, shadows and
 - Client logos open with "I've made work for the world's biggest brands. Now it's your turn." It means past work, never a current partnership.
 - Logos: `public/logos`, each brand's current mark, uncropped and in its own colors. They show what a service uses or covers.
 - Looping pictures: `moving.tsx` plays the Design, SEO and AEO cards while on screen, with a pause button. Each rests on a complete frame when paused.
-- WhatsApp: `whatsapp.tsx`, bottom right on every page. It hides while a main button (`data-main`) is under it, and on the way down a phone page.
+- WhatsApp: `whatsapp.tsx`, bottom right on every page. It hides while a main button or picture (`data-main`) is under it, and on the way down a phone page.
+- Prices that change count to the new amount in 400ms (`count.tsx`), and the line just added lights up. `/services` shows the three main services as cards with a finished picture each (`service-cards.tsx`, `service-scenes.tsx`): real words, never empty shapes.
+- On a phone the order box comes straight after the choices. The brief shows its four required questions and folds the rest.
 - Footer: "Ask AI about Chris Knight" shows its question. Gemini's and Copilot's links can't carry one, so it is copied to paste.
 - Moving picture: `src/components/flow.tsx`, "searches in, customers out". Lines draw from what customers ask, into a website, out to calls and orders. It never leaves the page's sides and has a pause button.
 - Buttons: `src/components/button.tsx`. Pills, 44px tall; one primary per section, grey secondary. Two together go one per row, same width. The phone's top bar is only the wordmark and the menu.

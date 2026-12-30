@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter_Tight } from "next/font/google";
+import { Arrived } from "@/components/arrived";
 import { CalModal } from "@/components/cal-modal";
 import { Stats } from "@/components/stats";
-import { StartModal } from "@/components/start-modal";
 import { contact, site } from "@/content/site";
 import { WhatsApp } from "@/components/whatsapp";
-import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
 // One grotesque for everything. Headings and text share the file; only the size changes.
@@ -35,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <noscript>
           <p className="bg-stone px-5 py-3 text-center text-[15px]">
-            The request form needs JavaScript, which is off in your browser. Email me at{" "}
+            Ordering needs JavaScript, which is off in your browser. Email me at{" "}
             <a href={`mailto:${site.email}`} className="underline">
               {site.email}
             </a>{" "}
@@ -47,8 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </p>
         </noscript>
         {children}
-        {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
-        <StartModal checkout={checkoutOn()} />
+        <Arrived />
+        {/* The booking calendar, which every page can open. */}
         <CalModal />
         <WhatsApp />
         {/* Visit counts with no cookies, once switched on in Vercel and here (NEXT_PUBLIC_ANALYTICS=on). */}

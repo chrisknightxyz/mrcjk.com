@@ -49,7 +49,7 @@ export function fakes() {
       s.checkouts.push(form);
       const made = `cs_test_made${String(s.checkouts.length).padStart(10, "0")}`;
       const amount = Object.keys(form).filter((k) => k.endsWith("[unit_amount]")).reduce((n, k) => n + Number(form[k]), 0);
-      s.sessions.set(made, { id: made, status: "open", payment_status: "unpaid", amount_total: amount, currency: form["line_items[0][price_data][currency]"], url: `https://checkout.stripe.com/c/pay/${made}`, metadata: { pay: form["metadata[pay]"] } });
+      s.sessions.set(made, { id: made, status: "open", payment_status: "unpaid", amount_total: amount, currency: form["line_items[0][price_data][currency]"], url: `https://checkout.stripe.com/c/pay/${made}`, metadata: Object.fromEntries(Object.entries(form).flatMap(([k, v]) => (k.startsWith("metadata[") ? [[k.slice(9, -1), v]] : []))) });
       if (once) s.once.set(once, made);
       return [200, s.sessions.get(made)];
     }
