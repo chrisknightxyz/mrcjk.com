@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause } from "@/components/flow";
 import { Marks } from "@/components/logos";
-import { Bouquet, jobs } from "@/components/shop-scenes";
+import { Carried, jobs } from "@/components/shop-scenes";
 
 const SECONDS = 6;
 
@@ -56,10 +56,9 @@ export function RetainerMonth() {
   };
 
   const job = jobs[active];
-  const [x, y, size, turn] = job.at;
-  // A new picture opens from where the bouquet was standing.
-  const [fromX, fromY, fromSize] = jobs[last ?? active].at;
-  const bloom = `${((fromX + 235 * fromSize) / 640) * 100}% ${((fromY + 200 * fromSize) / 640) * 100}%`;
+  // A new picture opens from where the bouquet, or the rose, was.
+  const { at: [x, y, size], rose } = jobs[last ?? active];
+  const bloom = rose ? `${rose[0] + rose[2] / 2}px ${rose[1] + rose[2] / 2}px` : `${x + 190 * size}px ${y + 220 * size}px`;
 
   return (
     <div ref={box} className="mt-10 lg:mt-14">
@@ -71,20 +70,21 @@ export function RetainerMonth() {
         </span>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(58%,740px))] lg:gap-10">
-        <div data-main role="img" aria-label={`Example: day ${job.day}, ${job.got}`} className="relative aspect-square w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size] lg:order-last">
+        <div data-main role="img" style={{ overflowAnchor: "none" }} aria-label={`Example: day ${job.day}, ${job.got}`} className="relative aspect-square w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size] lg:order-last">
           <div aria-hidden="true" className="absolute left-0 top-0 h-[640px] w-[640px] origin-top-left overflow-hidden [transform:scale(tan(atan2(100cqw,640px)))]">
-            {[last, active].map((i, layer) =>
-              i === null ? null : (
-                <div key={i} className={`absolute inset-0 ${layer && last !== null ? "bloom" : ""}`} style={{ background: jobs[i].ground, "--from": bloom } as React.CSSProperties}>
-                  {jobs[i].behind}
-                </div>
-              ),
+            {/* The last picture stays, words and all, until the new one has opened over it. */}
+            {last !== null && (
+              <div key={last} className="settled absolute inset-0 isolate" style={{ background: jobs[last].ground }}>
+                {jobs[last].behind}
+                {jobs[last].front}
+              </div>
             )}
-            <div key={`front-${active}`} className="absolute inset-0 z-10">
-              {job.front}
+            <div key={`ground-${active}`} className={`absolute inset-0 isolate ${last !== null ? "bloom" : ""}`} style={{ background: job.ground, "--from": bloom } as React.CSSProperties}>
+              {job.behind}
             </div>
-            <div className="carry absolute left-0 top-0 z-[5] w-[470px] origin-top-left drop-shadow-[18px_26px_22px_rgb(40_5_18/0.35)]" style={{ transform: `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size})` }}>
-              <Bouquet sizes="(min-width: 1024px) 600px, 90vw" />
+            <Carried job={job} sizes="(min-width: 1024px) 600px, 90vw" />
+            <div key={`front-${active}`} className="absolute inset-0 z-10" style={{ "--late": last === null ? "0ms" : "420ms" } as React.CSSProperties}>
+              {job.front}
             </div>
           </div>
         </div>

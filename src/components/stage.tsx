@@ -5,7 +5,7 @@ import { Reveal } from "@/components/reveal";
 export function Stage({ plain, label, height = 640, ground, className = "", children }: { plain?: boolean; label: string; height?: number; ground: string; className?: string; children: React.ReactNode }) {
   return (
     <Reveal data-main="" className={`w-full ${className}`}>
-      <div role="img" aria-label={`Example: ${label}`} className="group/stage relative w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size]" style={{ aspectRatio: `640 / ${height}` }}>
+      <div data-stage="" role="img" aria-label={`Example: ${label}`} className="group/stage relative w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size]" style={{ aspectRatio: `640 / ${height}` }}>
         <div aria-hidden="true" className="absolute left-0 top-0 w-[640px] origin-top-left overflow-hidden [transform:scale(tan(atan2(100cqw,640px)))]" style={{ height, background: ground }}>
           {children}
         </div>
@@ -15,9 +15,10 @@ export function Stage({ plain, label, height = 640, ground, className = "", chil
   );
 }
 
-// One part of a picture, arriving in turn.
-export const In = ({ i = 0, className = "", children, style }: { i?: number; className?: string; children?: React.ReactNode; style?: React.CSSProperties }) => (
-  <div className={`arrive absolute ${className}`} style={{ ...style, animationDelay: `${200 + i * 130}ms` }}>
+// One part of a picture, arriving in turn. `at` is when it happens again, in seconds, each time the picture tells its story
+// (turns.tsx): it appears, or lands like a stamp, or is typed.
+export const In = ({ i = 0, at, how = "act", className = "", children, style }: { i?: number; at?: number; how?: "act" | "land" | "typed"; className?: string; children?: React.ReactNode; style?: React.CSSProperties }) => (
+  <div className={`arrive absolute ${at === undefined ? "" : how} ${className}`} style={{ ...style, animationDelay: `calc(var(--late, 0ms) + ${160 + i * 90}ms), ${at ?? 0}s` }}>
     {children}
   </div>
 );
