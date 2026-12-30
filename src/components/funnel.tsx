@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { forgetOrder, keepOrder, keptOrder, type Order } from "@/lib/kept-order";
+import { Count } from "@/components/count";
 import { Tick, WRAP } from "@/components/ui";
 import { contact, mailto, quoted, refunds, retainerIncludes, services, site, websiteIncludes, type ServiceId } from "@/content/site";
 import { find, lines, priceLabel, tidy, totals } from "@/lib/basket";
@@ -27,6 +28,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [blank, setBlank] = useState("");
+  const [added, setAdded] = useState<ServiceId>();
   const busy = useRef(false);
   const top = useRef<HTMLElement | null>(null);
   const at = (el: HTMLElement | null) => void (top.current = el);
@@ -161,7 +163,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         <div className="rise">
           <p className="font-mono text-[13px] text-muted">Step 1 of 3</p>
           <h1 tabIndex={-1} className={`${H1} mt-4`}>
-            {website ? "Let's build your website" : "Start your order"} <span className="block text-muted">Where do I send it?</span>
+            {website ? "Let's build your website" : "Start your order"} <span className="block text-muted">{website ? "Start with your email" : "Email first"}</span>
           </h1>
           <form onSubmit={giveEmail} noValidate className="mt-8 max-w-md">
             <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={200} value={order.email} onChange={(e) => set({ email: e.target.value })} error={errors.email} />
@@ -187,13 +189,13 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   const words = refundsFor(order.picks);
 
   return (
-    <form ref={at} onSubmit={finish} noValidate className={`${WRAP} grid items-start gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16 lg:pt-20`}>
+    <form ref={at} onSubmit={finish} noValidate className={`${WRAP} grid items-start gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8 lg:pt-20`}>
       <div className="rise">
         <p className="font-mono text-[13px] text-muted">Step 2 of 3</p>
         <h1 tabIndex={-1} className={`${H1} mt-4`}>
           Your {place} <span className="block text-muted">{website ? "Two quick choices" : "Check it over"}</span>
         </h1>
-        <p className="mt-4 text-[15px] text-muted">
+        <p className="mt-4 text-[16px] text-muted">
           For <span className="break-all text-ink">{order.email}</span>{" "}
           <button type="button" onClick={() => set({ step: "email" })} className="inline-flex min-h-11 items-center px-1 underline underline-offset-4 hover:text-ink">
             Change
@@ -206,19 +208,22 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               <h2 className="text-[20px] leading-7">How fast?</h2>
               <p className="mt-1 text-[16px] leading-6 text-muted">Your homepage draft always comes within 24 hours of paying.</p>
               {rushOpen ? (
-                <button type="button" data-main role="switch" name="rush" aria-checked={order.picks.includes("rush")} onClick={() => set({ picks: pick("rush", !order.picks.includes("rush")) })} className={`mt-4 flex w-full items-start gap-4 rounded-xl p-5 text-left ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-stone ring-ink" : "ring-ink/20 hover:ring-ink/50"}`}>
+                <button type="button" data-main role="switch" name="rush" aria-checked={order.picks.includes("rush")} onClick={() => {
+                    setAdded("rush");
+                    set({ picks: pick("rush", !order.picks.includes("rush")) });
+                  }} className={`mt-4 flex w-full items-start gap-4 rounded-xl p-5 text-left ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-stone ring-ink" : "ring-ink/20 hover:ring-ink/50"}`}>
                   <span aria-hidden="true" className={`mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-ink ring-ink" : "bg-surface ring-ink/40"}`}>
                     <span className={`h-5 w-5 rounded-full transition ${order.picks.includes("rush") ? "translate-x-5 bg-canvas" : "bg-ink/60"}`} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap justify-between gap-x-4 text-[18px] leading-6">
+                    <span className="flex flex-wrap justify-between gap-x-4 text-[17px] leading-6">
                       Every page in 24 hours <span className="tabular-nums">+ {price(quoted.rush)}</span>
                     </span>
-                    <span className="mt-1 block text-[15px] leading-6 text-muted">A first version of the whole site, not just the homepage. The clock starts when you&apos;ve paid and finished your brief. {refunds.rush}</span>
+                    <span className="mt-1 block text-[14px] leading-6 text-muted">A first version of the whole site, not just the homepage. The clock starts when you&apos;ve paid and finished your brief. {refunds.rush}</span>
                   </span>
                 </button>
               ) : (
-                <p className="mt-4 rounded-xl bg-stone p-4 text-[15px] leading-6 text-body">I take one 24-hour rush a day, and today&apos;s is gone.</p>
+                <p className="mt-4 rounded-xl bg-stone p-4 text-[16px] leading-6 text-body">I take one 24-hour rush a day, and today&apos;s is gone.</p>
               )}
             </section>
             <fieldset className="mt-8 border-t border-ink/10 pt-6" aria-describedby={errors.hosting ? "hosting-error" : undefined}>
@@ -229,43 +234,34 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
                   [false, "I'll host it myself", "Nothing monthly", "You get the finished site to put where you like."],
                 ] as const).map(([value, title, cost, line]) => (
                   <label key={title} data-main className={`flex cursor-pointer items-start gap-4 rounded-xl p-5 ring-1 ring-inset transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${order.hosting === value ? "bg-stone ring-ink" : errors.hosting ? "ring-danger" : "ring-ink/20 hover:ring-ink/50"}`}>
-                    <input type="radio" name="hosting" checked={order.hosting === value} onChange={() => set({ hosting: value, picks: pick("hosting", value) })} className="mt-1 h-5 w-5 shrink-0 accent-ink outline-none" />
+                    <input type="radio" name="hosting" checked={order.hosting === value} onChange={() => {
+                        setAdded("hosting");
+                        set({ hosting: value, picks: pick("hosting", value) });
+                      }} className="mt-1 h-5 w-5 shrink-0 accent-ink outline-none" />
                     <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap justify-between gap-x-4 text-[18px] leading-6">
+                      <span className="flex flex-wrap justify-between gap-x-4 text-[17px] leading-6">
                         {title} <span className="tabular-nums">{cost}</span>
                       </span>
-                      <span className="mt-1 block text-[15px] leading-6 text-muted">{line}</span>
+                      <span className="mt-1 block text-[14px] leading-6 text-muted">{line}</span>
                     </span>
                   </label>
                 ))}
               </div>
               {errors.hosting && (
-                <p id="hosting-error" role="alert" className="mt-3 text-[15px] text-danger">
+                <p id="hosting-error" role="alert" className="mt-3 text-[16px] text-danger">
                   {errors.hosting}
                 </p>
               )}
             </fieldset>
           </>
         )}
-        {(website || order.picks[0] === "retainer") && (
-          <section className="mt-8 border-t border-ink/10 pt-6">
-            <h2 className="text-[20px] leading-7">What you get</h2>
-            <ul className="mt-4 grid gap-x-8 gap-y-3 text-[16px] leading-6 text-body sm:grid-cols-2">
-              {(website ? websiteIncludes : retainerIncludes).map((x) => (
-                <li key={x} className="flex gap-3">
-                  <Tick /> {x}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
 
-      <section aria-label="Your order" className="dark rounded-xl bg-stone p-6 text-ink sm:p-8 lg:sticky lg:top-24">
+      <section aria-label="Your order" className="dark rounded-xl bg-stone p-6 text-ink sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 className="font-mono text-[13px] text-muted">Your order</h2>
         <ul className="mt-5 space-y-2.5 text-[16px] leading-6">
           {lines(order.picks).map((l) => (
-            <li key={l.id} className="flex justify-between gap-4">
+            <li key={l.id} className={`flex justify-between gap-4 ${l.id === added ? "lit" : ""}`}>
               <span>{l.name}</span>
               <span className="whitespace-nowrap tabular-nums">
                 {price(l.amount)}
@@ -277,7 +273,9 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         <dl aria-live="polite" className="mt-6 border-t border-ink/10 pt-5 text-[16px] leading-6">
           <div className="flex items-baseline justify-between gap-4">
             <dt>{checkout ? "Due today" : "To start"}</dt>
-            <dd className="whitespace-nowrap text-[30px] leading-9 tracking-[-0.02em] tabular-nums">{price(t.today)}</dd>
+            <dd className="whitespace-nowrap text-[30px] leading-9 tracking-[-0.02em] tabular-nums">
+              <Count value={t.today} />
+            </dd>
           </div>
           {[
             [t.later, "When it's completed", ""],
@@ -304,12 +302,12 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
           </div>
         )}
         {errors.rush && (
-          <p role="alert" className="mt-6 rounded-xl bg-surface p-4 text-[15px] leading-6">
+          <p role="alert" className="mt-6 rounded-xl bg-surface p-4 text-[16px] leading-6">
             {errors.rush}
           </p>
         )}
         {failed && (
-          <div role="alert" className="mt-6 rounded-xl bg-surface p-4 text-[15px] leading-6">
+          <div role="alert" className="mt-6 rounded-xl bg-surface p-4 text-[16px] leading-6">
             <p>{checkout ? "Payment didn't open, and nothing was taken. Try again, or send it to me." : status === "busy" ? "That's a few in a row, so this one wasn't sent. Send it to me directly." : "That didn't send, so I haven't got your order yet. Try again, or send it to me directly."}</p>
             <p className="mt-2 flex flex-wrap gap-x-5">
               <a href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -329,6 +327,19 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
           {t.monthly ? `Renews every month until you cancel: log in or email ${site.email}.` : ""}
         </p>
       </section>
+
+      {(website || order.picks[0] === "retainer") && (
+        <section className="border-t border-ink/10 pt-6">
+          <h2 className="text-[20px] leading-7">What you get</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-3 text-[16px] leading-6 text-body sm:grid-cols-2">
+            {(website ? websiteIncludes : retainerIncludes).map((x) => (
+              <li key={x} className="flex gap-3">
+                <Tick /> {x}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </form>
   );
 }
@@ -347,10 +358,10 @@ function Offer({ picks }: { picks: ServiceId[] }) {
           .map((s) => (
             <li key={s.id}>
               <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <span className={s.add ? "text-[18px]" : "text-[24px] leading-8"}>{s.title}</span>
-                <span className={`tabular-nums ${s.add ? "text-[18px]" : "text-[24px] leading-8"}`}>{priceLabel(s)}</span>
+                <span className={s.add ? "text-[17px]" : "text-[24px] leading-8"}>{s.title}</span>
+                <span className={`tabular-nums ${s.add ? "text-[17px]" : "text-[24px] leading-8"}`}>{priceLabel(s)}</span>
               </span>
-              <span className="mt-1 block text-[15px] leading-6 text-muted">{s.half ? "Half now, half when it's completed" : s.line}</span>
+              <span className="mt-1 block text-[14px] leading-6 text-muted">{s.half ? "Half now, half when it's completed" : s.line}</span>
             </li>
           ))}
       </ul>
@@ -371,7 +382,7 @@ export function Field({ label, error, hint, name, ...props }: { label: string; e
   const notes = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ");
   return (
     <div>
-      <label htmlFor={name} className="text-[15px]">
+      <label htmlFor={name} className="text-[16px]">
         {label}
       </label>
       {hint && (

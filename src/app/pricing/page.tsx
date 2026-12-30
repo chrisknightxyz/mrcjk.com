@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { PayLine } from "@/components/pay-line";
-import { Drawing } from "@/components/scenes";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
-import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsIn, quoted, refunds, services, servicesFaq, steps, websiteIncludes } from "@/content/site";
+import { Close, Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
+import { contact, faqsIn, quoted, refunds, services, servicesFaq, websiteIncludes } from "@/content/site";
 import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";
 import { faqJsonLd, pageMeta } from "@/lib/meta";
@@ -87,11 +86,6 @@ export default async function PricingPage() {
                 ))}
             </div>
           </div>
-        </section>
-
-        <section id="how-it-works" className={`${WRAP} ${GAP}`}>
-          <Head title="Your homepage in 24 hours" sub="Then the rest, page by page" center />
-          <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
         </section>
 
         <section id="single" className={`${WRAP} ${GAP}`}>

@@ -37,7 +37,7 @@ export default async function BriefPage({ params }: { params: Promise<{ token: s
           </PageTop>
         ) : (
           <>
-            <PageTop eyebrow="Step 3 of 3" title="Your brief" sub="About five minutes" />
+            <PageTop eyebrow={<span className="font-mono text-[13px]">Step 3 of 3</span>} title="Your brief" sub="About five minutes" />
             <p className={`${WRAP} mt-6 text-[16px] leading-6 text-muted`}>{brief.rush ? "Your 24 hours start when you send this." : "Your homepage draft comes within 24 hours of paying. The sooner this arrives, the better it will be."}</p>
             <div className={`${WRAP} mt-10`}>
               <BriefForm token={token} id={brief.id} rush={brief.rush} />

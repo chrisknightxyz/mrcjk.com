@@ -128,6 +128,25 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
 });
 
+test("the total counts to its new amount, and lands on it", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "no-preference" })).newPage();
+  await page.goto("/");
+  const order = page.getByRole("region", { name: "Your order" });
+  const total = order.getByText(/^From \$/);
+  await total.evaluate((el) => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    new MutationObserver(() => seen.push(el.textContent!)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(total).toHaveText("From $1,794");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.map((t) => Number(t.replace(/\D/g, ""))));
+  expect(seen.some((n) => n > 1495 && n < 1794)).toBe(true);
+  expect(Math.max(...seen)).toBeLessThanOrEqual(1794);
+  await expect(order.locator("[aria-busy]")).toHaveCount(0);
+});
+
 test("on a phone the stack is swiped and the running total follows the list", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })).newPage();
   await page.goto("/");

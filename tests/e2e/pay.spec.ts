@@ -101,13 +101,18 @@ test("a website order runs from the email to the brief, the second half and the 
   await expect(page.getByText("The other half, $747.50 USD, is due when it's completed.")).toBeVisible();
   await page.getByRole("link", { name: "Fill in your brief" }).click();
   await expect(page.getByText("Your 24 hours start when you send this.")).toBeVisible();
+  await expect(page.getByLabel("Your website now")).toBeHidden();
   await page.getByRole("button", { name: "Send my brief" }).click();
   await expect(page.getByLabel("What's your business called?")).toBeFocused();
   await page.getByLabel("What's your business called?").fill("Dale & Sons");
   await page.getByLabel("What do you do, and where?").fill("Plumbing in Austin");
   await page.getByLabel("Which pages do you need?").fill("Home, Contact");
-  // What's typed survives a refresh.
+  await page.getByText("Add more (optional)").click();
+  await page.getByLabel("Your website now").fill("dalesplumbing.example");
+  // What's typed survives a refresh, and stays in view.
   await page.reload();
+  await expect(page.getByLabel("Your website now")).toHaveValue("dalesplumbing.example");
+  await expect(page.getByLabel("Your website now")).toBeVisible();
   await expect(page.getByLabel("What do you do, and where?")).toHaveValue("Plumbing in Austin");
   await page.getByRole("radio", { name: "Call me" }).check();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

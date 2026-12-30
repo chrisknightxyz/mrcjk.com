@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { IntegrationTabs } from "@/components/integration-tabs";
+import { ServiceCards } from "@/components/service-cards";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, PageTop, WRAP } from "@/components/ui";
@@ -33,7 +34,7 @@ export default async function ServicesPage() {
         </PageTop>
         <div className={WRAP}>
           <h2 className="sr-only">The menu</h2>
-          <ServiceMenu ids={["website", "automation", "retainer"]} className="mt-14 lg:mt-20" />
+          <ServiceCards />
         </div>
 
         <section id="search" className={`${WRAP} ${GAP}`}>

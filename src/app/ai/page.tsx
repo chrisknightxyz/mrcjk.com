@@ -49,8 +49,8 @@ export default async function AiPage() {
             Book a 15-minute call
           </Button>
         </PageTop>
-        <div className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
-          <Flow sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
+        <div data-main className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
+          <Flow settled sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
         </div>
 
         <section id="book" className={`${WRAP} ${GAP} scroll-mt-0`}>

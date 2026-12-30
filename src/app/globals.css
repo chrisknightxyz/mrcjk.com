@@ -107,6 +107,15 @@ summary::-webkit-details-marker {
   .draw :is(path, circle, rect):not(.still) { stroke-dashoffset: 0; animation: none !important; }
 }
 
+/* The line of an order that was just added lights up, then settles. */
+@keyframes lit {
+  from { background: rgb(var(--ink) / 0.14); box-shadow: 0 0 0 6px rgb(var(--ink) / 0.14); }
+}
+.lit { border-radius: 2px; animation: lit 0.7s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .lit { animation: none; }
+}
+
 /* The moving picture (components/flow.tsx): lines draw, a pulse runs along each, the wireframe fills in. */
 @keyframes pulse-along {
   0% { stroke-dashoffset: 0.06; opacity: 0; }
@@ -129,6 +138,9 @@ summary::-webkit-details-marker {
 .flow-pulse { stroke-dasharray: 0.06 2; stroke-dashoffset: 0.06; opacity: 0; animation: pulse-along 4.4s ease-in-out infinite; }
 .wire { animation: appear 0.6s ease 1.9s reverse both; }
 .fill-in { animation: appear 0.9s ease 1.6s both; }
+.flow-settled .flow-line { stroke-dashoffset: 0; animation: none; }
+.flow-settled .wire { display: none; }
+.flow-settled :is(.fill-in, .rise) { animation: none; }
 .flow-paused .flow-pulse { animation: none; }
 .flow-paused .glint::after { animation-play-state: paused; }
 /* A rule that draws itself from the left once it's in view. */

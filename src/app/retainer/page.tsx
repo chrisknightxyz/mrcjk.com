@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
+import { RequestToDone } from "@/components/service-scenes";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, PageTop, Tick, WRAP } from "@/components/ui";
 import { contact, faqsIn, limits, quoted, refunds, retainerIncludes, retainerWork, services } from "@/content/site";
@@ -48,6 +49,9 @@ export default async function RetainerPage() {
           {call}
         </PageTop>
         <p className={`${WRAP} mt-6 text-[16px] leading-6 text-muted`}>{full ? "All places are taken right now. Book a call and I'll tell you when one opens." : `I take ${limits.retainer} retainer clients at a time.`}</p>
+        <div data-main className={`${WRAP} rise mt-12 [animation-delay:240ms] lg:mt-16`}>
+          <RequestToDone />
+        </div>
 
         <section className={`${WRAP} ${GAP}`}>
           <Head title="Ask for anything" sub="One request at a time" />

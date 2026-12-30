@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 
-// Chat with Chris on WhatsApp, bottom right on every page. It steps aside while a main button, or whatever the keyboard is on, is under it.
+// Chat with Chris on WhatsApp, bottom right on every page. It steps aside while a main button or picture (`data-main`), or whatever the keyboard is on, is under it.
 export function WhatsApp() {
   const ref = useRef<HTMLAnchorElement>(null);
   const [aside, setAside] = useState(false);

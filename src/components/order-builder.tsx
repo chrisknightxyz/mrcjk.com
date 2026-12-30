@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { Count } from "@/components/count";
 import { Lines } from "@/components/flow";
 import { Marks } from "@/components/logos";
 import { Tick } from "@/components/ui";
@@ -17,17 +18,20 @@ const HEIGHT = ROW * services.length;
 // Order from the menu: pick services on the left, and a line runs from each into the order on the right.
 export function OrderBuilder({ checkout }: { checkout: boolean }) {
   const [picked, setPicked] = useState<ServiceId[]>(["website"]);
+  const [added, setAdded] = useState<ServiceId>();
   const hasWebsite = picked.includes("website");
   const order = tidy(picked);
   const { once, atLaunch } = totals(order);
-  const total = (order.some((id) => find(id).from) ? "From " : "") + price(once);
+  const from = order.some((id) => find(id).from) ? "From " : "";
 
   // The rush and the hosting go with a website: picking one adds it, and dropping the website drops them.
-  const toggle = (s: Service) =>
+  const toggle = (s: Service) => {
+    setAdded(s.id);
     setPicked((p) => {
       if (!p.includes(s.id)) return s.add && !p.includes("website") ? [...p, "website", s.id] : [...p, s.id];
       return p.filter((id) => id !== s.id && !(s.id === "website" && find(id).add));
     });
+  };
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_120px_400px]">
@@ -41,15 +45,15 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             const words = (
               <>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[18px] leading-6 sm:text-[20px] sm:leading-7">{s.title}</span>
-                  <span className="hidden text-[15px] leading-5 text-muted sm:block">{included ? "Part of every new website." : s.line}</span>
+                  <span className="block text-[17px] leading-6 sm:text-[20px] sm:leading-7">{s.title}</span>
+                  <span className="hidden text-[14px] leading-5 text-muted sm:block">{included ? "Part of every new website." : s.line}</span>
                   {s.logos.length > 0 && (
                     <span className="mt-2.5 flex flex-wrap items-center gap-2.5">
                       <Marks ids={s.logos} className="h-[18px] w-[18px]" />
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[18px]">
+                <span className="shrink-0 text-right text-[16px] leading-6 tabular-nums sm:text-[17px]">
                   {included ? (
                     <span className="text-muted">Included</span>
                   ) : s.monthly !== undefined ? (
@@ -92,7 +96,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
         {order.length > 0 && (
           <a href="#order" aria-hidden="true" tabIndex={-1} className="dark sticky bottom-4 -mb-24 mr-[76px] mt-8 flex h-16 items-center justify-between rounded-xl bg-surface px-5 text-ink shadow-[0_10px_40px_rgb(0_0_0/0.5)] lg:hidden">
             <span className="text-[16px] text-muted">Total</span>
-            <span className="text-[22px] tabular-nums tracking-[-0.01em]">{total}</span>
+            <Count value={once} from={from} className="text-[20px] tabular-nums tracking-[-0.01em]" />
           </a>
         )}
       </div>
@@ -108,11 +112,11 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
 
       <section id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 flex scroll-mt-24 flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[420px] lg:self-center">
         <h2 className="font-mono text-[13px] text-muted">Your order</h2>
-        <ul className="mt-6 space-y-3 text-[18px] leading-7">
+        <ul className="mt-6 space-y-3 text-[17px] leading-7">
           {order.map((id) => (
-            <li key={id} className="rise">
+            <li key={id} className={id === added ? "lit" : ""}>
               {find(id).title}
-              {id === "website" && <span className="block text-[15px] leading-6 text-muted">{find(id).line}</span>}
+              {id === "website" && <span className="block text-[14px] leading-6 text-muted">{find(id).line}</span>}
             </li>
           ))}
           {!order.length && <li className="text-muted">Pick a service to start.</li>}
@@ -122,12 +126,10 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             <div className="border-t border-ink/10 pt-5">
               <p className="flex items-baseline justify-between gap-4">
                 <span className="text-[16px] text-muted">Total</span>
-                <span key={total} className="rise whitespace-nowrap text-[28px] tabular-nums tracking-[-0.01em] sm:text-[34px]">
-                  {total}
-                </span>
+                <Count value={once} from={from} className="whitespace-nowrap text-[30px] tabular-nums tracking-[-0.01em] sm:text-[36px]" />
               </p>
-              {atLaunch > 0 && <p className="mt-1 text-right text-[15px] tabular-nums text-muted">+ {price(atLaunch)} a month from launch</p>}
-              {hasWebsite && <p className="mt-1 text-right text-[15px] text-muted">Website: half now, half when it&apos;s completed</p>}
+              {atLaunch > 0 && <p className="mt-1 text-right text-[14px] tabular-nums text-muted">+ {price(atLaunch)} a month from launch</p>}
+              {hasWebsite && <p className="mt-1 text-right text-[14px] text-muted">Website: half now, half when it&apos;s completed</p>}
             </div>
           )}
         </div>
