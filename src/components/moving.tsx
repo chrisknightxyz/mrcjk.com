@@ -17,7 +17,7 @@ export function Moving({ children, className = "" }: { children: React.ReactNode
   }, []);
 
   return (
-    <div ref={ref} data-playing={playing && seen ? "" : undefined} className={className}>
+    <div ref={ref} data-moving data-playing={playing && seen ? "" : undefined} className={className}>
       <div className="mb-2 flex items-center justify-end gap-1 text-[13px] text-muted">
         Example
         <Pause playing={playing} onChange={setPlaying} what="the pictures" />

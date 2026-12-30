@@ -2,7 +2,9 @@ import { Reveal } from "@/components/reveal";
 import { Moving } from "@/components/moving";
 import { Flow } from "@/components/flow";
 import { ExampleShot } from "@/components/example-shot";
-import { AnswerScene, DesignScene, Drawing, SearchScene } from "@/components/scenes";
+import { Pull } from "@/components/pull";
+import { Receptionist } from "@/components/receptionist";
+import { AnswerScene, DesignScene, SearchScene } from "@/components/scenes";
 import { ConnectScene, DraftScene, LaunchScene, RequestScene } from "@/components/step-scenes";
 import { GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
 import { everyWebsite, picturedSteps } from "@/content/site";
@@ -14,9 +16,9 @@ const included = [
 ];
 
 const ai = [
-  { art: "calls", title: "Answer every call", line: "An AI receptionist, day and night." },
-  { art: "loop", title: "Clear the admin", line: "Estimates, invoices and follow-ups, done." },
-  { art: "network", title: "Connect it all", line: "One assistant across your business." },
+  { title: "Answer every call", line: "An AI receptionist, day and night." },
+  { title: "Clear the admin", line: "Estimates, invoices and follow-ups, done." },
+  { title: "Connect it all", line: "One assistant across your business." },
 ];
 
 // The three kinds of business in the moving picture.
@@ -65,12 +67,6 @@ export function HowItWorks() {
   );
 }
 
-const phones = [
-  ["beauty", "left-[5%] top-[26%]"],
-  ["hospitality", "left-[36%] top-[13%]"],
-  ["gyms-and-studios", "left-[67%] top-[26%]"],
-];
-
 // What a website does, as a moving picture, and what comes with it.
 export function Included() {
   return (
@@ -90,7 +86,7 @@ export function Included() {
         ))}
       </ul>
       </Moving>
-      <Reveal className="mt-16 grid overflow-hidden rounded-xl bg-gradient-to-br from-surface to-stone ring-1 ring-inset ring-ink/10 lg:mt-24 lg:grid-cols-[2fr_3fr]">
+      <Reveal className="mt-16 grid overflow-hidden rounded-xl bg-gradient-to-br from-surface to-stone ring-1 ring-inset ring-ink/10 lg:mt-24 lg:grid-cols-[2fr_5fr]">
         <div className="p-7 lg:p-12">
           <h3 className="text-[24px] leading-8 tracking-[-0.01em]">Every website includes</h3>
           <ul className="mt-6 grid gap-3.5 text-[16px] leading-6 text-body">
@@ -102,41 +98,33 @@ export function Included() {
             ))}
           </ul>
         </div>
-        {/* The same five things, seen on three phones. */}
-        <div data-main role="img" aria-label="Example: a salon, a hotel and a gym website on a phone" className="relative h-[300px] overflow-hidden lg:h-[440px]">
-          {phones.map(([name, place]) => (
-            <div key={name} className={`dark absolute w-[28%] rounded-[24px] bg-black p-1 shadow-[-1px_-1px_0_rgb(255_255_255/0.4),0_30px_60px_-10px_#000] lg:rounded-[34px] lg:p-1.5 ${place}`}>
-              <div className="aspect-[9/19] overflow-hidden rounded-[20px] lg:rounded-[28px]">
-                <ExampleShot name={name} phone sizes="(min-width: 1024px) 260px, 34vw" />
-              </div>
-            </div>
-          ))}
-          <span className="absolute right-4 top-4 text-[13px] text-muted">Example</span>
+        <div className="max-lg:px-5 max-lg:pb-7 lg:py-12 lg:pr-8">
+          <p className="mb-3 flex justify-between text-[14px] leading-5 text-muted">
+            Pull the edge
+            <span className="text-[13px]">Example</span>
+          </p>
+          <Pull />
         </div>
       </Reveal>
     </section>
   );
 }
 
-// The AI services, as three drawings between two hairlines.
+// The AI services: a receptionist to try, then the three things AI can do.
 export function AiBand() {
   return (
     <section id="ai" className={GAP}>
       <div className={WRAP}>
         <Head title="Let AI do the busywork" sub="You do the work that pays" link={<TextLink href="/ai">See AI services</TextLink>} />
       </div>
-      <div className="mt-12 border-y border-ink/10 lg:mt-16">
-        <ul className={`respond ${WRAP} grid md:grid-cols-3`}>
-          {ai.map((x, i) => (
-            <Reveal as="li" key={x.title} delay={i * 120} className="border-ink/10 max-md:border-b max-md:last:border-b-0 md:border-r md:first:border-l">
-              <span className="flex h-44 items-center justify-center md:h-[340px] md:border-b md:border-ink/10">
-                <Drawing name={x.art} className="h-28 text-ink md:h-36" />
-              </span>
-              <span className="block pb-10 md:p-6 lg:p-8">
-                <span className="block text-[24px] leading-8 tracking-[-0.01em]">{x.title}</span>
-                <span className="mt-1 block text-[16px] leading-6 text-muted">{x.line}</span>
-              </span>
-            </Reveal>
+      <div className={`${WRAP} mt-8 lg:mt-14`}>
+        <Receptionist />
+        <ul className="mt-8 grid gap-x-5 gap-y-5 md:grid-cols-3 lg:mt-10">
+          {ai.map((x) => (
+            <li key={x.title}>
+              <h3 className="text-[20px] leading-7">{x.title}</h3>
+              <p className="mt-1 text-[16px] leading-6 text-muted">{x.line}</p>
+            </li>
           ))}
         </ul>
       </div>

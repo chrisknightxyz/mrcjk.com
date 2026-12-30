@@ -1,3 +1,4 @@
+import { BookedWith } from "@/components/booked-with";
 import { Moving } from "@/components/moving";
 
 // The closing picture: customers' questions drift in the dark, then settle one by one into a booking.
@@ -28,14 +29,14 @@ export function Settle() {
           ))}
           <div className="booked absolute inset-0 bg-[radial-gradient(min(260px,50cqw)_200px_at_50%_50%,rgb(var(--ink)/0.13),transparent)]" />
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="booked flex w-max items-center gap-3.5 rounded-2xl bg-ink py-4 pl-4 pr-6 text-canvas">
-              <span className="flex size-10 items-center justify-center rounded-full bg-canvas text-ink">
+            <div className="booked flex w-max max-w-[min(420px,88cqw)] items-center gap-3.5 rounded-2xl bg-ink py-4 pl-4 pr-6 text-canvas">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-canvas text-ink">
                 <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m3 8.5 3.2 3L13 4.5" />
                 </svg>
               </span>
               <span className="text-[17px] leading-6">
-                Booked
+                <BookedWith />
                 <span className="block text-[14px] leading-5 opacity-70">Saturday, 10:30 AM</span>
               </span>
             </div>
