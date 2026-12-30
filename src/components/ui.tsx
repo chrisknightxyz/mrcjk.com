@@ -1,10 +1,11 @@
+import { Floor, type Tone } from "@/components/floor";
 import { Marks } from "@/components/logos";
 import { Reveal } from "@/components/reveal";
 import { contact } from "@/content/site";
 
 // The page system: open sections in one 1280px column. Each opens with a white line, then a grey one at the same size.
 export const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] lg:w-[calc(100%-6rem)]";
-export const HEAD = "text-balance text-[30px] leading-[38px] tracking-[-0.014em] sm:text-[36px] sm:leading-[45px]";
+export const HEAD = "text-balance text-[36px] leading-[41px] tracking-[-0.022em] sm:text-[44px] sm:leading-[49px] lg:text-[56px] lg:leading-[61px]";
 export const GAP = "pt-24 lg:pt-44";
 
 export function Head({ title, sub, link, center }: { title: React.ReactNode; sub: React.ReactNode; link?: React.ReactNode; center?: boolean }) {
@@ -24,7 +25,7 @@ export function PageTop({ eyebrow, title, sub, children }: { eyebrow: React.Reac
     <div className={`${WRAP} pt-12 lg:pt-20`}>
       <h1 className="rise">
         <span className="block text-[16px] text-muted">{eyebrow}</span>{" "}
-        <span className="mt-4 block text-balance text-[36px] leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">
+        <span className="mt-4 block text-balance text-[40px] leading-[45px] tracking-[-0.025em] sm:text-[56px] sm:leading-[61px] lg:text-[72px] lg:leading-[76px]">
           {title} <span className="block text-muted">{sub}</span>
         </span>
       </h1>
@@ -79,9 +80,10 @@ export function Steps({ items }: { items: { art: React.ReactNode; title: string;
 }
 
 // Five questions at most (`faqsOn` in site.ts), then a person to ask.
-export function Faq({ items }: { items: { q: string; a: string }[] }) {
+export function Faq({ items, tone = "paper" }: { items: { q: string; a: string }[]; tone?: Tone }) {
   return (
-    <section id="faq" className={`${WRAP} ${GAP} grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
+    <Floor id="faq" tone={tone}>
+    <div className={`${WRAP} grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
       <h2 className={HEAD}>
         Questions <span className="block text-muted">Straight answers</span>
       </h2>
@@ -105,6 +107,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
           </span>
         </a>
       </div>
-    </section>
+    </div>
+    </Floor>
   );
 }

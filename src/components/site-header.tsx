@@ -16,7 +16,7 @@ const links = [
 export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
   const whatsapp = `https://wa.me/${contact.whatsapp}`;
   return (
-    <header className="sticky top-0 z-20 bg-canvas/85 backdrop-blur-md">
+    <header className="sticky top-0 z-20 bg-canvas/95 backdrop-blur-md">
       <nav className="relative mx-auto flex h-16 w-[calc(100%-2.5rem)] max-w-[1280px] items-center justify-between lg:w-[calc(100%-6rem)]">
         <div className="flex items-center">
           <Wordmark />

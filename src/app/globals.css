@@ -46,6 +46,32 @@ html {
   --card: 24 24 24;
   --danger: 255 140 128;
 }
+/* A light floor (components/floor.tsx), in either mode: the light colors, on soft grey so white cards stand on it. */
+.paper {
+  color-scheme: light;
+  --ink: 10 10 10;
+  --body: 74 74 74;
+  --muted: 100 100 100;
+  --surface: 232 232 234;
+  --stone: 255 255 255;
+  --line: 214 214 218;
+  --canvas: 245 245 247;
+  --card: 255 255 255;
+  --danger: 180 35 24;
+}
+/* A dark panel standing on a light floor keeps its own colors. */
+.paper .dark {
+  color-scheme: dark;
+  --ink: 255 255 255;
+  --body: 190 190 190;
+  --muted: 140 140 140;
+  --surface: 33 33 33;
+  --stone: 18 18 18;
+  --line: 48 48 48;
+  --canvas: 10 10 10;
+  --card: 24 24 24;
+  --danger: 255 140 128;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -68,7 +94,7 @@ summary::-webkit-details-marker {
 
 /* Motion. Everything below is switched off for prefers-reduced-motion. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes draw {
@@ -81,8 +107,8 @@ summary::-webkit-details-marker {
 /* Scroll reveal: <Reveal> sets data-shown once the element enters the viewport. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(32px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--delay, 0ms);
 }
 .js [data-reveal][data-shown] {

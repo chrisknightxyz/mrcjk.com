@@ -1,6 +1,7 @@
 import { Button } from "@/components/button";
 import { RetainerMonth } from "@/components/retainer-month";
-import { GAP, Head, Tick, WRAP } from "@/components/ui";
+import { Floor } from "@/components/floor";
+import { Head, Tick, WRAP } from "@/components/ui";
 import { limits, quoted, refunds, retainerIncludes } from "@/content/site";
 import { startLink } from "@/lib/basket";
 import { price } from "@/lib/currency";
@@ -11,7 +12,8 @@ import { checkoutOn } from "@/lib/stripe";
 export async function Retainer() {
   const full = checkoutOn() && !(await left("retainer").then((n) => n > 0, () => false));
   return (
-    <section id="retainer" className={`${WRAP} ${GAP}`}>
+    <Floor id="retainer" tone="set" color="#2a0b1d">
+      <div className={WRAP}>
       <Head title="Or have everything I do" sub={`${price(quoted.retainer)} a month`} />
       <RetainerMonth />
       <div data-main className="dark glint relative mt-4 grid gap-8 rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-10 lg:grid-cols-[auto_1fr_240px] lg:items-center lg:gap-12 lg:p-10">
@@ -35,6 +37,7 @@ export async function Retainer() {
         </div>
         <p className="border-t border-ink/10 pt-5 text-[14px] leading-5 text-muted lg:col-span-3">{refunds.retainer} Ad spend and paid tools are on your card, with no markup.</p>
       </div>
-    </section>
+      </div>
+    </Floor>
   );
 }

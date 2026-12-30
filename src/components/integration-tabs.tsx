@@ -9,9 +9,9 @@ function ToolTile({ tool }: { tool: Tool }) {
       href={tool.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full items-center gap-4 rounded-xl bg-stone p-4 transition duration-150 hover:bg-card sm:p-5"
+      className="group flex h-full items-center gap-3 rounded-xl bg-stone p-3 sm:gap-4 transition duration-150 hover:bg-card sm:p-5"
     >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-[0.5px] ring-black/10">
+      <span className="flex h-10 w-10 shrink-0 sm:h-12 sm:w-12 items-center justify-center overflow-hidden rounded-xl bg-white ring-[0.5px] ring-black/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={tool.logo}
@@ -37,7 +37,7 @@ export function IntegrationTabs() {
   const group = bookingTools[active];
 
   return (
-    <div className="mt-12">
+    <div className="mt-8 lg:mt-12">
       <div>
         <div
           role="tablist"
@@ -63,7 +63,7 @@ export function IntegrationTabs() {
       </div>
       <ul
         key={active}
-        className={`rise grid grid-cols-1 min-[420px]:grid-cols-2 gap-1 pt-6 ${group.tools.length % 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+        className={`rise grid grid-cols-2 gap-1 pt-6 ${group.tools.length % 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
       >
         {group.tools.map((tool) => (
           <li key={tool.name}>
@@ -77,7 +77,7 @@ export function IntegrationTabs() {
         <p className="mt-1 text-[16px] text-muted">
           On your site, in person and by link.
         </p>
-        <ul className="mt-6 grid grid-cols-1 min-[420px]:grid-cols-2 gap-1 lg:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-2 gap-1 lg:grid-cols-4">
           {paymentTools.map((tool) => (
             <li key={tool.name}>
               <ToolTile tool={tool} />

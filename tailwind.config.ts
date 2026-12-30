@@ -5,7 +5,8 @@ import type { Config } from "tailwindcss";
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
-  darkMode: "class",
+  // Dark, but not on a light floor (components/floor.tsx) unless a dark panel stands on it.
+  darkMode: ["variant", ["&:is(.dark *):not(.paper *)", "&:is(.paper .dark *)"]],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

@@ -3,16 +3,16 @@ import { Close } from "@/components/close";
 import { Button } from "@/components/button";
 import { Book } from "@/components/book";
 import { Flow } from "@/components/flow";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
 import { Marks } from "@/components/logos";
 import { Line } from "@/components/pay-line";
 import { jobArt } from "@/components/plumber-scenes";
-import { Reveal } from "@/components/reveal";
 import { CallScreen } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Turns } from "@/components/turns";
-import { Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
+import { Faq, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
 import { automationIncludes, automationJobs, caseStudies, faqsOn, quoted, refunds, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
@@ -50,6 +50,7 @@ export default async function AiPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("AI automation", services.filter((s) => s.id === "automation")), faqJsonLd(questions)] }) }} />
       <SiteHeader quiet />
       <main className="overflow-x-clip">
+        <Floor flush className="pb-24 lg:pb-40">
         <PageTop eyebrow={`Built by an ${site.role}`} title="Let AI do the busywork" sub={`From ${price(quoted.automation)} a project`}>
           <Button href="#book" arrow>
             Book a 15-minute call
@@ -58,13 +59,13 @@ export default async function AiPage() {
         <div data-main className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
           <Flow settled sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
         </div>
+        </Floor>
 
-        <Book sub="15 minutes, then a fixed price" />
-
-        <section id="pricing" className={`${WRAP} ${GAP}`}>
+        <Floor id="pricing" tone="paper">
+          <div className={WRAP}>
           <Head title="Hand over one job" sub="Or a few" />
           <Turns note="Example: one plumber, one dripping faucet" what="the pictures" className="mt-6 lg:mt-10">
-          <ul className="grid gap-x-4 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          <ul tabIndex={0} aria-label="Jobs" className="swipe lg:grid-cols-3">
             {automationJobs.map((j, i) => (
               <li key={j.title}>
                 {jobArt[i]}
@@ -99,26 +100,28 @@ export default async function AiPage() {
             </Button>
             <p className="border-t border-ink/10 pt-5 text-[14px] leading-5 text-muted lg:col-span-3">{refunds.other} Paid tools are on your card, with no markup.</p>
           </div>
-        </section>
-
-        <section className={`${WRAP} ${GAP}`}>
-          <Head title="How it works" sub="It starts with a call" />
-          <div className="mt-12 lg:mt-16">
-            <Line stops={steps} />
           </div>
-        </section>
+        </Floor>
 
         {/* Proof: an AI assistant already live on one of my own products. */}
-        <section className={`${WRAP} ${GAP}`}>
+        <Floor>
+          <div className={WRAP}>
           <Head title="See it working" sub="An assistant I built for Private Clubs" link={<TextLink href="https://www.theprivateclubs.com">Try it</TextLink>} />
-          <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-4 pb-16 pt-8 sm:px-16 sm:py-20 lg:mt-16">
+          <Grow className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-4 pb-16 pt-8 sm:px-16 sm:py-20 lg:mt-14">
             <div data-hover>
               <PlayOnHover inView={false} className="relative block aspect-[16/10] w-[88%]">
                 <SiteScreen site={caseStudies.find((c) => c.name === "Private Clubs")!} alt="Private Clubs homepage" sizes="(min-width: 1000px) 920px, 92vw" phoneSizes="(min-width: 640px) 150px, 14vw" />
               </PlayOnHover>
             </div>
-          </Reveal>
-        </section>
+          </Grow>
+          </div>
+        </Floor>
+
+        <Book sub="15 minutes, then a fixed price" tone="set" color="#0b1c38">
+          <div className="mt-10 lg:mt-14">
+            <Line stops={steps} />
+          </div>
+        </Book>
 
         <Faq items={questions} />
         <Close title="Need a website too?" />

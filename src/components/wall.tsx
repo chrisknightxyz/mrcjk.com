@@ -7,7 +7,7 @@ import { price } from "@/lib/currency";
 import { daylight, type Box, type Light } from "@/lib/daylight";
 import { tidy, useTypedName } from "@/lib/typed-name";
 
-export const ROOM = "room relative isolate mt-24 overflow-hidden bg-canvas text-ink lg:mt-40";
+export const ROOM = "room floor isolate bg-canvas text-ink";
 export const PLAIN = "Start your website";
 export const clock = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 export const hourOf = (d: Date) => d.getHours() + d.getMinutes() / 60;
@@ -86,7 +86,7 @@ export function useLight(moment: () => Moment, { room, canvas, photo, page, calm
 export function Deadline({ title, now }: { title: string; now?: Date }) {
   const name = tidy(useTypedName());
   return (
-    <h2 className="text-balance text-[36px] leading-[42px] tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[48px] sm:leading-[54px]">
+    <h2 className="text-balance text-[36px] leading-[41px] tracking-[-0.022em] [overflow-wrap:anywhere] sm:text-[44px] sm:leading-[49px] lg:text-[56px] lg:leading-[61px]">
       {name && title === PLAIN ? `Start ${name}’s website` : title}
       <span className="block text-body">Your homepage draft by {now && <span className="whitespace-nowrap">{clock(now)}</span>} tomorrow</span>
     </h2>

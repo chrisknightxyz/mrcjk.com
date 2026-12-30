@@ -18,7 +18,7 @@ const cards: { id: ServiceId; who: string; art: React.ReactNode; ticks: string[]
 export function ServiceCards() {
   return (
     <Turns what="the pictures" className="mt-8 lg:mt-14">
-    <ul className="grid gap-4 lg:grid-cols-3">
+    <ul className="swipe lg:!gap-4 lg:grid-cols-3">
       {cards.map(({ id, who, art, ticks }) => {
         const s = find(id);
         return (

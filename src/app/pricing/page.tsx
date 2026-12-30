@@ -3,12 +3,15 @@ import Image from "next/image";
 import { Close } from "@/components/close";
 import { Book } from "@/components/book";
 import { Button } from "@/components/button";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
 import { PayLine } from "@/components/pay-line";
 import { Retainer } from "@/components/retainer";
-import { ServiceMenu } from "@/components/service-menu";
+import { Pull } from "@/components/pull";
+import { ServiceRows } from "@/components/service-rows";
 import { SiteHeader } from "@/components/site-header";
-import { Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
+import { TwoHalves } from "@/components/two-halves";
+import { Faq, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
 import { faqsOn, quoted, refunds, services, websiteIncludes } from "@/content/site";
 import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";
@@ -30,6 +33,7 @@ export default async function PricingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Retainer", services.filter((s) => s.id === "retainer")), faqJsonLd(questions)] }) }} />
       <SiteHeader />
       <main>
+        <Floor flush className="pb-24 lg:pb-40">
         <PageTop eyebrow="Website pricing" title={`Websites from ${price(quoted.website)}`} sub="Half now, half when it's completed">
           <Button href="/start" arrow>
             Build my website
@@ -39,10 +43,17 @@ export default async function PricingPage() {
           </Button>
         </PageTop>
         <div className={`${WRAP} pt-14 lg:pt-20`}>
-          <PayLine />
+          <Grow>
+            <TwoHalves half={price(quoted.website / 2)} />
+          </Grow>
+          <div className="mt-12 lg:mt-16">
+            <PayLine />
+          </div>
         </div>
+        </Floor>
 
-        <section id="pricing" className={`${WRAP} ${GAP}`}>
+        <Floor id="pricing" tone="paper">
+          <div className={WRAP}>
           <Head title="What you get" sub={`Prices in ${currencyName[currency]}`} />
           <div className="mt-12 grid gap-1 lg:mt-16">
             <div className="dark glint relative grid items-center gap-8 rounded-xl bg-stone p-6 text-ink sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
@@ -98,14 +109,27 @@ export default async function PricingPage() {
                 ))}
             </div>
           </div>
-        </section>
+          </div>
+        </Floor>
+
+        <Floor id="every-screen">
+          <div className={WRAP}>
+            <Head title="Every screen, one design" sub="Pull the edge" />
+            <Grow className="mx-auto mt-8 max-w-[864px] lg:mt-14">
+              <p className="mb-3 text-right text-[13px] leading-5 text-muted">Example</p>
+              <Pull />
+            </Grow>
+          </div>
+        </Floor>
 
         <Retainer />
 
-        <section id="single" className={`${WRAP} ${GAP}`}>
+        <Floor id="single" tone="paper">
+          <div className={WRAP}>
           <Head title="Need something else?" sub="Order just that" link={<TextLink href="/services">Every service</TextLink>} />
-          <ServiceMenu ids={["seo", "profile", "automation"]} />
-        </section>
+          <ServiceRows ids={["seo", "profile", "automation"]} />
+          </div>
+        </Floor>
 
         <Book sub="15 minutes with me" />
 
