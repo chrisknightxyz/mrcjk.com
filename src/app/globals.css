@@ -313,7 +313,7 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
 @keyframes act { from { opacity: 0; translate: 0 22px; } }
 @keyframes land { from { opacity: 0; scale: 1.9; } 60% { opacity: 1; scale: 0.95; } }
 @keyframes typed { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes turn-plate { 0%, 100% { rotate: 0deg; } 45% { rotate: 9deg; } }
+@keyframes turn-plate { 0%, 100% { } 45% { rotate: 9deg; } }
 @keyframes drip {
   0% { scale: 0.2; translate: -50% 0; }
   30% { scale: 1; translate: -50% 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
@@ -362,3 +362,16 @@ html:not(.dark) .day { --orb: color-mix(in srgb, #64749c calc(var(--night, 0) * 
 .lit-words > .lit { visibility: hidden; }
 .lit-words[data-lit] > .lit { visibility: visible; }
 .lit-words[data-lit] > .plain { opacity: 0.42; }
+
+/* The two payments (components/two-halves.tsx): one ticket with a row of holes, torn in two as it comes into view. */
+.ticket > :first-child { mask: radial-gradient(circle 6px at 50% 100%, #0000 96%, #000) 50% 0 / 22px 100%; transform-origin: 0 0; }
+.ticket > :last-child { mask: radial-gradient(circle 6px at 50% 0, #0000 96%, #000) 50% 0 / 22px 100%; transform-origin: 0 100%; margin-top: 10px; }
+.ticket > * { transition: transform 0.9s cubic-bezier(0.3, 0, 0.1, 1) 0.5s; }
+.ticket > :last-child { transform: rotate(1deg); }
+.js .ticket:not([data-shown]) > :last-child { transform: translateY(-10px); }
+@media (min-width: 1024px) {
+  .ticket > :first-child { mask: radial-gradient(circle 7px at 100% 50%, #0000 96%, #000) 0 50% / 100% 24px; }
+  .ticket > :last-child { mask: radial-gradient(circle 7px at 0 50%, #0000 96%, #000) 0 50% / 100% 24px; margin: 0 0 0 16px; transform: rotate(1.4deg); }
+  .js .ticket:not([data-shown]) > :last-child { transform: translateX(-16px); }
+}
+@media (prefers-reduced-motion: reduce) { .ticket > * { transition: none; } }

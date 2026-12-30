@@ -1,4 +1,4 @@
-// One script for every example site. It shows one page at a time (#home, #product ...). The page that holds it
+// One script for every example site. It shows one page at a time (?home, ?product ...; a # would make the page around it jump). The page that holds it
 // can send a business name, which goes in as plain text, and say which pages to walk through.
 const $ = (s, el = document) => [...el.querySelectorAll(s)];
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,7 +11,7 @@ function show(id) {
   fit();
 }
 
-// The big name in a footer fills its line, and a long name in a logo gets smaller, then ends in "…".
+// The big name in a footer fills its line, and a long name in a logo gets smaller and takes two lines.
 function fit() {
   $("[data-fit]").forEach((el) => {
     const box = el.parentElement;
@@ -26,6 +26,7 @@ function setName(name) {
   defaults.forEach((was, el) => {
     el.textContent = clean || was;
     el.style.fontSize = "";
+    el.parentElement.classList.toggle("two", clean.length > 20);
     if (!el.dataset.fit && clean.length > 20) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * Math.max(0.62, 20 / clean.length) + "px";
   });
   fit();
@@ -73,13 +74,16 @@ addEventListener("message", (e) => {
   if (e.data.stops) tour(e.data.stops);
 });
 document.body.style.transition = "opacity .2s";
-show(location.hash.slice(1) || "home");
+const asked = location.search.slice(1).split("&");
+document.body.classList.toggle("big", asked.includes("big"));
+show($("main").some((m) => m.id === asked[0]) ? asked[0] : "home");
 document.fonts.ready.then(() => { fit(); if (parent !== window) parent.postMessage({ ready: true }, location.origin); });
 // Being pulled wider and narrower: above a phone's width, the whole layout shrinks with the window.
-const pulled = location.search === "?pull";
+const pulled = asked.includes("pull");
 function resized() {
   // On a phone the opening section fills the screen, so no heading is cut at the bottom.
   if (pulled) $(".hero").forEach((el) => (el.style.height = innerWidth > 700 ? "" : "100vh"));
+  if (asked.includes("big")) document.body.classList.toggle("big", innerWidth > 700);
   if (pulled) document.documentElement.style.zoom = innerWidth > 700 ? innerWidth / 1200 : 1;
   fit();
 }

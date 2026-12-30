@@ -5,7 +5,7 @@ import { PageShot } from "@/components/example-shot";
 import { Pull } from "@/components/pull";
 import { Receptionist } from "@/components/receptionist";
 import { AnswerScene, DesignScene, SearchScene } from "@/components/scenes";
-import { OneDay } from "@/components/one-day";
+import { TwoHalves } from "@/components/two-halves";
 import { usd } from "@/lib/basket";
 import { ConnectScene, LaunchScene } from "@/components/step-scenes";
 import { GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
@@ -45,13 +45,13 @@ const flows = [
   },
 ];
 
-// From the first half to launch: the day the homepage is made, then the two steps after it.
+// From the first half to launch: the two payments, then the two steps between them.
 export function HowItWorks() {
   return (
     <section id="how-it-works" className={`${WRAP} pt-24 lg:pt-36`}>
-      <Head title="Half now, half when it's done" sub="Your homepage draft in 24 hours" />
+      <Head title="Half now, half when it's done" sub="One fixed price, two payments" />
       <div className="mt-8 lg:mt-14">
-        <OneDay half={usd(quoted.website / 2)} />
+        <TwoHalves half={usd(quoted.website / 2)} />
       </div>
       <ol className="mt-10 grid gap-x-5 gap-y-10 md:grid-cols-2 lg:mt-14">
         {[ConnectScene, LaunchScene].map((Picture, i) => {

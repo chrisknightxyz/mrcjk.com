@@ -2,44 +2,50 @@
 <link rel="stylesheet" href="fonts/flowers.css"><link rel="stylesheet" href="base.css">
 <style>
 :root{--ink:#4a0b22;--pink:#f3b3c1;--hot:#d92c5c;--cream:#fdf4ec}
-body{background:var(--cream);color:var(--ink);font:500 19px/1.4 "Instrument Sans"}
+body{background:var(--cream);color:var(--ink);font:500 22px/1.35 "Instrument Sans"}
 h1,h2,h3,.logo{font-family:Gloock;font-weight:400;letter-spacing:-.025em;line-height:.92}
-.logo{display:inline-flex;align-items:center;gap:10px;font-size:29px;letter-spacing:-.02em;white-space:nowrap}.logo svg{height:36px;width:auto}
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:32px;letter-spacing:-.02em;white-space:nowrap}.logo svg{height:36px;width:auto}
 nav{position:absolute;z-index:3;inset:0 0 auto;height:92px;padding:0 44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}nav ul{display:flex;gap:30px}nav>:last-child{justify-self:end}
-.bag{display:inline-flex;gap:9px;align-items:center}.bag b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 34px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;font-size:20px;white-space:nowrap}
+.bag{display:inline-flex;gap:9px;align-items:center}.bag b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font-size:21px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 34px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;font-size:23px;white-space:nowrap}
 .hero{position:relative;height:750px;overflow:hidden}.hero>img{position:absolute;inset:0}
 .hero h1{position:absolute;left:40px;top:150px;font-size:186px;line-height:.82}
-.hero .go{position:absolute;left:44px;bottom:44px;width:470px}.hero p{font-size:23px;line-height:1.35;margin-bottom:24px}
+.hero .go{position:absolute;left:44px;bottom:44px;width:560px}.hero p{font-size:25px;line-height:1.35;margin-bottom:24px}
 .week{padding:56px 44px 88px}.week header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:30px}.week h2{font-size:84px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}.it{position:relative;border-radius:22px;overflow:hidden;height:568px}.it div{position:absolute;inset:26px 28px auto;display:flex;justify-content:space-between;font-size:22px}.it h3{font-size:40px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}.it{position:relative;border-radius:22px;overflow:hidden;height:568px}.it div{position:absolute;inset:26px 28px auto;display:flex;justify-content:space-between;font-size:28px}.it h3{font-size:40px}
 .sub{display:grid;grid-template-columns:1fr 1fr;height:750px;background:var(--hot);color:#fff}.sub>div{padding:60px 50px;display:flex;flex-direction:column;justify-content:space-between}.sub h2{font-size:92px}.sub p{font-size:24px;margin-bottom:26px}.sub .btn{background:#fff;color:var(--ink)}
 .foot{background:var(--ink);color:#f3b3c1;padding:56px 44px 40px}.foot .big{font:400 158px/.9 Gloock;letter-spacing:-.04em;white-space:nowrap}.foot ul{display:flex;justify-content:space-between;margin-top:44px;font-size:20px}
 [data-p=product] nav ul,[data-p=done] nav ul{display:none}[data-p=product] nav,[data-p=done] nav{grid-template-columns:auto 1fr}[data-p=done] nav{color:#fff}[data-p=done] .bag{display:none}
 /* product */
 #product{height:100vh}.pg{display:grid;grid-template-columns:1fr 1.1fr;height:750px}.pic{position:relative;background:#f0c04e;overflow:hidden}.pic img{position:absolute;inset:0}
-.buy{padding:128px 60px 48px;display:flex;flex-direction:column}.buy h1{font-size:92px}.buy .d{font-size:21px;margin:16px 0 28px;opacity:.85}.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt span{border:1.5px solid #4a0b2233;border-radius:16px;padding:13px 16px;font-size:18px;line-height:1.3}.opt b{display:block;font-weight:600}.opt .on{border-color:var(--ink);background:var(--ink);color:#fff}
-.when{display:flex;justify-content:space-between;align-items:center;border-block:1.5px solid #4a0b2222;padding:18px 0;margin:22px 0;font-size:19px}.when b{font-weight:600}.buy .btn{margin-top:auto;width:100%;justify-content:space-between}
+.buy{padding:128px 60px 48px;display:flex;flex-direction:column}.buy h1{font-size:92px}.buy .d{font-size:23px;margin:16px 0 28px}.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.opt span{border:1.5px solid #4a0b2233;border-radius:16px;padding:13px 14px;font-size:21px;line-height:1.3}.opt b{display:block;font-weight:600}.opt .on{border-color:var(--ink);background:var(--ink);color:#fff}
+.when{display:flex;justify-content:space-between;align-items:center;border-block:1.5px solid #4a0b2222;padding:18px 0;margin:22px 0;font-size:22px}.when b{font-weight:600}.buy .btn{margin-top:auto;width:100%;justify-content:space-between}
 /* bag and thanks */
-#done{background:var(--hot);color:#fff;min-height:750px}.dn{display:grid;grid-template-columns:1fr 1fr;height:750px}.dn .l{padding:130px 50px 50px;display:flex;flex-direction:column;justify-content:space-between}.dn h1{font-size:104px}.trk{display:grid;gap:14px;font-size:21px}.trk li{display:flex;gap:16px;align-items:center}.trk i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}.trk .ok i{background:#fff}.trk span{margin-left:auto}
+#done{background:var(--hot);color:#fff;min-height:750px}.dn{display:grid;grid-template-columns:1fr 1fr;height:750px}.dn .l{padding:130px 50px 50px;display:flex;flex-direction:column;justify-content:space-between}.dn h1{font-size:104px}.trk{display:grid;gap:14px;font-size:23px}.trk li{display:flex;gap:16px;align-items:center}.trk i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}.trk .ok i{background:#fff}.trk span{margin-left:auto}
 .m{display:none}
 @media(max-width:700px){
 .d0{display:none!important}.m{display:flex}
-nav{height:74px;padding:0 20px;grid-template-columns:auto 1fr}.logo{font-size:23px;gap:8px}.logo svg{height:30px}
+nav{height:74px;padding:0 20px;grid-template-columns:auto 1fr}.logo{font-size:27px;gap:8px}.logo svg{height:30px}
 .hero{height:760px}.hero h1{font-size:104px;left:18px;top:96px}.hero .go{left:20px;right:20px;width:auto;bottom:24px}.hero p{display:none}.hero .btn{width:100%}.hero{background:#dd8c97}.hero>img{object-position:80% 50%;inset:auto 0 0;height:570px;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
 .week{padding:56px 20px}.week h2{font-size:56px}.week header{margin-bottom:24px}.week header span{display:none}.it{grid-column:span 12!important;height:460px}
 .sub{grid-template-columns:1fr;height:auto}.sub>img{height:380px}.sub>div{padding:36px 20px;gap:40px}.sub h2{font-size:60px}.foot{padding:40px 20px}.foot .big{font-size:52px}.foot ul{flex-direction:column;gap:8px}
-.pg{display:flex;flex-direction:column;height:844px;position:relative}.pic{height:452px;order:-1;flex:none;border-radius:0 0 30px 30px}.pic img{height:560px;top:-34px;inset:auto;position:absolute;top:-20px}.buy{padding:22px 20px 0}.buy h1{font-size:54px}.buy .d{font-size:17px;margin:6px 0 16px}.opt span{padding:10px 14px;font-size:16px;border-radius:14px}.when{padding:13px 0;margin:14px 0;font-size:17px}.btn{height:60px}
-.dn{display:flex;flex-direction:column;height:844px}.dn .l{padding:96px 20px 24px;flex:1}.dn h1{font-size:68px}.dn{position:relative}.dn .l{flex:none;height:auto;gap:26px}.dn .l h1{margin-bottom:6px}.dn>img{flex:1;min-height:0;border-radius:30px 30px 0 0}.trk{font-size:19px}
+.pg{display:flex;flex-direction:column;height:844px;position:relative}.pic{height:452px;order:-1;flex:none;border-radius:0 0 30px 30px}.pic img{height:560px;top:-34px;inset:auto;position:absolute;top:-20px}.buy{padding:22px 20px 0}.buy h1{font-size:60px}.buy .d{display:none}.opt{margin-top:16px}.opt span{padding:10px;font-size:20px;letter-spacing:-.01em;white-space:nowrap;border-radius:14px}.when{padding:13px 0;margin:16px 0;font-size:20px}.btn{height:66px;font-size:23px}
+.dn{display:flex;flex-direction:column;height:844px}.dn .l{padding:96px 20px 24px;flex:1}.dn h1{font-size:68px}.dn{position:relative}.dn .l{flex:none;height:auto;gap:26px}.dn .l h1{margin-bottom:6px}.dn>img{flex:1;min-height:0;border-radius:30px 30px 0 0}.trk{font-size:21px}
 }
+/* on a small screen: the same page, only its big words */
+.big .d1{display:none!important}.big nav{height:132px;grid-template-columns:1fr auto}.big nav .d0{display:none}.big .logo{font-size:54px;gap:16px}.big .logo svg{height:60px}.big .bag{font-size:42px}.big .bag b{width:62px;height:62px;font-size:40px}.big .btn{height:112px;padding:0 54px;font-size:44px}
+.big .hero h1{top:158px;font-size:196px}.big .hero .go{bottom:40px}.big .hero p{display:none}
+.big .week h2{font-size:112px}.big .week header{margin-bottom:24px}.big .week header span{display:none}.big .it{height:556px}.big .it div{inset:32px 34px 28px;font-size:48px;line-height:1;flex-direction:column}.big .it h3{font-size:62px}.big .it img{object-position:50% 0!important}
+.big .sub h2{font-size:112px}.big .sub p{font-size:42px}.big .sub>div{padding:56px 44px}
+.big .buy{padding:150px 40px 40px}.big .buy h1{font-size:128px}.big .buy .d,.big .opt :not(.on,b),.big .when span{display:none}.big .opt{grid-template-columns:1fr;margin-top:20px}.big .opt span{font-size:44px;padding:16px 28px;display:flex;justify-content:space-between}.big .when{border:0;padding:0;margin:20px 0;font-size:44px}
 </style>
 <svg width="0" height="0" style="position:absolute"><symbol id="t" viewBox="0 0 30 40"><path fill="currentColor" d="M15 1c3 2.6 4.6 5.200 5 8 2.200-2 4.700-3.200 8-3.600C29.300 15.400 25.200 23 16.500 23.800V40h-3V23.800C4.800 23 .7 15.400 2 5.400c3.300.4 5.800 1.600 8 3.600.4-2.800 2-5.400 5-8Z"/></symbol></svg>
-<nav><ul class="d0"><li>Tulips<li>Weddings<li>Every Friday</ul><a class="logo"><svg viewBox="0 0 30 40"><use href="#t"/></svg><span data-name>Your Flower Shop</span></a><span class="bag">Bag <b>1</b></span></nav>
+<nav><ul class="d0"><li>Tulips<li>Weddings</ul><a class="logo"><svg viewBox="0 0 30 40"><use href="#t"/></svg><span data-name>Your Flower Shop</span></a><span class="bag">Bag <b>1</b></span></nav>
 <main id="home">
 <section class="hero"><img src="flowers/hero.webp" alt=""><h1>Tulip<br>season</h1><div class="go"><p>Cut this morning. At a Chicago door by five.</p><a class="btn">Send tulips today</a></div></section>
 <section class="week"><header><h2>Pick a color</h2><span>Order by 2 PM for today</span></header><div class="grid">
 <a class="it" style="grid-column:span 5"><img src="flowers/pink.webp" alt=""><div><h3>Blush</h3><span>$68</span></div></a>
-<a class="it" style="grid-column:span 7"><img src="flowers/night.webp" alt="" style="object-position:50% 38%"><div><h3>Night</h3><span>$54</span></div></a>
+<a class="it" style="grid-column:span 7"><img src="flowers/night.webp" alt="" style="object-position:50% 38%"><div style="color:#33061a"><h3>Night</h3><span>$54</span></div></a>
 <a class="it" style="grid-column:span 7"><img src="flowers/butter.webp" alt=""><div><h3>Butter</h3><span>$64</span></div></a>
 <a class="it" style="grid-column:span 5"><img src="flowers/white.webp" alt=""><div><h3>Snow</h3><span>$72</span></div></a></div></section>
 <section class="sub"><div><h2>Fresh ones every Friday</h2><div><p>$48 a week. Skip one whenever you like.</p><a class="btn">Start this Friday</a></div></div><img src="flowers/macro.webp" alt=""></section>

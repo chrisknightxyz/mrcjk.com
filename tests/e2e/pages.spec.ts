@@ -241,7 +241,7 @@ test("the example website lays itself out for a phone when its edge is pulled, b
     await page.goto("/");
     const edge = page.getByRole("slider", { name: /^Pull/ });
     await edge.scrollIntoViewIfNeeded();
-    const site = page.frameLocator('iframe[src*="?pull"]').locator("html");
+    const site = page.frameLocator('iframe[src*="&pull"]').locator("html");
     const wide = () => site.evaluate(() => innerWidth);
     await edge.press("Home");
     await expect.poll(wide).toBe(1200);
@@ -261,25 +261,21 @@ test("the example website lays itself out for a phone when its edge is pulled, b
   }
 });
 
-test("scrolling runs the day from the first payment to the homepage draft, and with reduced motion it's done", async ({ browser }) => {
-  for (const width of [1280, 320]) {
-    const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
-    await page.goto("/");
-    const part = page.locator("#how-it-works");
-    const picture = part.getByRole("img", { name: /made in a day/ });
-    const to = (y: number) => picture.evaluate((e, top) => scrollBy({ top: e.getBoundingClientRect().top - top, behavior: "instant" }), y);
-    await to(700);
-    await expect(part.getByText("10:05 AM")).toBeVisible();
-    await to(80);
-    await expect(part.getByText("9:12 AM")).toBeVisible();
-    await expect(part.getByText("Tuesday")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.close();
+test("picking a business never moves the page, and the page you can pull becomes that business", async ({ page }) => {
+  await page.goto("/");
+  const picks = page.locator("#businesses");
+  await picks.getByRole("textbox").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(picks.frameLocator("iframe").first().locator("[data-name]").first()).toBeAttached();
+  for (const [kind, file] of [["Home services", "plumbing"], ["Software", "payroll"], ["Shop", "flowers"]]) {
+    const button = picks.getByRole("button", { name: kind });
+    const before = await page.evaluate(() => scrollY);
+    await button.click();
+    await expect(picks.locator(`iframe[src*="${file}"]`).first()).toBeAttached();
+    await page.waitForTimeout(700); // long enough for the new pages to load
+    expect(await page.evaluate(() => scrollY)).toBe(before);
   }
-  const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
-  await still.goto("/");
-  await expect(still.locator("#how-it-works").getByText("9:12 AM")).toBeVisible();
-  await still.close();
+  await page.getByRole("slider", { name: /^Pull/ }).scrollIntoViewIfNeeded();
+  await expect(page.locator('iframe[src*="&pull"]')).toHaveAttribute("src", /flowers/);
 });
 
 test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {

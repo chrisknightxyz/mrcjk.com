@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { tidy, useTypedName } from "@/lib/typed-name";
+import { tidy, usePicked, useTypedName } from "@/lib/typed-name";
 
 // A real page in a window. Pull its edge and the page lays itself out again, from a computer to a phone.
 // It pulls itself once when it comes on screen, and stops as soon as someone takes over.
 const COMPUTER = 1200;
 const PHONE = 390;
 const RATIO = 844 / 390;
-const REST = 0.5;
+const REST = 0.4;
+const TURN = (1200 - 700) / (1200 - 390); // narrower than this, the page has its phone layout
+const colors = { flowers: "#dd8c97", plumbing: "#1747c4", payroll: "#0b2f23" };
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function Pull() {
@@ -20,6 +22,8 @@ export function Pull() {
   const [at, setAt] = useState(0); // 0 is a computer, 1 is a phone
   const taken = useRef(false);
   const name = tidy(useTypedName());
+  const site = usePicked() ?? "payroll";
+  useEffect(() => setReady(false), [site]);
 
   useEffect(() => {
     const el = stage.current!;
@@ -68,7 +72,10 @@ export function Pull() {
   const shown = widest + (phoneW - widest) * at;
   const page = COMPUTER + (PHONE - COMPUTER) * at;
   const scale = shown / page;
-  const tall = Math.min(h, widest * 0.625) + (phoneW * RATIO - Math.min(h, widest * 0.625)) * at;
+  // Each part of the page is 1200 by 750, so the window ends where a part ends: one of them, or two when there's little room.
+  const parts = w < 480 ? 2 : 1;
+  const wide = (a: number) => parts * 0.625 * (widest + (phoneW - widest) * a);
+  const tall = at < TURN ? wide(at) : wide(TURN) + (phoneW * RATIO - wide(TURN)) * ((at - TURN) / (1 - TURN));
   const kind = page > 960 ? "Computer" : page > 560 ? "Tablet" : "Phone";
 
   const take = (value: number) => {
@@ -77,20 +84,21 @@ export function Pull() {
   };
 
   return (
-    <div ref={stage} data-main className="relative h-[420px] select-none lg:h-[540px]">
+    <div ref={stage} data-main className="relative h-[420px] select-none lg:h-[520px]">
       {w > 0 && (
         <>
           <div
             role="img"
-            aria-label="Example payroll website, at the width you pull it to"
-            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-clip bg-[#0b2f23] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
-            style={{ width: shown, height: tall, borderRadius: 10 + 18 * at }}
+            aria-label="Example website, at the width you pull it to"
+            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-clip shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
+            style={{ width: shown, height: tall, borderRadius: 10 + 18 * at, background: colors[site] }}
           >
             {near && (
               <iframe
                 ref={frame}
-                src="/e/payroll.html?pull#home"
-                title="Example payroll website"
+                key={site}
+                src={`/e/${site}.html?home&pull${parts > 1 ? "&big" : ""}`}
+                title="Example website"
                 aria-hidden
                 tabIndex={-1}
                 className={`pointer-events-none max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}

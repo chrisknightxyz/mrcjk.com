@@ -7,3 +7,6 @@ main{display:none}
 .logo{min-width:0}.logo>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:.15em}
 [data-fit]{white-space:nowrap;max-width:none}
 #call h1{overflow-wrap:anywhere}
+/* A long name takes two lines where there's one column (page.js adds .two). */
+.logo.two>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1;overflow-wrap:anywhere}
+nav .logo{margin-right:20px}

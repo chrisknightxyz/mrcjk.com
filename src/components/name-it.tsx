@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Moving } from "@/components/moving";
 import { shots } from "@/content/shots";
-import { setTypedName, tidy, useTypedName } from "@/lib/typed-name";
+import { setPicked, setTypedName, tidy, useTypedName } from "@/lib/typed-name";
 
 // Type a business name and see it on a finished website, on a phone, in a Google result and in an AI answer.
 // The websites are real pages (public/e) laid onto pictures of real screens. The name stays in this browser.
 type Stop = [page: string, part: string, seconds: number];
-type Business = { kind: string; name: string; city: string; page: string; wide: Stop[]; tall: Stop[]; ask: string; title: string; text: string; answer: string; action: string };
+type Business = { kind: string; name: string; city: string; page: "flowers" | "plumbing" | "payroll"; wide: Stop[]; tall: Stop[]; ask: string; title: string; text: string; answer: string; action: string };
 const businesses: Business[] = [
   {
     kind: "Shop", name: "Your Flower Shop", city: "Chicago", page: "flowers",
@@ -37,6 +37,7 @@ const businesses: Business[] = [
 export function NameIt() {
   const typed = useTypedName();
   const [active, setActive] = useState(0);
+  const [seen, setSeen] = useState(false);
   const b = businesses[active];
   const name = tidy(typed);
   const shown = name || b.name;
@@ -49,7 +50,7 @@ export function NameIt() {
           <span className="text-[14px] text-muted">Your business name</span>
           <input
             value={typed}
-            onChange={(e) => setTypedName(e.target.value)}
+            onChange={(e) => (setTypedName(e.target.value), setPicked(b.page))}
             maxLength={40}
             placeholder={b.name}
             autoComplete="organization"
@@ -63,7 +64,7 @@ export function NameIt() {
             <button
               key={kind}
               aria-pressed={i === active}
-              onClick={() => setActive(i)}
+              onClick={() => (setActive(i), setPicked(businesses[i].page))}
               className={`h-11 whitespace-nowrap rounded-full text-[14px] ring-1 ring-inset transition sm:px-5 sm:text-[16px] ${i === active ? "bg-surface text-ink ring-ink/40" : "text-muted ring-ink/10 hover:text-ink"}`}
             >
               {kind}
@@ -72,8 +73,12 @@ export function NameIt() {
         </div>
       </div>
       <Moving className="mt-4 lg:mt-6">
+        {/* The other businesses' pictures load early, so none starts as an empty box. */}
+        <div className="hidden" aria-hidden="true">
+          {seen && businesses.flatMap(({ page }) => [page, `${page}T`]).flatMap((id) => [shots[id].src, shots[id].front].map((src) => <Image key={src} src={src} alt="" width={10} height={10} sizes={sizes(id)} loading="eager" />))}
+        </div>
         <div className="grid gap-3 lg:grid-cols-[2fr_1fr] lg:gap-4">
-          <Shot key={`w${active}`} id={b.page} stops={b.wide} name={name} label={`Example website for ${shown} on a computer`} className="max-lg:order-2" />
+          <Shot key={`w${active}`} id={b.page} stops={b.wide} name={name} label={`Example website for ${shown} on a computer`} className="max-lg:order-2" onNear={() => setSeen(true)} />
           <Shot key={`t${active}`} id={`${b.page}T`} page={b.page} stops={b.tall} name={name} label={`Example website for ${shown} on a phone`} />
         </div>
       </Moving>
@@ -110,23 +115,39 @@ function Panel({ what, children }: { what: string; children: React.ReactNode }) 
   );
 }
 
+// How a picture is cropped on a phone: closer, so the screen fills the card. Left, top and size, as parts of the card.
+// A phone with something beside it moves left, so that stays in view.
+const CARD = { wide: 1.3, tall: 0.68 };
+function closer({ quad, ratio }: (typeof shots)[string], tall: boolean): Record<string, string> {
+  const [xs, ys] = [0, 1].map((i) => quad.map((c) => c[i]));
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const w = tall ? 1.27 : 0.96 / (right - left);
+  const h = (w * CARD[tall ? "tall" : "wide"]) / ratio;
+  const place = (size: number, middle: number) => `${(Math.min(0, Math.max(1 - size, 0.5 - size * middle)) * 100).toFixed(2)}%`;
+  return { "--w": `${(w * 100).toFixed(2)}%`, "--h": `${(h * 100).toFixed(2)}%`, "--x": tall && left < 0.2 ? `${(7 - w * left * 100).toFixed(2)}%` : place(w, (left + right) / 2), "--y": place(h, (top + bottom) / 2) };
+}
+
 // A picture of a screen on its set, with the live page fitted to the screen's four corners.
-function Shot({ id, page = id, stops, name, label, className = "" }: { id: string; page?: string; stops: Stop[]; name: string; label: string; className?: string }) {
+function Shot({ id, page = id, stops, name, label, className = "", onNear }: { id: string; page?: string; stops: Stop[]; name: string; label: string; className?: string; onNear?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [size, setSize] = useState<[number, number]>([0, 0]);
+  const [big, setBig] = useState(false);
   const s = shots[id];
-  const [w, h] = id.endsWith("T") ? [390, 844] : [1200, 750];
+  const tall = id.endsWith("T");
+  const [w, h] = tall ? [390, 844] : [1200, 750];
 
   useEffect(() => {
     const el = box.current!;
-    const fit = new ResizeObserver(() => setSize([el.clientWidth, el.clientHeight]));
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px" });
+    // On a phone the computer shows the same page with only its big words.
+    const fit = new ResizeObserver(() => (setSize([el.clientWidth, el.clientHeight]), setBig(!tall && innerWidth < 640)));
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), onNear?.()), { rootMargin: "300px" });
     fit.observe(el);
     io.observe(el);
     return () => (fit.disconnect(), io.disconnect());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per picture
   }, []);
 
   // The page says when its fonts are in. Then it gets the name, its stops, and whether to move.
@@ -153,25 +174,34 @@ function Shot({ id, page = id, stops, name, label, className = "" }: { id: strin
   }, [ready, stops]);
 
   return (
-    <div ref={box} data-main role="img" aria-label={label} className={`relative overflow-clip rounded-xl bg-stone ${className}`} style={{ aspectRatio: s.ratio }}>
-      <Image src={s.src} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="object-cover" />
-      {near && size[0] > 0 && (
-        <iframe
-          ref={frame}
-          src={`/e/${page}.html#${stops[0][0]}`}
-          title={label}
-          aria-hidden
-          tabIndex={-1}
-          width={w}
-          height={h}
-          className={`pointer-events-none absolute left-0 top-0 max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
-          style={{ transform: onto(bleed(s.quad.map(([x, y]) => [x * size[0], y * size[1]])), w, h), borderRadius: w === 390 ? 50 : 8 }}
-        />
-      )}
-      {s.front && <Image src={s.front} alt="" fill sizes={id.endsWith("T") ? "(min-width: 1024px) 420px, 92vw" : "(min-width: 1024px) 850px, 92vw"} className="pointer-events-none object-cover" />}
+    <div
+      data-main
+      role="img"
+      aria-label={label}
+      className={`relative overflow-clip rounded-xl bg-stone max-sm:aspect-[var(--card)] sm:aspect-[var(--ratio)] ${className}`}
+      style={{ "--ratio": s.ratio, "--card": CARD[tall ? "tall" : "wide"], ...closer(s, tall) } as React.CSSProperties}
+    >
+      <div ref={box} className="absolute inset-0 max-sm:left-[var(--x)] max-sm:top-[var(--y)] max-sm:h-[var(--h)] max-sm:w-[var(--w)]">
+        <Image src={s.src} alt="" fill sizes={sizes(id)} className="object-cover" />
+        {near && size[0] > 0 && (
+          <iframe
+            ref={frame}
+            src={`/e/${page}.html?${stops[0][0]}${big ? "&big" : ""}`}
+            title={label}
+            aria-hidden
+            tabIndex={-1}
+            width={w}
+            height={h}
+            className={`pointer-events-none absolute left-0 top-0 max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
+            style={{ transform: onto(bleed(s.quad.map(([x, y]) => [x * size[0], y * size[1]])), w, h), borderRadius: tall ? 50 : 8 }}
+          />
+        )}
+        <Image src={s.front} alt="" fill sizes={sizes(id)} className="pointer-events-none object-cover" />
+      </div>
     </div>
   );
 }
+const sizes = (id: string) => (id.endsWith("T") ? "(min-width: 1024px) 420px, 118vw" : "(min-width: 1024px) 850px, 124vw");
 
 // Corners moved out by a pixel, so the picture underneath never shows as a line along the screen's edge.
 const bleed = (q: number[][]) => q.map(([x, y], i) => [x + (i === 0 || i === 3 ? -1 : 1), y + (i < 2 ? -1 : 1)]);
