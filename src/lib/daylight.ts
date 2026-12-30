@@ -104,10 +104,10 @@ ${SHARED}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,size.y*scale-gl_FragCoord.y)/scale;
   float v=p.y/size.y, u=(p.x/size.x-x)/wide+.5-(v-.5)*.16*size.y/size.x;
-  float lean=v+(u-.5)*.16;
+  // One line has more room above and below than three, so its light can fade for longer.
+  float three=step(.5,size.y/size.x);
+  float lean=v+(u-.5)*mix(.16,.08,three), haze=mix(.14,.08,three), from=mix(.14,.09,three);
   float soft=.006+.02*max(u,0.);
-  // Its edges are haze, not a line, and never reach the words: one line has more room than three.
-  float three=step(.5,size.y/size.x), haze=mix(.15,.09,three), from=mix(.15,.10,three);
   float open=band(u,0.,1.,soft+.02)*band(lean,from,1.-from,haze);
   open*=smoothstep(-.02,.09,p.x/size.x)*smoothstep(1.02,.91,p.x/size.x)*smoothstep(0.,.09,v)*smoothstep(1.,.91,v);
   float gap=.007/wide;
@@ -116,12 +116,16 @@ void main(){
   float leaf=smoothstep(.32,.60,fbm(w*2.2+1.7));
   float reach=smoothstep(.1,.6,abs(u-.42)+(.45-v)*.5);
   float s=open*bars*mix(1.,.4+.6*leaf,reach);
-  float plaster=1.+mix(.3,1.,dark)*(.10*(fbm(p*.09)-.47)+.07*(noise(p*.9)-.5));
+  float plaster=1.+.10*(fbm(p*.09)-.47)+.07*(noise(p*.9)-.5);
   vec3 warm=mix(vec3(1.,.91,.76),vec3(1.,.80,.60),smoothstep(.1,1.1,u));
   vec3 night=mix(vec3(.196),warm*plaster,s);
-  vec3 white=mix(vec3(1.),mix(vec3(.90,.89,.88),vec3(1.,.96,.88),s)*plaster,open);
+  // In light mode it is the closing section's pale wall, fading to the white page, with the window's light on it.
+  float fade=mix(.34,.20,three), wall=smoothstep(0.,fade,v)*smoothstep(1.,1.-fade,v);
+  float edge=mix(.22,.13,three);
+  float day=band(u,0.,1.,soft)*band(lean,edge,1.-edge,.012+.02*max(u,0.))*bars*mix(1.,.25+.75*leaf,reach);
+  vec3 white=mix(vec3(1.),mix(vec3(.885,.878,.865),vec3(1.,.988,.955),day),wall);
   vec3 c=mix(white,night,dark);
-  c+=(hash(gl_FragCoord.xy)-.5)/170.*open;
+  c+=(hash(gl_FragCoord.xy)-.5)/170.*mix(wall,open,dark);
   gl_FragColor=vec4(c,1.);
 }`;
 

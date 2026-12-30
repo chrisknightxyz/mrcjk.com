@@ -79,14 +79,14 @@ export function LitWords({ lines, className = "" }: { lines: string[]; className
       {l}
     </span>
   ));
-  const wide = "absolute left-1/2 -inset-y-[0.9em] w-screen -translate-x-1/2 sm:-inset-y-[0.85em]";
   return (
     <div ref={ref} data-lit={lit ? "" : undefined} className={`lit-words relative isolate select-none ${className}`}>
-      <div aria-hidden="true" className={`lit -z-30 [clip-path:inset(1px)] bg-white dark:bg-[#333] ${wide}`} />
-      <div aria-hidden="true" className="lit absolute inset-0 -z-20 text-ink">
-        {words}
+      {/* The wall, white letters and the light, clipped together a little inside, so no layer shows past another. */}
+      <div aria-hidden="true" className="lit pointer-events-none absolute left-1/2 -inset-y-[1.1em] isolate -z-10 w-[calc(100vw+12px)] -translate-x-1/2 text-ink [clip-path:inset(3px)] sm:-inset-y-[1.5em]">
+        <div className="absolute inset-0 bg-white dark:bg-[#333]" />
+        <div className="absolute inset-y-[1.1em] left-1/2 w-[100cqw] -translate-x-1/2 sm:inset-y-[1.5em]">{words}</div>
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full mix-blend-multiply" />
       </div>
-      <canvas ref={canvas} aria-hidden="true" className={`lit -z-10 h-[calc(100%+1.8em)] mix-blend-multiply sm:h-[calc(100%+1.7em)] ${wide}`} />
       <div className="plain text-ink">{words}</div>
     </div>
   );
