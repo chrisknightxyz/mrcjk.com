@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/button";
+import { Marks } from "@/components/logos";
 import { Reveal } from "@/components/reveal";
 import { contact } from "@/content/site";
 
@@ -79,6 +80,7 @@ export function Steps({ items }: { items: { art: React.ReactNode; title: string;
   );
 }
 
+// Five questions at most (`faqsOn` in site.ts), then a person to ask.
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <section id="faq" className={`${WRAP} ${GAP} grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
@@ -97,6 +99,13 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
             <p className="max-w-[60ch] pb-6 pr-10 text-[16px] leading-6 text-muted">{f.a}</p>
           </details>
         ))}
+        <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex min-h-11 items-center gap-3 text-[17px]">
+          <Marks ids={["whatsapp"]} className="h-6 w-6" />
+          Ask Chris on WhatsApp
+          <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+            →
+          </span>
+        </a>
       </div>
     </section>
   );

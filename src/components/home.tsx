@@ -10,7 +10,7 @@ import { Settle } from "@/components/settle";
 import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsIn, promises, servicesFaq } from "@/content/site";
+import { contact, faqsOn, promises } from "@/content/site";
 import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
@@ -65,7 +65,7 @@ export async function Home() {
         <About className={GAP} />
         <Included />
         <AiBand />
-        <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
+        <Faq items={faqsOn("home", currency)} />
         <section className={`${WRAP} ${GAP}`}>
           <Settle />
         </section>

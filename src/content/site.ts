@@ -331,67 +331,97 @@ export const steps = [
   { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
 ];
 
-// Questions about the other services; the homepage leaves these to /services.
-export const servicesFaq = (q: string) => /ad spend|automation|retainer/i.test(q);
-
 export const faqsIn = (currency: Currency) => [
   {
+    id: "get",
     q: `What do I get for ${price(quoted.website)}?`,
     a: "Up to 5 pages, designed, written and set up for Google and AI, plus your Google Business Profile and one form, booking tool or CRM connected. Need more? You'll get a fixed price for the extra pages first.",
   },
   {
+    id: "pay",
     q: "When do I pay?",
     a: `Half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.`,
   },
   {
+    id: "time",
     q: "How long does it take?",
     a: "You get a homepage draft within 24 hours of paying the first half. Then I give you a launch date.",
   },
   {
+    id: "rush",
     q: "What's the 24-hour rush?",
     a: `For ${price(quoted.rush)} more, you get a first version of every page in 24 hours, not just the homepage. The clock starts once you've paid and finished your brief. I take one a day. ${refunds.rush}`,
   },
   {
+    id: "hosting",
     q: "Do I need your hosting?",
     a: `No. You can host it yourself. Or I host it for ${price(quoted.care)} a month from launch, with updates, fixes and a monthly report. Cancel anytime.`,
   },
   {
+    id: "aeo",
     q: "What's AEO?",
     a: "Answer engine optimization. It helps ChatGPT, Gemini and other AI assistants understand your business, so they can suggest it. SEO does the same for Google.",
   },
   {
+    id: "promise",
     q: "Can you guarantee ChatGPT will recommend me?",
     a: "No. Nobody can. I make your business easy for AI to find, read and quote.",
   },
   {
+    id: "own",
     q: "Do I own my website?",
     a: "Yes. All of it.",
   },
   {
+    id: "refund",
+    q: "Can I get a refund, or cancel?",
+    a: `${refunds.website} Cancel hosting or the retainer anytime, by logging in or emailing me.`,
+  },
+  {
+    id: "existing",
     q: "I already have a website. Can you help?",
     a: `Yes. I can redesign it, or set it up for Google and AI for ${price(quoted.seoSetup)}.`,
   },
   {
+    id: "automation",
     q: "How is an automation priced?",
     a: `From ${price(quoted.automation)} for one job. We talk for 15 minutes, then I send a fixed price and a link to pay.`,
   },
   {
+    id: "automation-own",
     q: "Do I own the automation?",
     a: "Yes. If it uses a paid tool, I'll tell you the cost before you buy.",
   },
   {
+    id: "automation-refund",
+    q: "What if I change my mind?",
+    a: refunds.other,
+  },
+  {
+    id: "retainer",
     q: "What can I ask for on the retainer?",
     a: "Any service on this site. Send as many requests as you like. I do one at a time, most in about two business days.",
   },
   {
+    id: "cancel",
     q: "How do I cancel the retainer?",
     a: "Log in or email me, any time before the next payment. You keep everything made so far.",
   },
   {
+    id: "ads",
     q: "Where does my ad spend go?",
     a: "Straight to Google, Meta or OpenAI, on your card. No markup.",
   },
 ];
+
+// Five questions at most on a page: the ones that decide it there. Everything a buyer must know is also by the price or in the order.
+const asked = {
+  home: ["get", "pay", "time", "own", "refund"],
+  pricing: ["pay", "time", "own", "retainer", "refund"],
+  services: ["existing", "hosting", "automation", "retainer", "refund"],
+  ai: ["automation", "automation-own", "automation-refund"],
+};
+export const faqsOn = (page: keyof typeof asked, currency: Currency) => asked[page].map((id) => faqsIn(currency).find((f) => f.id === id)!);
 
 // The brief, filled in after paying for a website. `label` is what Chris reads.
 export type BriefField = { name: string; label: string; ask: string; hint?: string; options?: string[]; long?: boolean; optional?: boolean };

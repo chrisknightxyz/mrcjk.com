@@ -8,7 +8,7 @@ import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
-import { automationIncludes, automationJobs, caseStudies, faqsIn, quoted, refunds, services, site } from "@/content/site";
+import { automationIncludes, automationJobs, caseStudies, faqsOn, quoted, refunds, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { currencyName, price } from "@/lib/currency";
@@ -38,7 +38,7 @@ const steps = [
 // AI for your business: a different buyer from the website, so its own page and its own pitch.
 export default async function AiPage() {
   const currency = await shownCurrency();
-  const questions = faqsIn(currency).filter((f) => /automation/i.test(f.q));
+  const questions = faqsOn("ai", currency);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("AI automation", services.filter((s) => s.id === "automation")), faqJsonLd(questions)] }) }} />
