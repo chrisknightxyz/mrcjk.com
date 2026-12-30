@@ -10,6 +10,7 @@ import { Reveal } from "@/components/reveal";
 import { CallScreen } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
+import { Turns } from "@/components/turns";
 import { Close, Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
 import { automationIncludes, automationJobs, caseStudies, faqsOn, quoted, refunds, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
@@ -61,8 +62,8 @@ export default async function AiPage() {
 
         <section id="pricing" className={`${WRAP} ${GAP}`}>
           <Head title="Hand over one job" sub="Or a few" />
-          <p className="mt-10 text-[13px] leading-5 text-muted lg:mt-14">Example: one plumber, one leaking heater</p>
-          <ul className="mt-4 grid gap-x-4 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          <Turns note="Example: one plumber, one dripping faucet" what="the pictures" className="mt-6 lg:mt-10">
+          <ul className="grid gap-x-4 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
             {automationJobs.map((j, i) => (
               <li key={j.title}>
                 {jobArt[i]}
@@ -76,6 +77,7 @@ export default async function AiPage() {
               </li>
             ))}
           </ul>
+          </Turns>
           <div data-main className="dark glint relative mt-14 grid gap-8 rounded-xl bg-stone p-6 text-ink sm:p-8 lg:grid-cols-[auto_1fr_240px] lg:items-center lg:gap-12 lg:p-10">
             <div>
               <h3 className="text-[17px] leading-6">AI automation</h3>

@@ -1,6 +1,7 @@
 import { Button } from "@/components/button";
 import { serviceArt } from "@/components/diner-scenes";
 import { Marks } from "@/components/logos";
+import { Turns } from "@/components/turns";
 import { services, type Service, type ServiceId } from "@/content/site";
 import { priceLabel, startLink } from "@/lib/basket";
 
@@ -11,7 +12,8 @@ const note = (s: Service) => (s.half ? "Half to start, half when it's completed"
 // Services as cards: a finished picture of what it does, the logos of where it works, the price and one button.
 export function ServiceMenu({ ids }: { ids: ServiceId[] }) {
   return (
-    <ul className={`mt-12 grid gap-x-4 gap-y-14 md:grid-cols-2 lg:mt-16 ${ids.length === 3 ? "lg:grid-cols-3" : ""}`}>
+    <Turns what="the pictures" className="mt-6 lg:mt-10">
+    <ul className={`grid gap-x-4 gap-y-14 md:grid-cols-2 ${ids.length === 3 ? "lg:grid-cols-3" : ""}`}>
       {services
         .filter((s) => ids.includes(s.id))
         .map((s) => (
@@ -34,5 +36,6 @@ export function ServiceMenu({ ids }: { ids: ServiceId[] }) {
           </li>
         ))}
     </ul>
+    </Turns>
   );
 }

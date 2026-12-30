@@ -46,33 +46,54 @@ function WebsiteArt() {
   );
 }
 
+// The same website, wide, for the first step of an order.
+export function WebsiteWide() {
+  return (
+    <Stage height={440} label="a diner's website, with its menu and a button to book a table" ground="radial-gradient(90% 90% at 25% 5%, #2f659f, #17406f 55%, #0b2444)">
+      <In className="inset-x-9 top-7 flex items-center justify-between text-[24px] text-white">
+        <Big className="text-[30px] text-[#ffd98a]">Your Diner</Big>
+        <span className="rounded-full bg-[#c81e27] px-6 py-3 leading-7">Book a table</span>
+      </In>
+      <In i={1} className="left-9 top-[104px]">
+        <Big className="text-[84px] leading-[78px] text-[#fff3dc]">
+          Breakfast,
+          <br />
+          all day
+        </Big>
+      </In>
+      <In i={2} className="left-[250px] top-[222px]">
+        <Plate className="left-0 top-0 w-[376px]" />
+      </In>
+      <In i={3} className="bottom-9 left-9 text-[25px] leading-8 text-white">
+        Open now
+        <br />
+        until 3 PM
+      </In>
+    </Stage>
+  );
+}
+
 function SeoArt() {
   return (
-    <Stage label="a search for the best pancakes nearby that finds the diner" ground={`radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
-      <In className={`inset-x-8 top-8 flex items-center gap-5 rounded-full bg-white px-8 py-6 text-[31px] leading-9 text-[#1f1f1f] ${LIT}`}>
+    <Stage label="a search for the best pancakes nearby, answered with the diner" ground={`radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
+      <In className={`inset-x-8 top-7 flex items-center gap-5 rounded-full bg-white px-8 py-5 text-[30px] leading-9 text-[#1f1f1f] ${LIT}`}>
         <svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0" fill="none" stroke="#5f6368" strokeWidth="2">
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m15.5 15.5 5 5" />
         </svg>
         best pancakes near me
       </In>
-      <In i={2} className="left-9 top-[162px] text-[#5a1512]">
-        <Big className="text-[82px] leading-[76px] text-[#c81e27]">
-          Your
-          <br />
-          Diner
-        </Big>
-        <p className="mt-4 text-[25px] leading-8">
-          Open now, until 3 PM
-          <br />
-          Table for two at 10:30
-        </p>
+      <In i={1} className={`inset-x-8 top-[126px] rounded-[30px] bg-white px-8 pb-7 pt-6 text-[#1f1f1f] ${LIT}`}>
+        <Big className="beat w-fit origin-left text-[56px] leading-[64px] text-[#c81e27]">Your Diner</Big>
+        <p className="mt-2 text-[26px] leading-9">Pancakes made to order, all day. Four minutes away, and there&apos;s a table for two at 10:30.</p>
+        <p className="mt-2 text-[24px] leading-8 text-[#1a56c4]">Menu, hours and booking</p>
       </In>
-      <In i={1} className="left-[242px] top-[246px]">
-        <Plate className="left-0 top-0 w-[560px] -rotate-[8deg]" />
+      <In i={2} className="left-[222px] top-[388px]">
+        <Plate className="left-0 top-0 w-[404px]" />
       </In>
-      <In i={4} className="bottom-9 left-9">
-        <Tiles ids={["google", "chatgpt", "claude", "gemini", "perplexity"]} />
+      <In i={4} className="bottom-9 left-9 grid w-[178px] gap-3.5">
+        <Tiles ids={["google", "chatgpt", "claude"]} />
+        <Tiles ids={["gemini", "perplexity", "copilot"]} />
       </In>
     </Stage>
   );
@@ -120,26 +141,29 @@ function ProfileArt() {
   );
 }
 
-const voice = [18, 34, 60, 42, 88, 120, 74, 46, 96, 136, 104, 62, 30, 54, 92, 70, 116, 84, 40, 66, 100, 58, 34, 76, 48, 26, 44, 20];
+const voice = [22, 44, 78, 54, 104, 70, 118, 84, 46, 92, 60, 28, 52, 24];
 function AutomationArt() {
   return (
-    <Stage label="a call after closing time, answered by AI and booked in the calendar" ground={`radial-gradient(90% 90% at 75% 5%, #ee4b3f, ${RED} 50%, #8d0f1c)`}>
-      <In className="left-9 top-6">
-        <Big className="text-[112px] leading-[124px] text-[#ffd98a]">7:42 PM</Big>
-        <p className="text-[27px] leading-8 text-white">Closed, and still answering</p>
+    <Stage label="a call to the diner after closing time, answered by AI and booked in the calendar" ground={`radial-gradient(90% 90% at 75% 5%, #ee4b3f, ${RED} 50%, #8d0f1c)`}>
+      <In className="left-9 top-5">
+        <Big className="text-[104px] leading-[116px] text-[#ffd98a]">7:42 PM</Big>
+        <p className="text-[27px] leading-8 text-white">Your Diner is closed, and still answering</p>
       </In>
-      <In i={1} className="inset-x-9 top-[196px] flex h-[140px] items-center justify-between">
+      <In i={1} className="left-9 top-[196px] flex h-[126px] w-[226px] items-center justify-between">
         {voice.map((h, i) => (
-          <span key={i} className="voice w-[9px] rounded-full bg-[#ffd98a]" style={{ height: h, animationDelay: `${(i % 7) * 110}ms` }} />
+          <span key={i} className="voice w-[8px] rounded-full bg-[#ffd98a]" style={{ height: h, animationDelay: `${(i % 7) * 110}ms` }} />
         ))}
       </In>
+      <In i={1} className="left-[288px] top-[168px]">
+        <Plate className="left-0 top-0 w-[322px]" />
+      </In>
       <div className="text-[27px] leading-8 text-[#3d0a0c]">
-        <In i={2} className="left-9 top-[354px] rounded-[30px] rounded-bl-[10px] bg-white px-7 py-5">Six of us, Sunday morning?</In>
-        <In i={4} className="right-9 top-[438px] rounded-[30px] rounded-br-[10px] bg-[#ffd98a] px-7 py-5">10 AM is open. Booked</In>
+        <In i={2} className="left-9 top-[362px] rounded-[30px] rounded-bl-[10px] bg-white px-7 py-5">Pancakes for six on Sunday?</In>
+        <In i={3} className="right-9 top-[444px] rounded-[30px] rounded-br-[10px] bg-[#ffd98a] px-7 py-5">10 AM is open. Booked</In>
       </div>
-      <In i={6} className={`inset-x-9 bottom-7 flex items-center gap-5 rounded-[26px] bg-white px-6 py-4 text-[26px] leading-8 text-[#1f1f1f] ${LIT}`}>
+      <In i={5} className={`inset-x-9 bottom-6 flex items-center gap-5 rounded-[26px] bg-white px-6 py-4 text-[26px] leading-8 text-[#1f1f1f] ${LIT}`}>
         <Marks ids={["googlecalendar"]} className="h-11 w-11" />
-        Sunday, 10 AM
+        <span className="beat">Sunday, 10 AM</span>
         <span className="ml-auto text-[#5f6368]">Table for six</span>
       </In>
     </Stage>

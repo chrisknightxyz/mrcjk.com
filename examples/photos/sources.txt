@@ -40,3 +40,4 @@ gym-1 https://images.unsplash.com/photo-1574680088814-c9e8a10d8a4d
 gym-2 https://images.unsplash.com/photo-1722925541142-5db2668ca492
 gym-3 https://images.unsplash.com/photo-1599901860904-17e6ed7083a0
 gym-4 https://images.unsplash.com/photo-1760031670160-4da44e9596d0
+faucet https://images.unsplash.com/photo-1761353854551-361b1c804849

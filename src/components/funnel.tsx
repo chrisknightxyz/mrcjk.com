@@ -1,6 +1,6 @@
 "use client";
 
-import { serviceArt } from "@/components/diner-scenes";
+import { serviceArt, WebsiteWide } from "@/components/diner-scenes";
 import { Marks } from "@/components/logos";
 import { ShopPicture } from "@/components/shop-scenes";
 import { useEffect, useRef, useState } from "react";
@@ -160,6 +160,11 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
 
   const trap = <input type="text" name="leave_blank" value={blank} onChange={(e) => setBlank(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />;
 
+  const next = [
+    ["Check your order", checkout ? `Then pay ${website ? "the first half" : ""} by card`.replace("  ", " ") : "I'll email you the link to pay"],
+    website ? ["Answer four questions", "Your homepage draft comes within 24 hours of paying"] : ["We start", "I'll email you what I need"],
+  ];
+
   if (order.step === "email")
     return (
       <div ref={at} className={`${WRAP} grid gap-10 pt-10 lg:grid-cols-2 lg:gap-20 lg:pt-20`}>
@@ -181,6 +186,17 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               </a>
             </p>
           </form>
+          <ol aria-label="What happens next" className="mt-14 hidden max-w-md border-t border-ink/10 lg:block">
+            {next.map(([title, line], i) => (
+              <li key={title} className="flex gap-5 border-b border-ink/10 py-4 text-[16px] leading-6">
+                <span className="font-mono text-[13px] text-muted">{i + 2}</span>
+                <span>
+                  {title}
+                  <span className="block text-muted">{line}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
         <Offer picks={order.picks} />
       </div>
@@ -359,12 +375,9 @@ function Offer({ picks }: { picks: ServiceId[] }) {
     <section aria-label="What you're ordering" className="dark glint relative rounded-xl bg-stone p-6 text-ink sm:p-8">
       {main && (
         <div className="mb-6 max-lg:hidden">
-          <div className={website ? "aspect-[16/11] overflow-hidden rounded-xl" : ""}>{main.id === "retainer" ? <ShopPicture n={7} /> : serviceArt[main.id]}</div>
-          <p className={`flex items-center justify-between text-[13px] leading-5 text-muted ${website ? "mt-3" : "-mt-5"}`}>
-            {website ? "Example" : <span />}
-            <span className="flex gap-2.5">
-              <Marks ids={main.logos} className="h-5 w-5" />
-            </span>
+          {main.id === "retainer" ? <ShopPicture n={7} /> : website ? <WebsiteWide /> : serviceArt[main.id]}
+          <p className="-mt-5 flex justify-end gap-2.5">
+            <Marks ids={main.logos} className="h-5 w-5" />
           </p>
         </div>
       )}

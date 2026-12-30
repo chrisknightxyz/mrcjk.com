@@ -3,6 +3,7 @@ import { serviceArt } from "@/components/diner-scenes";
 import { Marks } from "@/components/logos";
 import { ShopPicture } from "@/components/shop-scenes";
 import { next } from "@/components/service-menu";
+import { Turns } from "@/components/turns";
 import { Tick } from "@/components/ui";
 import type { ServiceId } from "@/content/site";
 import { find, priceLabel } from "@/lib/basket";
@@ -16,7 +17,8 @@ const cards: { id: ServiceId; who: string; art: React.ReactNode; ticks: string[]
 // The three main services side by side: a picture, the price, and what matters most.
 export function ServiceCards() {
   return (
-    <ul className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-3">
+    <Turns what="the pictures" className="mt-8 lg:mt-14">
+    <ul className="grid gap-4 lg:grid-cols-3">
       {cards.map(({ id, who, art, ticks }) => {
         const s = find(id);
         return (
@@ -48,5 +50,6 @@ export function ServiceCards() {
         );
       })}
     </ul>
+    </Turns>
   );
 }
