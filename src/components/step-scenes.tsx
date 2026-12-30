@@ -52,14 +52,15 @@ const tools: [LogoId, string, string][] = [
   ["googlecalendar", "Table for four", "Saturday, 10:30 AM"],
   ["stripe", "$40 deposit", "Paid"],
   ["whatsapp", "Is there parking?", "Answered"],
+  ["googlemaps", "Directions", "Open until 3 PM"],
 ];
 
 export function ConnectScene() {
   return (
     <Step label={`the restaurant's tools, connected: ${names(tools.map(([id]) => id))}`}>
-      <div className="absolute inset-x-5 top-14 grid gap-3 text-[14px] leading-5">
+      <div className="absolute inset-x-5 top-14 grid gap-2.5 text-[14px] leading-5">
         {tools.map(([id, what, note]) => (
-          <div key={id} className={`flex items-center gap-3.5 rounded-2xl p-4 ${Edge}`}>
+          <div key={id} className={`flex items-center gap-3.5 rounded-2xl px-4 py-3 ${Edge}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logos[id].src} alt="" className={`h-6 w-6 object-contain ${logos[id].mono ? "invert" : ""}`} />
             <p>

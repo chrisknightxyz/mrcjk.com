@@ -29,8 +29,8 @@ const flows = [
   },
   {
     name: "Ecommerce",
-    asks: [["Who delivers flowers today?", "ChatGPT"], ["Flower delivery Chicago", "Google"], ["Best thank you gift", "Gemini"], ["Florist open now", "Google Maps"]] as [string, string][],
-    outs: [["New order", "Peach vase, $74"], ["New subscriber", "Every 2 weeks"], ["Wedding enquiry", "June, 80 guests"]] as [string, string][],
+    asks: [["Who delivers flowers?", "ChatGPT"], ["Flower delivery Chicago", "Google"], ["Best thank you gift", "Gemini"], ["Florist open now", "Google Maps"]] as [string, string][],
+    outs: [["New order", "Peach vase, $74"], ["New subscriber", "Every 2 weeks"], ["Wedding request", "June, 80 guests"]] as [string, string][],
     screen: <ExampleShot name="ecommerce" sizes="560px" className="object-top" />,
   },
   {
@@ -65,6 +65,12 @@ export function HowItWorks() {
   );
 }
 
+const phones = [
+  ["beauty", "left-[5%] top-[26%]"],
+  ["hospitality", "left-[36%] top-[13%]"],
+  ["gyms-and-studios", "left-[67%] top-[26%]"],
+];
+
 // What a website does, as a moving picture, and what comes with it.
 export function Included() {
   return (
@@ -74,7 +80,7 @@ export function Included() {
         <Flow sets={flows} label="what customers ask Google and AI assistants leads to your website, and your website to calls, bookings and orders" />
       </div>
       <Moving className="mt-10 lg:mt-16">
-      <ul className="grid gap-x-5 gap-y-14 md:grid-cols-3">
+        <ul className="grid gap-x-5 gap-y-14 md:grid-cols-3">
         {included.map((x, i) => (
           <Reveal as="li" key={x.title} delay={i * 80}>
             {x.art}
@@ -84,9 +90,10 @@ export function Included() {
         ))}
       </ul>
       </Moving>
-        <Reveal className="mt-14 border-t border-ink/10 pt-8 lg:mt-20">
-          <h3 className="text-[20px] leading-7">Every website includes</h3>
-          <ul className="mt-5 grid gap-x-8 gap-y-3 text-[16px] leading-6 text-body sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-between">
+      <Reveal className="mt-16 grid overflow-hidden rounded-xl bg-gradient-to-br from-surface to-stone ring-1 ring-inset ring-ink/10 lg:mt-24 lg:grid-cols-[2fr_3fr]">
+        <div className="p-7 lg:p-12">
+          <h3 className="text-[24px] leading-8 tracking-[-0.01em]">Every website includes</h3>
+          <ul className="mt-6 grid gap-3.5 text-[16px] leading-6 text-body">
             {everyWebsite.map((x) => (
               <li key={x} className="flex gap-2.5">
                 <Tick />
@@ -94,7 +101,19 @@ export function Included() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
+        {/* The same five things, seen on three phones. */}
+        <div role="img" aria-label="Example: a salon, a hotel and a gym website on a phone" className="relative h-[300px] overflow-hidden lg:h-[440px]">
+          {phones.map(([name, place]) => (
+            <div key={name} className={`dark absolute w-[28%] rounded-[24px] bg-black p-1 shadow-[-1px_-1px_0_rgb(255_255_255/0.4),0_30px_60px_-10px_#000] lg:rounded-[34px] lg:p-1.5 ${place}`}>
+              <div className="aspect-[9/19] overflow-hidden rounded-[20px] lg:rounded-[28px]">
+                <ExampleShot name={name} phone sizes="(min-width: 1024px) 260px, 34vw" />
+              </div>
+            </div>
+          ))}
+          <span className="absolute right-4 top-4 text-[13px] text-muted">Example</span>
+        </div>
+      </Reveal>
     </section>
   );
 }

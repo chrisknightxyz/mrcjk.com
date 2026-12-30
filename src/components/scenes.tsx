@@ -59,7 +59,7 @@ export function DesignScene() {
 
 // Search results, with yours climbing to the front.
 export function SearchScene() {
-  const card = "absolute left-[10%] top-[47%] h-[27cqh] w-[84%] rounded-2xl p-4 lg:p-5";
+  const card = "absolute left-[10%] top-[52%] h-[27cqh] w-[84%] rounded-2xl p-4 lg:p-5";
   const result = (url: string, title: string, text: string) => (
     <>
       <p className="truncate text-[12px] leading-4 text-body">{url}</p>
@@ -82,7 +82,7 @@ export function SearchScene() {
             </div>
           ))}
           <div style={at(6.5)} className={`climb ${card} bg-ink text-canvas shadow-[-24px_30px_60px_rgba(0,0,0,0.6)] [&_p]:text-canvas`}>
-            {result("yourplumbingco.com", "Burst pipe repair in Austin", "Open now, day and night. One price, agreed before we start.")}
+            {result("yourplumbingco.com", "Burst pipe repair in Austin", "Open now. One price, agreed before we start.")}
           </div>
         </div>
       </div>

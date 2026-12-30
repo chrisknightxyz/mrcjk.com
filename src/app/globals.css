@@ -174,30 +174,25 @@ summary::-webkit-details-marker {
   100% { opacity: 0; transform: translate3d(18%, -30%, 40px); }
 }
 @keyframes climb {
-  0% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
-  6%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
+  0%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
   22%, 30% { transform: translate3d(0, -26cqh, -92px); }
   38%, 46% { transform: translate3d(0, -13cqh, -46px); }
-  54%, 94% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
+  54%, 92% { opacity: 1; transform: none; }
+  96% { opacity: 0; transform: translate3d(0, 24cqh, 40px); }
+  96.1% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
 }
+/* The others stay solid and never fade, so nothing shows through; at the end they step forward again. */
 @keyframes slip-3 {
-  0% { opacity: 0; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
-  6%, 14% { opacity: 1; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
-  22%, 94% { opacity: 1; filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
-  100% { opacity: 0; filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
+  0%, 14%, 100% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  22%, 92% { filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
 }
 @keyframes slip-2 {
-  0% { opacity: 0; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
-  6%, 30% { opacity: 1; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
-  38%, 94% { opacity: 1; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
-  100% { opacity: 0; filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  0%, 30%, 100% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  38%, 92% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
 }
 @keyframes slip-1 {
-  0% { opacity: 0; transform: none; }
-  6%, 46% { opacity: 1; filter: none; transform: none; }
-  54%, 94% { opacity: 1; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
-  100% { opacity: 0; filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  0%, 46%, 100% { filter: brightness(1); transform: none; }
+  54%, 92% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
 }
 @keyframes ask {
   0% { opacity: 0; transform: translateY(10px); }
@@ -243,11 +238,11 @@ summary::-webkit-details-marker {
 /* The closing picture (components/settle.tsx): each question drifts, then sinks into the booking in the middle. */
 @keyframes settle {
   0% { opacity: 0; translate: 0 10px; }
-  8% { opacity: 0.75; translate: 0 0; }
-  30% { opacity: 0.75; translate: 0 -8px; }
+  8% { opacity: 1; color: rgb(var(--ink)); translate: 0 0; }
+  30% { opacity: 1; color: rgb(var(--ink)); translate: 0 -8px; }
   44% { opacity: 0; translate: var(--x) var(--y); scale: 0.5; }
   45%, 60% { opacity: 0; translate: 0 10px; scale: 1; }
-  72%, 94% { opacity: 0.3; translate: 0 0; }
+  72%, 94% { opacity: 1; translate: 0 0; }
   100% { opacity: 0; translate: 0 -4px; }
 }
 @keyframes booked {
@@ -257,6 +252,14 @@ summary::-webkit-details-marker {
 }
 .settle { animation: settle 12s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
 .booked { animation: booked 12s cubic-bezier(0.2, 0.7, 0.2, 1) -9s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  /* Still and complete, until someone presses play. */
+  .scroll-page, .win, .settle, .booked { animation-name: none; }
+  [data-playing] .scroll-page { animation-name: scroll-page; }
+  [data-playing] .win { animation-name: win; }
+  [data-playing] .settle { animation-name: settle; }
+  [data-playing] .booked { animation-name: booked; }
+}
 :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: paused; }
 [data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win, .settle, .booked) { animation-play-state: running; }
 

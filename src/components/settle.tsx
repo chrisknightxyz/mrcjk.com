@@ -6,7 +6,7 @@ const asks: [string, number, number, boolean?][] = [
   ["Where's good for brunch?", -30, -128],
   ["Who can fix a burst pipe tonight?", 24, -168],
   ["Best facial near me", 33, 78],
-  ["Which dentist takes new patients?", -25, 140],
+  ["Which dentist takes new patients?", -20, 140],
   ["Who delivers flowers today?", 20, 170],
   ["Is there a gym for beginners?", -27, -40, true],
   ["Who sells homes here?", 40, -56, true],
@@ -20,8 +20,8 @@ export function Settle() {
       <div role="img" aria-label="Example: questions people ask Google and AI assistants turn into a booking" className="relative h-[440px] overflow-hidden lg:h-[480px]">
         <div aria-hidden="true">
           {asks.map(([q, x, y, wide], i) => (
-            <span key={q} className={`absolute left-1/2 top-1/2 ${wide ? "max-lg:hidden" : ""}`} style={{ marginLeft: 0, transform: `translate(calc(${x} * min(1280px, 100vw - 40px) / 100), ${y}px)` }}>
-              <span className="settle block w-max -translate-x-1/2 -translate-y-1/2 text-[14px] leading-5 text-body lg:text-[20px] lg:leading-7" style={{ "--x": `calc(${-x} * min(1280px, 100vw - 40px) / 100)`, "--y": `${-y}px`, animationDelay: `${i * 0.35 - 9}s` } as React.CSSProperties}>
+            <span key={q} className={`absolute left-1/2 top-1/2 ${wide ? "max-lg:hidden" : ""}`} style={{ transform: `translate(calc(${x} * min(1280px, 100vw - 40px) / 100), ${y}px)` }}>
+              <span className="settle block w-max -translate-x-1/2 -translate-y-1/2 text-[14px] leading-5 text-muted lg:text-[20px] lg:leading-7" style={{ "--x": `calc(${-x} * min(1280px, 100vw - 40px) / 100)`, "--y": `${-y}px`, animationDelay: `${i * 0.35 - 9}s` } as React.CSSProperties}>
                 {q}
               </span>
             </span>
