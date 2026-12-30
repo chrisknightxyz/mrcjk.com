@@ -4,7 +4,7 @@ import { Reveal } from "@/components/reveal";
 // The two payments as one ticket that tears in two: the first half buys the draft, still in clay, the second the finished website.
 export function TwoHalves({ half }: { half: string }) {
   const parts = [
-    { src: "/e/flowers/clay.webp", when: "Today, for up to 5 pages", line: "Your homepage draft in 24 hours" },
+    { src: "/e/flowers/clay.webp", when: "To start, for up to 5 pages", line: "Your homepage draft in 24 hours" },
     { src: "/e/flowers/hero.webp", when: "When it's completed", line: "Your website goes live" },
   ];
   return (
