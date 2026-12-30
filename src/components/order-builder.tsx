@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { Count } from "@/components/count";
 import { Lines } from "@/components/flow";
@@ -19,6 +19,14 @@ const HEIGHT = ROW * services.length;
 export function OrderBuilder({ checkout }: { checkout: boolean }) {
   const [picked, setPicked] = useState<ServiceId[]>(["website"]);
   const [added, setAdded] = useState<ServiceId>();
+  const box = useRef<HTMLElement>(null);
+  const [atOrder, setAtOrder] = useState(false);
+  // The running total gives way once the order itself is on screen.
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setAtOrder(e.isIntersecting || e.boundingClientRect.top < 0));
+    seen.observe(box.current!);
+    return () => seen.disconnect();
+  }, []);
   const hasWebsite = picked.includes("website");
   const order = tidy(picked);
   const { once, atLaunch } = totals(order);
@@ -41,7 +49,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             const included = hasWebsite && inWebsite.includes(s.id);
             const on = included || picked.includes(s.id);
             const page = elsewhere[s.id];
-            const cell = "group flex h-full w-full items-center gap-4 py-4 text-left";
+            const cell = "group flex h-full w-full scroll-mb-20 items-center gap-4 py-4 text-left";
             const words = (
               <>
                 <span className="min-w-0 flex-1">
@@ -92,9 +100,15 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             );
           })}
         </ul>
-        {/* On a phone the running total follows the list, then slides behind the order. The order itself is what gets read out. */}
+        {/* On a phone the running total is a solid bar along the bottom edge, so a service is either clear of it or below the screen, never half under it. The order itself is what gets read out. */}
         {order.length > 0 && (
-          <a href="#order" aria-hidden="true" tabIndex={-1} className="dark sticky bottom-4 -mb-24 mr-[76px] mt-8 flex h-16 items-center justify-between rounded-xl bg-surface px-5 text-ink shadow-[0_10px_40px_rgb(0_0_0/0.5)] lg:hidden">
+          <a
+            href="#order"
+            aria-hidden="true"
+            tabIndex={-1}
+            data-main={atOrder ? undefined : ""}
+            className={`dark sticky bottom-0 z-10 -mx-5 -mb-16 mt-6 flex h-16 items-center justify-between border-t border-ink/10 bg-surface px-5 text-ink lg:hidden ${atOrder ? "invisible" : ""}`}
+          >
             <span className="text-[16px] text-muted">Total</span>
             <Count value={once} from={from} className="text-[20px] tabular-nums tracking-[-0.01em]" />
           </a>
@@ -110,7 +124,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
         })}
       </svg>
 
-      <section id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 flex scroll-mt-24 flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[420px] lg:self-center">
+      <section ref={box} id="order" aria-label="Your order" className="dark glint relative z-10 mt-6 flex scroll-mt-24 flex-col rounded-xl bg-stone p-6 text-ink sm:p-8 lg:mt-0 lg:min-h-[420px] lg:self-center">
         <h2 className="font-mono text-[13px] text-muted">Your order</h2>
         <ul className="mt-6 space-y-3 text-[17px] leading-7">
           {order.map((id) => (
