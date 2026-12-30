@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Example: AI startup</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=block" rel="stylesheet"><link rel="stylesheet" href="base.css">
+<style>
+body{background:#f3efe6;color:#1c1a16;font:400 17px/1.5 "Instrument Sans"}
+h1,h2,h3.s{font-family:"Instrument Serif";font-weight:400;letter-spacing:-.02em}
+nav{height:88px}nav ul{display:flex;gap:36px;font-size:16px}.logo{font:400 28px "Instrument Serif"}
+.btn{height:48px;padding:0 24px;border-radius:12px;background:#1c1a16;color:#f3efe6;font-size:16px}.btn.o{background:#ff5b1f;color:#1c1a16}.btn.g{background:transparent;box-shadow:inset 0 0 0 1.5px #1c1a1630;color:#1c1a16}
+.hero{padding-top:64px;text-align:center}.hero h1{font-size:116px;line-height:.96}.hero h1 i{color:#e0440c}
+.hero p{font-size:21px;margin:26px auto 30px;max-width:520px;color:#5c564b}
+.app{margin:60px 56px 0;border-radius:24px;background:#ff5b1f;padding:56px 72px 0;height:560px;overflow:hidden;position:relative}
+.win{background:#fffdf8;border-radius:18px 18px 0 0;height:100%;display:grid;grid-template-columns:1fr 1.15fr;box-shadow:0 30px 80px #7a230066}
+.l{padding:30px;border-right:1px solid #1c1a1614}.r{padding:30px 34px}
+.k{font-size:13px;color:#8b8374;font-weight:500}.say{display:flex;gap:12px;margin-top:20px;font-size:16px;line-height:1.45}.say b{font-weight:600;display:block;font-size:14px}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:#cfe3d4}.av.v2{background:#ffd7a8}.av.v3{background:#cddcf7}
+.r h3.s{font-size:38px;line-height:1.1;margin:10px 0 16px}.r li{padding:12px 0;border-top:1px solid #1c1a1614;display:flex;gap:12px;align-items:center;font-size:16px}
+.ck{width:20px;height:20px;border-radius:6px;background:#1c1a16;color:#fff;display:grid;place-items:center;font-size:12px;flex:none}.ck.e{background:none;box-shadow:inset 0 0 0 1.5px #1c1a1640}.who{margin-left:auto;font-size:13px;color:#8b8374}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#e0440c}.live:before{content:"";width:9px;height:9px;border-radius:9px;background:#ff5b1f}
+.wave{display:flex;gap:4px;align-items:center;height:52px;margin-top:26px}.wave i{flex:1;border-radius:4px;background:#ff5b1f}
+.three{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:20px;padding-top:110px}
+.c{border-radius:22px;padding:32px;height:400px;display:flex;flex-direction:column;justify-content:space-between;background:#e8e2d4;overflow:hidden}.c h3{font:400 38px/1.04 "Instrument Serif";letter-spacing:-.01em}.c p{font-size:16px;color:#5c564b;margin-top:10px}
+.c.dk{background:#1c1a16;color:#f3efe6}.c.dk p{color:#b9b1a1}.c.bl{background:#cddcf7}
+.chip{display:inline-flex;margin:0 8px 8px 0;padding:9px 16px;border-radius:99px;background:#f3efe6;color:#1c1a16;font-size:15px;font-weight:500}
+.big{padding-block:120px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.big h2{font-size:84px;line-height:.98}
+.q{background:#fffdf8;border-radius:22px;padding:28px}.q div{border-radius:16px;padding:16px 20px;font-size:18px}.q .me{background:#1c1a16;color:#fff;margin-left:90px}.q .it{background:#f3efe6;margin:14px 60px 0 0}.q small{display:block;margin-top:10px;font-size:14px;color:#8b8374}
+@media(max-width:700px){nav{height:68px}.logo{font-size:24px}.hero{padding-top:34px}.hero h1{font-size:58px}.hero p{font-size:18px;margin:18px auto 22px}.app{margin:34px 12px 0;padding:22px 14px 0;height:auto;border-radius:22px}.win{grid-template-columns:1fr;height:auto}.l{border:0;padding:20px}.r{padding:20px;border-top:1px solid #1c1a1614}.r h3.s{font-size:31px}.three{grid-template-columns:1fr;padding-top:60px}.c{height:320px;padding:26px}.big{grid-template-columns:1fr;padding-block:64px;gap:30px}.big h2{font-size:54px}.q .me{margin-left:30px}.q .it{margin-right:14px}}
+</style>
+<nav class="wrap row between"><span class="logo">Your AI Startup</span><ul class="d"><li>Product<li>Security<li>Pricing<li>Docs</ul><span class="btn">Try it</span></nav>
+<section class="hero wrap"><h1>Notes done<br>before you <i>hang up</i></h1><p>It listens, writes it up and sends everyone their to-dos.</p><span class="btn o">Try it with your next call</span></section>
+<div class="app"><div class="win"><div class="l"><div class="row between"><span class="k">Project kickoff</span><span class="live">Listening</span></div>
+<div class="say"><span class="av">MA</span><p><b>Maya</b>Can we show the first version on Thursday?</p></div>
+<div class="say"><span class="av v2">JO</span><p><b>Jon</b>Yes, if the copy is with me by Tuesday.</p></div>
+<div class="say"><span class="av v3">PR</span><p><b>Priya</b>I'll send it Monday night.</p></div>
+<div class="wave" id="w"></div></div>
+<div class="r"><span class="k">Notes, as you talk</span><h3 class="s">First version on Thursday</h3><ul><li><span class="ck">✓</span>Send the copy<span class="who">Priya, Monday</span><li><span class="ck e"></span>Build the first version<span class="who">Jon, Wednesday</span><li><span class="ck e"></span>Book the review call<span class="who">Maya, Thursday</span></ul><div class="d" style="margin-top:22px"><span class="chip" style="background:#f3efe6">Send to Slack</span><span class="chip" style="background:#f3efe6">Add to calendar</span></div></div></div></div>
+<section class="wrap three"><div class="c"><div><span class="chip">Weekly sales call</span><span class="chip">Design review</span><span class="chip">1:1 with Sam</span><span class="chip">Board update</span><span class="chip">Hiring</span><span class="chip">Customer interview</span></div><div><h3>Every call, one search away</h3><p>Ask what was decided. Get the answer and the moment it was said.</p></div></div><div class="c dk"><h3 style="font-size:120px;line-height:.8;color:#ff5b1f">*</h3><div><h3>Private by default</h3><p>Your calls never train our model.</p></div></div><div class="c bl"><div class="row" style="gap:0"><span class="av" style="width:64px;height:64px;font-size:20px">MA</span><span class="av v2" style="width:64px;height:64px;font-size:20px;margin-left:-14px">JO</span><span class="av" style="width:64px;height:64px;font-size:20px;margin-left:-14px;background:#fff">+4</span></div><div><h3>To-dos find their owner</h3><p>Each one lands with the right person.</p></div></div></section>
+<section class="wrap big"><h2>Ask your meetings anything</h2><div class="q"><div class="me">When did we agree to launch?</div><div class="it">Thursday. Maya asked for it and Jon said yes, if the copy arrives by Tuesday.<small>Project kickoff, 4 minutes in</small></div></div></section>
+<script>w.innerHTML=Array.from({length:44},(_,i)=>`<i style="height:${18+Math.abs(Math.sin(i*1.7)*Math.cos(i*.37))*82}%;opacity:${i>32?.25:1}"></i>`).join("")</script>

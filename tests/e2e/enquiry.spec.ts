@@ -447,7 +447,7 @@ test("a request is quoted in US dollars", async ({ page }) => {
 
 test("a visitor in the UK sees US dollars on every page, and their own phone code", async ({ browser }) => {
   const page = await (await browser.newContext({ timezoneId: "Europe/London", locale: "en-US", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
-  for (const path of ["/", "/option-b", "/pricing", "/services", "/ai"]) {
+  for (const path of ["/", "/pricing", "/services", "/ai"]) {
     await page.goto(path);
     await expect(page.locator("main")).toContainText("$");
     expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);

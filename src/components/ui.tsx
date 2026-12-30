@@ -4,7 +4,7 @@ import { Reveal } from "@/components/reveal";
 import { contact } from "@/content/site";
 
 // The page system: open sections in one 1280px column. Each opens with a white line, then a grey one at the same size.
-export const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-[1280px]";
+export const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] lg:w-[calc(100%-6rem)]";
 export const HEAD = "text-balance text-[30px] leading-[38px] tracking-[-0.014em] sm:text-[36px] sm:leading-[45px]";
 export const GAP = "pt-24 lg:pt-44";
 
