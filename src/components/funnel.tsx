@@ -1,5 +1,8 @@
 "use client";
 
+import { serviceArt } from "@/components/diner-scenes";
+import { Marks } from "@/components/logos";
+import { ShopPicture } from "@/components/shop-scenes";
 import { useEffect, useRef, useState } from "react";
 import { forgetOrder, keepOrder, keptOrder, type Order } from "@/lib/kept-order";
 import { Count } from "@/components/count";
@@ -324,7 +327,8 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         </button>
         <p className="mt-4 text-[14px] leading-5 text-muted">
           {checkout ? "Paid securely with Stripe, in US dollars. Card fees included." : `Nothing to pay now. I'll email you a link to pay. Prices are in US dollars, card fees included.`} {words}{" "}
-          {t.monthly ? `Renews every month until you cancel: log in or email ${site.email}.` : ""}
+          {t.monthly ? `Renews every month until you cancel: log in or email ${site.email}.` : ""}{" "}
+          {website || order.picks.includes("seo") ? "Nobody can guarantee a place on Google or in an AI answer." : ""}
         </p>
       </section>
 
@@ -350,8 +354,20 @@ const refundsFor = (picks: ServiceId[]) => (picks.includes("retainer") ? refunds
 function Offer({ picks }: { picks: ServiceId[] }) {
   const website = picks.includes("website");
   const list = website ? websiteIncludes : picks.includes("retainer") ? retainerIncludes : [];
+  const main = services.find((s) => picks.includes(s.id) && !s.add);
   return (
     <section aria-label="What you're ordering" className="dark glint relative rounded-xl bg-stone p-6 text-ink sm:p-8">
+      {main && (
+        <div className="mb-6 max-lg:hidden">
+          <div className={website ? "aspect-[16/11] overflow-hidden rounded-xl" : ""}>{main.id === "retainer" ? <ShopPicture n={7} /> : serviceArt[main.id]}</div>
+          <p className={`flex items-center justify-between text-[13px] leading-5 text-muted ${website ? "mt-3" : "-mt-5"}`}>
+            {website ? "Example" : <span />}
+            <span className="flex gap-2.5">
+              <Marks ids={main.logos} className="h-5 w-5" />
+            </span>
+          </p>
+        </div>
+      )}
       <ul className="space-y-4">
         {services
           .filter((s) => picks.includes(s.id))

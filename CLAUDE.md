@@ -42,7 +42,11 @@ The tokens are the source of truth: colors in `src/app/globals.css`, shadows and
 - Logos: `public/logos`, each brand's current mark, uncropped and in its own colors. They show what a service uses or covers.
 - Looping pictures: `moving.tsx` plays the Design, SEO and AEO cards while on screen, with a pause button. Each rests on a complete frame when paused, and cards stay solid, so no words show through. Pictures of websites come from `public/examples` through `example-shot.tsx`.
 - WhatsApp: `whatsapp.tsx`, bottom right on every page. It hides while a main button or picture (`data-main`) or a footer link is under it, and on the way down a phone page.
-- Prices that change count to the new amount in 400ms (`count.tsx`), and the line just added lights up. `/services` shows the three main services as cards with a finished picture each (`service-cards.tsx`, `service-scenes.tsx`): real words, never empty shapes.
+- Prices that change count to the new amount in 400ms (`count.tsx`), and the line just added lights up.
+- Retainer: `retainer-month.tsx` on `/pricing#retainer`, nine requests from one flower shop in one month. Pressing one opens its finished piece from behind the bouquet, which travels between them; it plays by itself until someone picks one, and is swiped on a phone. The pieces are in `shop-scenes.tsx`.
+- Service pictures: `diner-scenes.tsx` (one diner: website, search, Maps, a call answered) on `/services`, `/pricing` and the first order step, and `plumber-scenes.tsx` (one plumber: the six jobs on `/ai`). Each business has its own type, colors and cut-out photo (`public/examples/bouquet.webp`, `pancakes.webp`, `sink.webp`, from `examples/photos`). They are drawn on a 640px artboard and scaled as one piece (`stage.tsx`), so text in them is 21px or more. Nothing covers their words.
+- Wherever a service is listed, its logos are with it (`logos` in `site.ts`, `<Marks>`).
+- Questions: five at most on a page (`faqsOn` in `site.ts`), then "Ask Chris on WhatsApp". Anything a buyer must know first is also by the price or in the order steps.
 - On a phone the order box comes straight after the choices. The brief shows its four required questions and folds the rest.
 - Footer: "Ask AI about Chris Knight" shows its question. Gemini's and Copilot's links can't carry one, so it is copied to paste.
 - Moving picture: `src/components/flow.tsx`, "searches in, customers out". Lines draw from what customers ask, into a website, out to calls and orders. It never leaves the page's sides and has a pause button.

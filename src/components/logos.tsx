@@ -4,7 +4,7 @@ import { discoveredBy, logos, type LogoId } from "@/content/site";
 export function Marks({ ids, className = "h-5 w-5" }: { ids: LogoId[]; className?: string }) {
   return ids.map((id) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img key={id} src={logos[id].src} alt={`${logos[id].name} `} title={logos[id].name} width={20} height={20} className={`object-contain ${className} ${logos[id].mono ? "dark:invert" : ""}`} />
+    <img key={id} src={logos[id].src} alt={`${logos[id].name} `} title={logos[id].name} width={20} height={20} className={`object-contain ${className} ${logos[id].mono ? "dark:invert" : ""} ${logos[id].src.endsWith(".png") ? "rounded-[22%]" : ""}`} />
   ));
 }
 

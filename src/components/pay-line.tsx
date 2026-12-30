@@ -3,6 +3,7 @@ import { quoted } from "@/content/site";
 import { price } from "@/lib/currency";
 
 // How a website is paid for, on one line that draws itself.
+type Stop = { when: string; what: string; note: string };
 export function PayLine() {
   const half = price(quoted.website / 2);
   const stops = [
@@ -11,10 +12,14 @@ export function PayLine() {
     { when: "Completed", what: half, note: "Second half" },
     { when: "After launch", what: `${price(quoted.care)} a month`, note: "Hosting, if you want it" },
   ];
+  return <Line stops={stops} />;
+}
+
+export function Line({ stops }: { stops: Stop[] }) {
   return (
     <Reveal className="relative">
       <span aria-hidden="true" className="grow-x absolute left-0 top-[5px] h-px w-full bg-ink/25 max-md:hidden" />
-      <ol className="grid gap-y-8 max-md:border-l max-md:border-ink/20 md:grid-cols-4">
+      <ol className="grid gap-y-8 max-md:border-l max-md:border-ink/20 md:auto-cols-fr md:grid-flow-col">
         {stops.map((s, i) => (
           <li key={s.when} className="relative max-md:pl-6 md:pr-6">
             <span aria-hidden="true" className={`h-[11px] w-[11px] rounded-full border border-ink max-md:absolute max-md:-left-[6px] max-md:top-1 md:relative md:block ${i % 2 ? "bg-canvas" : "bg-ink"}`} />

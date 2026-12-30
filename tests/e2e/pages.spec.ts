@@ -48,6 +48,8 @@ test("each page has its own title, description, canonical, h1, share card and va
       const data = JSON.parse(json);
       const faq = [data, ...(data["@graph"] ?? [])].find((g) => g["@type"] === "FAQPage");
       const page = html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+      expect((faq?.mainEntity ?? []).length, `${path} asks five questions at most`).toBeLessThanOrEqual(5);
+      if (faq) expect(page, `${path} offers WhatsApp under the questions`).toContain("Ask Chris on WhatsApp");
       for (const q of faq?.mainEntity ?? []) expect(page, `${path} shows "${q.name}"`).toMatch(new RegExp(`<summary[^>]*>${q.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
     }
   }
@@ -272,4 +274,18 @@ test("every page has its title and description in its head", async ({ request })
     expect(head, path).toContain("<title>");
     expect(head, path).toContain('name="description"');
   }
+});
+
+test("the retainer's requests each open their finished piece, by pressing or swiping", async ({ page, isMobile }) => {
+  await page.goto("/pricing");
+  const picture = page.locator("#retainer [role=img]");
+  await expect(picture).toHaveAccessibleName(/day 2, a logo/);
+  const asks = page.getByRole("list", { name: "Requests" }).getByRole("button");
+  await expect(asks).toHaveCount(9);
+  await asks.nth(1).click();
+  await expect(picture).toHaveAccessibleName(/day 4, a wedding page/);
+  await expect(asks.nth(1)).toHaveAttribute("aria-pressed", "true");
+  if (!isMobile) return;
+  await page.getByRole("list", { name: "Requests" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect(picture).toHaveAccessibleName(/day 21/);
 });
