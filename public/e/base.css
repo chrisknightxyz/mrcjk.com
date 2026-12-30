@@ -1,0 +1,9 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:none;scrollbar-width:none;overflow-x:hidden}
+::-webkit-scrollbar{display:none}
+img,svg{display:block}img{width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}ul{list-style:none}
+main{display:none}
+.logo{min-width:0}.logo>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:.15em}
+[data-fit]{white-space:nowrap;max-width:none}
+#call h1{overflow-wrap:anywhere}

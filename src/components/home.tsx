@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer";
 import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, HowItWorks, Included } from "@/components/home-sections";
 import { GetDiscovered } from "@/components/logos";
-import { SectorTabs } from "@/components/sector-tabs";
+import { NameIt } from "@/components/name-it";
 import { Settle } from "@/components/settle";
 import { SiteStack } from "@/components/site-stack";
 import { SiteHeader } from "@/components/site-header";
@@ -56,9 +56,9 @@ export async function Home() {
 
         <HowItWorks />
         <section id="businesses" className={`${WRAP} ${GAP}`}>
-          <Head title="Built for your business" sub="Pick yours to see an example" />
+          <Head title="Put your name on it" sub="See it before you order" link={<TextLink href="/start?pick=website">Build yours</TextLink>} />
           <div className="mt-8 lg:mt-14">
-            <SectorTabs />
+            <NameIt />
           </div>
         </section>
         <Clients className="mt-24 lg:mt-44" />

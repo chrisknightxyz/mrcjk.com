@@ -206,6 +206,68 @@ test("on a phone the top bar is the wordmark and the menu, and the main buttons 
   }
 });
 
+test("a typed business name lands on the website, the phone, the search result and the answer, as plain text", async ({ browser }) => {
+  for (const width of [1280, 320]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
+    await page.goto("/");
+    const part = page.locator("#businesses");
+    await part.scrollIntoViewIfNeeded();
+    for (const kind of ["Shop", "Home services", "Software"]) {
+      await part.getByRole("button", { name: kind }).click();
+      for (const name of ["<img src=x onerror=alert(1)>", "W".repeat(60), "Señor Ñandú & Sons"]) {
+        const kept = name.slice(0, 40);
+        await part.getByRole("textbox").fill(name);
+        await part.locator("[role=img]").last().scrollIntoViewIfNeeded();
+        await expect(part.getByText(kept, { exact: true })).toBeVisible();
+        await expect(part.getByText(`| ${kept}`)).toBeVisible();
+        for (const i of [0, 1]) {
+          const site = part.frameLocator("iframe").nth(i);
+          await expect(site.locator("[data-name]").first()).toHaveText(kept);
+          expect(await site.locator("[data-name] img").count()).toBe(0);
+          expect(await site.locator("html").evaluate((e) => e.scrollWidth - e.clientWidth), `${kind} ${width}`).toBeLessThanOrEqual(0);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    }
+    await page.close();
+  }
+});
+
+test("the example website lays itself out for a phone when its edge is pulled, by hand and by keyboard", async ({ browser }) => {
+  for (const width of [1280, 320]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
+    await page.goto("/");
+    const edge = page.getByRole("slider");
+    await edge.scrollIntoViewIfNeeded();
+    const site = page.frameLocator('iframe[src*="?pull"]').locator("html");
+    const wide = () => site.evaluate(() => innerWidth);
+    await edge.press("Home");
+    await expect.poll(wide).toBe(1200);
+    await edge.press("End");
+    await expect(edge).toHaveAttribute("aria-valuetext", "Phone");
+    await expect.poll(wide).toBe(390);
+    await edge.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = (await edge.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 22, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 900, y, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(wide).toBe(1200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.close();
+  }
+});
+
+test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {
+  await page.goto("/");
+  const ai = page.locator("#ai");
+  await ai.getByRole("button", { name: "Can I move my 9:15?" }).click();
+  await expect(ai.getByRole("listitem").filter({ hasText: "2:00 PM" })).toContainText("Maya, cleaning");
+  await expect(ai.getByRole("listitem").filter({ hasText: "9:15 AM" })).toContainText("Open");
+  await expect(ai.locator("[aria-live]")).toContainText("Your visit is now Thursday at 2:00 PM.");
+});
+
 test("every page has its title and description in its head", async ({ request }) => {
   for (const path of PAGES) {
     const head = (await (await request.get(path, { headers: { "user-agent": "GPTBot" } })).text()).split("</head>")[0];

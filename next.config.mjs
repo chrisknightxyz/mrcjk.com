@@ -14,8 +14,10 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // The example sites (public/e) are shown inside this site's own pages, and nowhere else.
+      { source: "/e/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'none'" }, { key: "X-Robots-Tag", value: "noindex" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       {
-        source: "/:path*",
+        source: "/((?!e/).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
