@@ -15,7 +15,8 @@ export function Book({ sub }: { sub: string }) {
           </a>
         }
       />
-      <div data-main className="mt-10 overflow-hidden rounded-xl ring-1 ring-ink/10 lg:mt-14">
+      {/* Cal.com draws its own box, so there's none around it. */}
+      <div data-main className="mt-10 lg:mt-14">
         <Calendar />
       </div>
     </section>

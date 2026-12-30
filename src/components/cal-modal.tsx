@@ -42,7 +42,7 @@ export function Calendar({ link = contact.calUrl }: { link?: string }) {
   }, [loaded, ready]);
 
   return (
-    <div className="relative min-h-[420px] bg-card">
+    <div className="relative min-h-[420px]">
       {late && !ready && (
         <div className="p-5">
           <p role="alert" className="relative rounded-2xl bg-stone p-4 text-[16px] text-body">
