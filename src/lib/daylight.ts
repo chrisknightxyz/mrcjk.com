@@ -2,7 +2,7 @@
 // Without a page, only the photo hangs there. `calm` is where words sit, so the light stays off it.
 // It draws light only. The page lays it over the wall, the homepage and the photo with `multiply`, so those stay real, sharp HTML.
 export type Box = { x: number; y: number; w: number; h: number };
-export type Light = { hour: number; time: number; photo: Box; page?: Box; calm?: Box; glow: [number, number, number]; fade: number };
+export type Light = { hour: number; time: number; photo: Box; page?: Box; calm?: Box; glow: [number, number, number]; dark: boolean };
 
 const VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const SHARED = `
@@ -14,7 +14,7 @@ float band(float v,float a,float b,float s){return smoothstep(a-s,a+s,v)*(1.-smo
 `;
 const FRAGMENT = `
 precision highp float;
-uniform vec2 size; uniform float scale; uniform float hour; uniform float time; uniform float fade;
+uniform vec2 size; uniform float scale; uniform float hour; uniform float time; uniform float dark;
 uniform vec4 page; uniform vec4 photo; uniform vec4 calm; uniform float bare; uniform vec3 glow;
 
 ${SHARED}float inside(vec2 p,vec4 r,float s){return band(p.x,r.x,r.x+r.z,s)*band(p.y,r.y,r.y+r.w,s);}
@@ -36,7 +36,7 @@ float beam(vec2 q,float t){
 
 void main(){
   vec2 p=vec2(gl_FragCoord.x,size.y*scale-gl_FragCoord.y)/scale;
-  float U=bare>.5?page.z*1.15:page.w>page.z?page.z*.72:page.w;
+  float U=bare>.5?page.z*.95:page.w>page.z?page.z*.72:page.w;
   vec2 q=vec2((p.x-(page.x-U*mix(.75,1.3,bare)))/U,(page.y+page.w*.5-p.y)/U);
   // On a phone the photo hangs below the page, and the window reaches it there too.
   float low=(1.-bare)*step(page.y+page.w,photo.y)*step(photo.y-40.,p.y);
@@ -55,6 +55,9 @@ void main(){
   float s=power>0.?beam(q,at):0.;
   float n=moon>0.?beam(q,am):0.;
 
+  // Where the photo has a window of its own, one picture of the light ends before the next begins.
+  float join=mix(1.,smoothstep(0.,34.,abs(p.y-photo.y+40.)),(1.-bare)*step(page.y+page.w,photo.y)); s*=join; n*=join;
+
   // The page and the photo stand off the wall, so they throw a shadow away from the window.
   float tt=power>.02?at:am; float k=mix(.55,3.1,tt)/1.5; vec2 throw_=vec2(-.045*k,-(.02+.05*sin(3.1416*tt)))*U;
   float blur=.010*U*(1.+k);
@@ -70,7 +73,7 @@ void main(){
   float plaster=.80+.42*(relief-.38);
 
   vec3 sky=mix(vec3(.0065,.0085,.015),vec3(.050,.049,.048),day);
-  float lead=mix(smoothstep(page.y-U*.13,page.y+U*.08,p.y),off_,bare);
+  float lead=mix(smoothstep(page.y-U*.08,page.y+U*.08,p.y),off_,bare);
   float room=.55+.45*smoothstep(1.5,.0,length((p-page.xy-page.zw*.5)/vec2(page.z*1.1,page.w*1.3)));
   vec3 wall=(sky*room*touch_+(warm*s*power*.34+vec3(.24,.36,.62)*n*moon*.14)*shade*mix(.07,1.,lead)*under)*plaster;
   float out_=away(p,page)/U;
@@ -79,10 +82,15 @@ void main(){
   // The page shines by itself, so it can always be read; the photo is lit by the room and the page.
   vec3 onPage=mix(vec3(.74,.75,.78),vec3(.52,.515,.51),power)+warm*s*power*.85+vec3(.3,.42,.7)*n*moon*.22;
   vec3 onPhoto=mix(vec3(.24,.255,.30)*(1.+.25*bare),vec3(.42,.42,.415),day)+warm*s*power*.9+vec3(.3,.42,.7)*n*moon*.2;
+
+  // In light mode the wall is pale, the words on it dark, and it ends in the white of the page.
+  vec3 paleSky=mix(vec3(.60,.64,.73),vec3(.74,.725,.70),day)*mix(.93,1.,room)*mix(.82,1.,touch_);
+  vec3 pale=(paleSky*mix(.80,1.,shade)+(warm*s*power*.42+vec3(.24,.32,.46)*n*moon*.45)*shade)*(1.+.35*(plaster-.8));
+  wall=mix(pale,wall,dark); onPage=mix(onPage*1.3,onPage,dark); onPhoto=mix(onPhoto*1.45,onPhoto,dark);
   vec3 c=mix(wall,onPhoto,isPhoto); c=mix(c,onPage,isPage);
 
   float edge=smoothstep(0.,U*.3,p.y)*smoothstep(4.,min(U*.42,150.),size.y-p.y);
-  c=mix(c,vec3(.0008),(1.-edge)*fade);
+  c=mix(c,mix(vec3(1.),vec3(.0008),dark),1.-edge);
   c=pow(clamp(c,0.,1.),vec3(.4545));
   c+=(hash(gl_FragCoord.xy+fract(time))-.5)/170.;
   gl_FragColor=vec4(c,1.);
@@ -98,17 +106,20 @@ void main(){
   float v=p.y/size.y, u=(p.x/size.x-x)/wide+.5-(v-.5)*.16*size.y/size.x;
   float lean=v+(u-.5)*.16;
   float soft=.006+.02*max(u,0.);
-  float open=band(u,0.,1.,soft)*band(lean,.13,.87,.035+.05*max(u,0.));
+  // Its edges are haze, not a line, and never reach the words: one line has more room than three.
+  float three=step(.5,size.y/size.x), haze=mix(.15,.09,three), from=mix(.15,.10,three);
+  float open=band(u,0.,1.,soft+.02)*band(lean,from,1.-from,haze);
+  open*=smoothstep(-.02,.09,p.x/size.x)*smoothstep(1.02,.91,p.x/size.x)*smoothstep(0.,.09,v)*smoothstep(1.,.91,v);
   float gap=.007/wide;
-  float bars=(1.-.8*band(u,.333-gap,.333+gap,soft*.7))*(1.-.8*band(u,.667-gap,.667+gap,soft*.7));
+  float bars=(1.-.7*band(u,.333-gap,.333+gap,soft*.8))*(1.-.7*band(u,.667-gap,.667+gap,soft*.8));
   vec2 w=vec2(p.x*.8+p.y*.5,p.y)/300.+vec2(sin(time*.5)*.09,cos(time*.41)*.07);
-  float leaf=smoothstep(.36,.54,fbm(w*2.6+1.7))*mix(1.,smoothstep(.3,.5,fbm(w*7.+9.)),.45);
-  float reach=smoothstep(.0,.55,abs(u-.42)+(.45-v)*.5);
-  float s=open*bars*mix(1.,.3+.7*leaf,reach);
-  float plaster=.86+.42*(fbm(p*vec2(.012,.02))*.5+fbm(p*.09)*.22+noise(p*.9)*.1-.38);
-  vec3 warm=mix(vec3(1.,.91,.76),vec3(1.,.76,.52),smoothstep(.1,1.1,u));
-  vec3 night=mix(vec3(.196),warm*mix(1.,plaster,.7),s);
-  vec3 white=mix(vec3(1.),mix(vec3(.84,.83,.82),vec3(1.,.95,.84),s)*mix(1.,plaster,.4),open);
+  float leaf=smoothstep(.32,.60,fbm(w*2.2+1.7));
+  float reach=smoothstep(.1,.6,abs(u-.42)+(.45-v)*.5);
+  float s=open*bars*mix(1.,.4+.6*leaf,reach);
+  float plaster=1.+mix(.3,1.,dark)*(.10*(fbm(p*.09)-.47)+.07*(noise(p*.9)-.5));
+  vec3 warm=mix(vec3(1.,.91,.76),vec3(1.,.80,.60),smoothstep(.1,1.1,u));
+  vec3 night=mix(vec3(.196),warm*plaster,s);
+  vec3 white=mix(vec3(1.),mix(vec3(.90,.89,.88),vec3(1.,.96,.88),s)*plaster,open);
   vec3 c=mix(white,night,dark);
   c+=(hash(gl_FragCoord.xy)-.5)/170.*open;
   gl_FragColor=vec4(c,1.);
@@ -158,13 +169,13 @@ export function daylight(canvas: HTMLCanvasElement): ((light: Light) => void) | 
   const c = filled(canvas, FRAGMENT);
   if (!c) return;
   const { gl, at, fit } = c;
-  const u = { hour: at("hour"), time: at("time"), fade: at("fade"), page: at("page"), photo: at("photo"), calm: at("calm"), bare: at("bare"), glow: at("glow") };
+  const u = { hour: at("hour"), time: at("time"), dark: at("dark"), page: at("page"), photo: at("photo"), calm: at("calm"), bare: at("bare"), glow: at("glow") };
 
-  return ({ hour, time, page, photo, calm, glow, fade }) => {
+  return ({ hour, time, page, photo, calm, glow, dark }) => {
     if (!fit()) return;
     gl.uniform1f(u.hour, hour);
     gl.uniform1f(u.time, time);
-    gl.uniform1f(u.fade, fade);
+    gl.uniform1f(u.dark, dark ? 1 : 0);
     const main = page ?? photo;
     gl.uniform1f(u.bare, page ? 0 : 1);
     gl.uniform4f(u.page, main.x, main.y, main.w, main.h);

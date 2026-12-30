@@ -31,6 +31,7 @@ export function CloseDay() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLDivElement>(null);
+  const hours = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const at = useRef(1);
   const wind = useRef(0);
@@ -67,7 +68,7 @@ export function CloseDay() {
       setPlaying(true);
     }, { threshold: 0.9 });
     const rest = new IntersectionObserver(([e]) => setNear(e.isIntersecting));
-    start.observe(slider.current!);
+    start.observe(hours.current!);
     rest.observe(page.current!);
     return () => {
       start.disconnect();
@@ -108,12 +109,12 @@ export function CloseDay() {
         <Actions />
       </div>
 
-      <div className={`${WRAP} mt-14 grid gap-x-10 lg:mt-10 lg:grid-cols-[1fr_270px]`}>
-        <div ref={page} role="img" aria-label="Example: a juice bar's homepage, from its brief to the finished draft, over 24 hours" className={`relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[#f3efe6] text-[#14213d] [container-type:size] sm:aspect-[16/9] lg:aspect-[16/7.7] ${juice.className}`}>
+      <div className={`${WRAP} mt-14 grid gap-x-10 lg:mt-8 lg:grid-cols-[1fr_270px]`}>
+        <div ref={page} role="img" aria-label="Example: a juice bar's homepage, from its brief to the finished draft, over 24 hours" className={`relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[#f3efe6] text-[#14213d] [container-type:size] sm:aspect-[16/9] lg:aspect-[16/7.5] ${juice.className}`}>
           <Homepage />
         </div>
 
-        <div className="relative z-20 mt-7 lg:col-start-1">
+        <div className="relative z-20 mt-7 lg:col-start-1 lg:mt-5">
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => play(!playing)} aria-label={`${playing ? "Pause" : "Play"} the 24 hours`} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink/10 text-ink ring-1 ring-inset ring-ink/15 transition hover:bg-ink/20">
               <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="currentColor">
@@ -152,7 +153,7 @@ export function CloseDay() {
               }}
               className="day relative -mx-[13px] block h-11 w-[calc(100%+26px)]"
             />
-            <div aria-hidden="true" className="relative h-5 text-[13px] leading-5 text-body">
+            <div ref={hours} aria-hidden="true" className="relative h-5 text-[13px] leading-5 text-body">
               <span className="absolute left-0">Today</span>
               {marks.map((m) => (
                 <span key={m.h} className={`absolute -translate-x-1/2 ${m.h === 18 ? "max-[359px]:hidden" : ""}`} style={{ left: `${(m.h / 24) * 100}%` }}>
@@ -167,7 +168,7 @@ export function CloseDay() {
         <div ref={photo} data-main className="relative mt-16 aspect-[8/5] w-full bg-[#f6f5f2] p-[10px] sm:max-w-[560px] lg:col-start-2 lg:row-start-1 lg:mt-0 lg:aspect-[4/5] lg:self-end">
           <Image src="/chris-knight.jpg" alt={site.name} width={1518} height={1012} sizes="(min-width: 1024px) 560px, 92vw" className="h-full w-full object-cover object-[54%_0%]" />
         </div>
-        <p data-main className="relative z-20 mt-6 pt-0.5 text-[14px] leading-5 lg:mt-7 lg:col-start-2 lg:row-start-2">
+        <p data-main className="relative z-20 mt-6 pt-0.5 text-[14px] leading-5 lg:mt-5 lg:col-start-2 lg:row-start-2">
           {site.name}
           <span className="block text-body">One person, start to finish</span>
         </p>
@@ -209,7 +210,7 @@ function Moment({ now, room }: { now?: Date; room: React.RefObject<HTMLElement |
 
 // One example homepage in three states, stacked: the brief, the drawing and the finished draft, which rises over the drawing in the same place, so any moment looks whole.
 function Homepage() {
-  const headline = "absolute inset-x-0 top-[17cqh] whitespace-nowrap text-center text-[18.5cqw] leading-[0.86] tracking-[-0.03em] sm:top-[14cqh] sm:text-[14.5cqw]";
+  const headline = "absolute inset-x-0 top-[17cqh] whitespace-nowrap text-center text-[18.5cqw] leading-[0.86] tracking-[-0.03em] sm:top-[13cqh] sm:text-[13.2cqw]";
   const slice = "absolute left-[-6cqw] aspect-square w-[112cqw] max-w-none sm:left-[22cqw] sm:w-[56cqw]";
   const mono = "font-mono";
   return (
@@ -234,7 +235,7 @@ function Homepage() {
           <br />
           sunrise
         </p>
-        <svg viewBox="0 0 200 200" className={`${slice} top-[50cqh] sm:top-[63cqh]`} fill="none" stroke="#14213d" strokeWidth="0.7">
+        <svg viewBox="0 0 200 200" className={`${slice} top-[50cqh] sm:top-[67cqh]`} fill="none" stroke="#14213d" strokeWidth="0.7">
           {[99, 84].map((r, i) => (
             <circle key={r} cx="100" cy="100" r={r} pathLength={1} strokeDasharray="1" transform="rotate(180 100 100)" style={{ strokeDashoffset: `calc(1 - ${from(0.42 + i * 0.04, 0.52 + i * 0.04)})` }} />
           ))}
@@ -269,7 +270,7 @@ function Homepage() {
           sunrise
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/examples/slice.webp" alt="" loading="lazy" width={1100} height={1097} className={`${slice} top-[50cqh] drop-shadow-[0_-1cqw_3cqw_rgb(20_33_61/0.18)] sm:top-[63cqh]`} style={{ rotate: `calc(-40deg * (1 - ${from(0.56, 0.96)}))` }} />
+        <img src="/examples/slice.webp" alt="" loading="lazy" width={1100} height={1097} className={`${slice} top-[50cqh] drop-shadow-[0_-1cqw_3cqw_rgb(20_33_61/0.18)] sm:top-[67cqh]`} style={{ rotate: `calc(-40deg * (1 - ${from(0.56, 0.96)}))` }} />
         <div>
           <p className="absolute left-[4cqw] top-[4cqh] text-[5cqw] leading-none sm:text-[2.2cqw]">Your Juice Bar</p>
           <p className="absolute right-[4cqw] top-[2.6cqh] rounded-full bg-[#14213d] px-[4cqw] py-[2.2cqw] text-[3.8cqw] leading-none text-white sm:px-[2cqw] sm:py-[1.1cqw] sm:text-[1.6cqw]">Order ahead</p>

@@ -40,16 +40,16 @@ export function Close({ title = PLAIN }: { title?: string }) {
   }, [draw]);
 
   return (
-    <section ref={room} data-lit={lit ? "" : undefined} className={`${ROOM} py-24 lg:py-36`}>
+    <section ref={room} data-lit={lit ? "" : undefined} className={`${ROOM} py-24 lg:py-28`}>
       <Wall canvas={canvas} />
-      <div className={`${WRAP} grid items-center gap-x-20 gap-y-16 lg:grid-cols-[1fr_440px]`}>
+      <div className={`${WRAP} grid items-center gap-x-20 gap-y-16 lg:grid-cols-2`}>
         <div ref={calm} className="relative z-20 grid gap-9 lg:w-fit lg:gap-12">
           <Deadline title={title} now={now} />
           <Actions />
         </div>
         <div>
-          <div ref={photo} data-main className="relative aspect-[8/5] w-full bg-[#f6f5f2] p-[10px] sm:max-w-[560px] lg:aspect-[4/5]">
-            <Image src="/chris-knight.jpg" alt={site.name} width={1518} height={1012} sizes="(min-width: 1024px) 760px, 92vw" className="h-full w-full object-cover object-[54%_0%]" />
+          <div ref={photo} data-main className="relative aspect-[8/5] w-full bg-[#f6f5f2] p-[10px] sm:max-w-[560px] lg:aspect-square lg:max-w-none">
+            <Image src="/chris-knight.jpg" alt={site.name} width={1518} height={1012} sizes="(min-width: 1024px) 900px, 92vw" className="h-full w-full object-cover object-[54%_0%]" />
           </div>
           <p className="relative z-20 mt-6 text-[14px] leading-5">
             {site.name}

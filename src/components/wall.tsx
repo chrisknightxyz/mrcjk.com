@@ -7,7 +7,7 @@ import { price } from "@/lib/currency";
 import { daylight, type Box, type Light } from "@/lib/daylight";
 import { tidy, useTypedName } from "@/lib/typed-name";
 
-export const ROOM = "room dark relative isolate mt-24 overflow-hidden bg-canvas text-ink lg:mt-40";
+export const ROOM = "room relative isolate mt-24 overflow-hidden bg-canvas text-ink lg:mt-40";
 export const PLAIN = "Start your website";
 export const clock = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 export const hourOf = (d: Date) => d.getHours() + d.getMinutes() / 60;
@@ -46,8 +46,8 @@ export function useLight(moment: () => Moment, { room, canvas, photo, page, calm
     const paint = daylight(el);
     if (!paint) return;
     let boxes: Partial<Record<"photo" | "page" | "calm", Box>> = {};
-    let fade = 1;
-    draw.current = () => boxes.photo && paint({ ...read.current(), photo: boxes.photo, page: boxes.page, calm: boxes.calm, fade });
+    let dark = true;
+    draw.current = () => boxes.photo && paint({ ...read.current(), photo: boxes.photo, page: boxes.page, calm: boxes.calm, dark });
     const measure = () => {
       const base = el.getBoundingClientRect();
       const box = (r?: RefObject<HTMLElement | null>) => {
@@ -58,9 +58,8 @@ export function useLight(moment: () => Moment, { room, canvas, photo, page, calm
       boxes = { photo: box(photo), page: box(page), calm: box(calm) };
       draw.current();
     };
-    // In light mode the page around the room is white, so the wall runs to its edge.
     const theme = () => {
-      fade = document.documentElement.classList.contains("dark") ? 1 : 0;
+      dark = document.documentElement.classList.contains("dark");
       draw.current();
     };
     theme();
@@ -89,7 +88,7 @@ export function Deadline({ title, now }: { title: string; now?: Date }) {
   return (
     <h2 className="text-balance text-[36px] leading-[42px] tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[48px] sm:leading-[54px]">
       {name && title === PLAIN ? `Start ${name}’s website` : title}
-      <span className="block text-body">Your homepage draft by {now ? `${clock(now)} tomorrow` : "tomorrow"}</span>
+      <span className="block text-body">Your homepage draft by {now && <span className="whitespace-nowrap">{clock(now)}</span>} tomorrow</span>
     </h2>
   );
 }

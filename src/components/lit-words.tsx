@@ -79,14 +79,14 @@ export function LitWords({ lines, className = "" }: { lines: string[]; className
       {l}
     </span>
   ));
-  const wide = "absolute left-1/2 -inset-y-[0.45em] w-screen -translate-x-1/2 sm:-inset-y-[0.85em]";
+  const wide = "absolute left-1/2 -inset-y-[0.9em] w-screen -translate-x-1/2 sm:-inset-y-[0.85em]";
   return (
     <div ref={ref} data-lit={lit ? "" : undefined} className={`lit-words relative isolate select-none ${className}`}>
-      <div aria-hidden="true" className={`lit -z-30 bg-white dark:bg-[#333] ${wide}`} />
+      <div aria-hidden="true" className={`lit -z-30 [clip-path:inset(1px)] bg-white dark:bg-[#333] ${wide}`} />
       <div aria-hidden="true" className="lit absolute inset-0 -z-20 text-ink">
         {words}
       </div>
-      <canvas ref={canvas} aria-hidden="true" className={`lit -z-10 h-[calc(100%+0.9em)] mix-blend-multiply sm:h-[calc(100%+1.7em)] ${wide}`} />
+      <canvas ref={canvas} aria-hidden="true" className={`lit -z-10 h-[calc(100%+1.8em)] mix-blend-multiply sm:h-[calc(100%+1.7em)] ${wide}`} />
       <div className="plain text-ink">{words}</div>
     </div>
   );
