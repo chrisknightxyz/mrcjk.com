@@ -44,15 +44,18 @@ const columns = [
   { title: "Follow", links: social.filter((s) => s.url).map((s) => ({ label: s.name, href: s.url })) },
 ];
 
-export function Footer() {
+// The question to ask an assistant is on the homepage only (`ask`), so every other page ends sooner.
+export function Footer({ ask }: { ask?: boolean }) {
   const small = "inline-flex min-h-11 items-center transition hover:text-ink";
   return (
     <footer className="overflow-hidden">
       <div className={`${WRAP} [container-type:inline-size]`}>
-        <div className="pt-24 lg:pt-36">
-          <AskAi />
-        </div>
-        <nav aria-label="Footer" className="mt-24 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/10 pt-10 md:grid-cols-4 lg:mt-36">
+        {ask && (
+          <div className="pt-24 lg:pt-36">
+            <AskAi />
+          </div>
+        )}
+        <nav aria-label="Footer" className={`grid grid-cols-2 gap-x-6 gap-y-10 pt-10 md:grid-cols-4 ${ask ? "mt-24 border-t border-ink/10 lg:mt-36" : "mt-8 lg:mt-14"}`}>
           {columns.map((c) => (
             <div key={c.title}>
               <p className="text-[14px] text-muted">{c.title}</p>
@@ -68,7 +71,7 @@ export function Footer() {
         </nav>
         <LitWords lines={["Websites that make money"]} className="mt-32 text-[9.42cqw] leading-[1.15] max-sm:hidden lg:mt-52" />
         <LitWords lines={["Websites", "that make", "money"]} className="mt-28 text-[22.5cqw] leading-[0.98] sm:hidden" />
-        <div className="relative mt-24 flex flex-wrap items-center gap-x-6 border-t border-ink/10 py-4 text-[14px] text-muted max-lg:pb-24 lg:py-6 lg:mt-44">
+        <div className="relative mt-24 flex flex-wrap items-center gap-x-6 border-t border-ink/10 py-4 text-[14px] text-muted max-lg:pb-24 lg:py-6 lg:mt-24">
           <Wordmark />
           <a href="/login" className={small}>
             Log in

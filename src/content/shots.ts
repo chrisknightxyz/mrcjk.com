@@ -8,10 +8,10 @@ export const shots: Record<string, { ratio: number; src: string; front: string; 
   "plumbing-t": { ratio: 0.5, src: "/shots/plumbing-t.a1092a.webp", front: "/shots/plumbing-t-front.74eda7.webp", quad: [[0.08924, 0.44866], [0.91076, 0.44866], [0.91076, 0.70538], [0.08924, 0.70538]] },
   "plumbingP-w": { ratio: 1.7778, src: "/shots/plumbingP-w.dd6a89.webp", front: "/shots/plumbingP-w-front.678fff.webp", quad: [[0.48974, 0.09228], [0.72905, 0.08391], [0.73209, 1.02364], [0.4856, 1.0128]] },
   "plumbingP-t": { ratio: 0.5, src: "/shots/plumbingP-t.a2cf47.webp", front: "/shots/plumbingP-t-front.5a69e5.webp", quad: [[0.16361, 0.46063], [0.73371, 0.45982], [0.73138, 1.10389], [0.14436, 1.09138]] },
-  "payroll-w": { ratio: 1.7778, src: "/shots/payroll-w.8625a2.webp", front: "/shots/payroll-w-front.5f83c3.webp", quad: [[0.3958, 0.1823], [0.93366, 0.17474], [0.93568, 0.78767], [0.38754, 0.76169]] },
-  "payroll-t": { ratio: 0.5, src: "/shots/payroll-t.21fd0c.webp", front: "/shots/payroll-t-front.c3c46c.webp", quad: [[0.11337, 0.44578], [0.88663, 0.44578], [0.89706, 0.69141], [0.10294, 0.69141]] },
-  "payrollP-w": { ratio: 1.7778, src: "/shots/payrollP-w.7b3909.webp", front: "/shots/payrollP-w-front.98d00b.webp", quad: [[0.52941, 0.11503], [0.75587, 0.10757], [0.7595, 0.99302], [0.52662, 0.98339]] },
-  "payrollP-t": { ratio: 0.5, src: "/shots/payrollP-t.f14350.webp", front: "/shots/payrollP-t-front.6220c4.webp", quad: [[0.24123, 0.46283], [0.78042, 0.46211], [0.77956, 1.06857], [0.22527, 1.05747]] },
+  "payroll-w": { ratio: 1.7778, src: "/shots/payroll-w.04bd70.webp", front: "/shots/payroll-w-front.ffddee.webp", quad: [[0.3958, 0.1823], [0.93366, 0.17474], [0.93568, 0.78767], [0.38754, 0.76169]] },
+  "payroll-t": { ratio: 0.5, src: "/shots/payroll-t.82590e.webp", front: "/shots/payroll-t-front.b43b7f.webp", quad: [[0.11337, 0.44578], [0.88663, 0.44578], [0.89706, 0.69141], [0.10294, 0.69141]] },
+  "payrollP-w": { ratio: 1.7778, src: "/shots/payrollP-w.1080b0.webp", front: "/shots/payrollP-w-front.102da4.webp", quad: [[0.52941, 0.11503], [0.75587, 0.10757], [0.7595, 0.99302], [0.52662, 0.98339]] },
+  "payrollP-t": { ratio: 0.5, src: "/shots/payrollP-t.639e2c.webp", front: "/shots/payrollP-t-front.4071ef.webp", quad: [[0.24123, 0.46283], [0.78042, 0.46211], [0.77956, 1.06857], [0.22527, 1.05747]] },
 };
 
 // The dental office behind the receptionist, wide and tall.

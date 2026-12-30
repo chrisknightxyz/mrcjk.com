@@ -52,10 +52,10 @@ export async function Home() {
         </Floor>
         <AiBand />
         <Maker />
-        <Floor tone="paper" id="pricing">
+        <Floor tone="paper" color="#cdf05a" id="pricing">
           <div className={`${WRAP} text-center`}>
             <h2>
-              <span className="block text-[20px] leading-7 text-muted lg:text-[24px] lg:leading-8">Your website, from</span>{" "}
+              <span className="block text-[20px] leading-7 text-ink/80 lg:text-[24px] lg:leading-8">Your website, from</span>{" "}
               <span className="block text-[clamp(88px,23vw,280px)] leading-[1.05] tracking-[-0.06em] tabular-nums">{usd(quoted.website)}</span>
             </h2>
             <p className="mx-auto mt-3 max-w-[34ch] text-balance text-[20px] leading-7 lg:text-[24px] lg:leading-8">Up to 5 pages, designed and written for you. Half to start, half when it&apos;s completed.</p>
@@ -70,7 +70,7 @@ export async function Home() {
         <Faq items={faqsOn("home", currency).slice(0, 3)} />
         <CloseDay />
       </main>
-      <Footer />
+      <Footer ask />
     </>
   );
 }

@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { Close } from "@/components/close";
 import { Button } from "@/components/button";
-import { Floor } from "@/components/floor";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
-import { IntegrationTabs } from "@/components/integration-tabs";
-import { ServiceCards } from "@/components/service-cards";
-import { ServiceMenu } from "@/components/service-menu";
+import { OtherWork } from "@/components/other-work";
+import { Pull } from "@/components/pull";
+import { Story } from "@/components/story";
+import { Tools } from "@/components/tools";
+import { WebsiteHero } from "@/components/diner-scenes";
 import { SiteHeader } from "@/components/site-header";
-import { FoundCards } from "@/components/found-cards";
 import { Faq, Head, PageTop, WRAP } from "@/components/ui";
-import { contact, faqsOn, services } from "@/content/site";
+import { contact, faqsOn, quoted, services } from "@/content/site";
+import { price } from "@/lib/currency";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
 
@@ -19,7 +21,7 @@ export const metadata: Metadata = pageMeta({
   path: "/services",
 });
 
-// The three things sold here, then what goes with a website and what suits a site they already have.
+// The website, shown rather than listed: what it looks like, how people find it, and what it connects to. Then what else is sold.
 export default async function ServicesPage() {
   const questions = faqsOn("services", await shownCurrency());
   return (
@@ -28,39 +30,48 @@ export default async function ServicesPage() {
       <SiteHeader />
       <main>
         <Floor flush className="pb-24 lg:pb-40">
-        <PageTop eyebrow="Services" title="Websites, search and AI" sub="Pick one to start">
-          <Button href="/start" arrow>
-            Build my website
-          </Button>
-          <Button href={contact.calUrl} variant="secondary">
-            Book a 15-minute call
-          </Button>
-        </PageTop>
-        <div className={WRAP}>
-          <h2 className="sr-only">The menu</h2>
-          <ServiceCards />
-        </div>
-        </Floor>
-
-        <Floor id="included" tone="paper">
-          <div className={WRAP}>
-            <Head title="Built to be found" sub="With every website" />
-            <FoundCards />
+          <PageTop center eyebrow="Services" title="Everything a website needs" sub="In one price">
+            <Button href="/start" arrow>
+              Build my website
+            </Button>
+            <Button href={contact.calUrl} variant="secondary">
+              Book a 15-minute call
+            </Button>
+          </PageTop>
+          <p className="rise mx-auto mt-5 w-[calc(100%-2.5rem)] text-center text-[16px] leading-6 text-muted [animation-delay:180ms]">
+            From {price(quoted.website)}. Half now, half when it&apos;s completed.
+          </p>
+          <div className="mx-auto mt-14 w-[calc(100%-2.5rem)] max-w-[1080px] lg:mt-20">
+            <Grow>
+              <WebsiteHero />
+            </Grow>
+            <p className="mt-6 text-[13px] leading-5 text-muted max-sm:mt-12">Example</p>
           </div>
         </Floor>
 
-        <Floor id="search" tone="set" color="#2c0d09">
+        <Story />
+
+        <Floor id="every-screen">
           <div className={WRAP}>
-          <Head title="Already have a website?" sub="Get it found" />
-          <ServiceMenu ids={["seo", "profile"]} />
-          <p className="mt-6 text-[16px] leading-6 text-muted">Both are included with a new website.</p>
+            <Head center title="Every screen, one design" sub="Pull the edge" />
+            <Grow className="mx-auto mt-10 max-w-[980px] lg:mt-14">
+              <Pull />
+            </Grow>
+            <p className="mt-4 text-center text-[13px] leading-5 text-muted">Example</p>
           </div>
         </Floor>
 
-        <Floor id="integrations">
+        <Floor id="integrations" tone="paper">
           <div className={WRAP}>
-          <Head title="Keep the tools you use" sub="Booking, ordering and payments, connected" />
-          <IntegrationTabs />
+            <Head center title="Keep the tools you use" sub="Your site connects to them" />
+            <Tools />
+          </div>
+        </Floor>
+
+        <Floor id="search" tone="set" color="#2a0b1d">
+          <div className={WRAP}>
+            <Head title="Not a website?" sub="I do these too" />
+            <OtherWork />
           </div>
         </Floor>
 

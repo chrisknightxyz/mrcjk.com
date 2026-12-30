@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 
 // Chat with Chris on WhatsApp, bottom right on every page. It steps aside while a main button or picture (`data-main`), anything to press in the footer, or whatever the keyboard is on, is under it.
-// On a phone it also leaves on the way down the page, so it never covers what is being read, and returns on the way up.
+// It also leaves on the way down the page, so it never covers what is being read, and returns on the way up.
 export function WhatsApp() {
   const ref = useRef<HTMLAnchorElement>(null);
   const [aside, setAside] = useState(false);
@@ -17,7 +17,7 @@ export function WhatsApp() {
       frame = 0;
       const me = ref.current!.getBoundingClientRect();
       if (Math.abs(scrollY - last) > 4 || scrollY < 80) {
-        away = scrollY > last && scrollY >= 80 && innerWidth < 1024;
+        away = scrollY > last && scrollY >= 80;
         last = scrollY;
       }
       setAside(

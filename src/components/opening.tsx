@@ -15,7 +15,7 @@ export function Opening() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [seen, setSeen] = useState(true);
-  const [met, setMet] = useState(1); // how many have been near enough to load
+  const [met, setMet] = useState(1); // how many are on the page
   const track = useRef<HTMLElement>(null);
   const cards = useRef<(HTMLAnchorElement | null)[]>([]);
   const anims = useRef<Animation[]>([]);
@@ -41,10 +41,14 @@ export function Opening() {
     io.observe(track.current!);
     return () => (removeEventListener("scroll", soon), removeEventListener("resize", soon), cancelAnimationFrame(frame), io.disconnect());
   }, []);
+  // The first one loads with the page. The rest follow when the visitor starts to move, so none is still loading when it comes up.
   useEffect(() => {
-    const t = setTimeout(() => setMet((m) => Math.max(m, active + 2)), 300);
-    return () => clearTimeout(t);
-  }, [active]);
+    const all = () => setMet(n);
+    const on = ["scroll", "pointermove", "touchstart", "keydown"] as const;
+    on.forEach((e) => addEventListener(e, all, { once: true, passive: true }));
+    if (scrollY > 0) all();
+    return () => on.forEach((e) => removeEventListener(e, all));
+  }, []);
 
   const go = (i: number) => {
     const to = (i + n) % n;
@@ -53,16 +57,17 @@ export function Opening() {
     scrollTo({ top: track.current!.getBoundingClientRect().top + scrollY - 64 + ((to + 0.3) / (n - 0.4)) * held, behavior: "smooth" });
   };
 
+  const here = active < met;
   // The front one plays its opening screen once, then rests.
   useEffect(() => {
     const card = cards.current[active];
     if (!card || isStill()) return;
     const all = (anims.current = play(card));
     return () => void setTimeout(() => all.forEach((a) => a.cancel()), 900);
-  }, [active, met]);
+  }, [active, here]);
   useEffect(() => {
     anims.current.forEach((a) => (playing && seen ? a.playState !== "finished" && a.play() : a.pause()));
-  }, [playing, seen, active, met]);
+  }, [playing, seen, active, here]);
 
   const now = caseStudies[active];
   return (
@@ -90,14 +95,14 @@ export function Opening() {
                 {i < met && (
                   <>
                     <span className="absolute inset-0 block overflow-clip rounded-xl bg-stone shadow-[0_30px_90px_rgb(0_0_0/0.5)] ring-1 ring-white/20 tall:hidden lg:rounded-2xl">
-                      <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes="(min-aspect-ratio: 1/1) 90vw, 1px" alt="" eager={i === 0} />
+                      <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes="(min-aspect-ratio: 1/1) 90vw, 1px" alt="" eager={i === 0} now />
                     </span>
-                    <span className="absolute block overflow-clip bg-black p-[3px] shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/30 tall:inset-0 tall:rounded-[36px] tall:p-[5px] broad:-bottom-[5%] broad:-right-[12%] broad:aspect-[692/1498] broad:w-[15%] broad:rounded-[clamp(12px,1.8vw,24px)]">
+                    <span className="absolute block overflow-clip bg-neutral-800 p-[3px] shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/30 tall:inset-0 tall:rounded-[36px] tall:p-[5px] broad:-bottom-[5%] broad:-right-[12%] broad:aspect-[692/1498] broad:w-[15%] broad:rounded-[clamp(12px,1.8vw,24px)]">
                       <span className="relative block h-full overflow-clip rounded-[inherit] tall:rounded-[31px]">
                         {c.film ? (
-                          <Hero src={`/work/${c.shot}-mobile`} film={c.film} w={692} h={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" alt="" />
+                          <Hero src={`/work/${c.shot}-mobile`} film={c.film} w={692} h={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" alt="" now />
                         ) : (
-                          <Image src={`/work/${c.shot}-mobile.webp`} alt="" width={692} height={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" className="block h-full w-full max-w-none object-cover" />
+                          <Image src={`/work/${c.shot}-mobile.webp`} alt="" width={692} height={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" loading="eager" className="block h-full w-full max-w-none object-cover" />
                         )}
                       </span>
                     </span>
@@ -107,11 +112,11 @@ export function Opening() {
             ))}
           </div>
         </div>
-        <div className="absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 lg:inset-x-12 lg:bottom-8">
+        <div className="absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-0 lg:inset-x-12 lg:bottom-8">
           <p className="min-w-0 flex-1 text-[17px] leading-6 lg:text-[20px] lg:leading-7" aria-live="off">
             {now.name}
             {/* All in one place, so nothing moves when the words change length. */}
-            <span className="grid text-[14px] leading-5 text-body lg:text-[16px] lg:leading-6">
+            <span className="grid text-[14px] leading-5 text-body max-[359px]:hidden lg:text-[16px] lg:leading-6">
               {caseStudies.map((c, i) => (
                 <span key={c.url} className={`[grid-area:1/1] ${i === active ? "" : "invisible"}`}>
                   {c.line}
@@ -119,7 +124,7 @@ export function Opening() {
               ))}
             </span>
           </p>
-          <div data-main className="flex shrink-0 items-center">
+          <div data-main className="flex shrink-0 items-center max-[359px]:-ml-2 max-[359px]:justify-between">
             {caseStudies.map((c, i) => (
               <button key={c.url} type="button" aria-label={c.name} aria-pressed={i === active} onClick={() => go(i)} className="group flex h-11 w-6 items-center justify-center lg:w-8">
                 <span className={`block h-1 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-ink lg:w-7" : "w-2 bg-ink/40 group-hover:bg-ink"}`} />

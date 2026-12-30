@@ -20,16 +20,16 @@ export function Head({ title, sub, link, center }: { title: React.ReactNode; sub
 }
 
 // The top of a page: its one h1 (small line, white line, grey line), then what to do next.
-export function PageTop({ eyebrow, title, sub, children }: { eyebrow: React.ReactNode; title: React.ReactNode; sub: React.ReactNode; children?: React.ReactNode }) {
+export function PageTop({ eyebrow, title, sub, center, children }: { center?: boolean; eyebrow: React.ReactNode; title: React.ReactNode; sub: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className={`${WRAP} pt-12 lg:pt-20`}>
+    <div className={`${WRAP} pt-12 lg:pt-20 ${center ? "text-center" : ""}`}>
       <h1 className="rise">
         <span className="block text-[16px] text-muted">{eyebrow}</span>{" "}
         <span className="mt-4 block text-balance text-[40px] leading-[45px] tracking-[-0.025em] sm:text-[56px] sm:leading-[61px] lg:text-[72px] lg:leading-[76px]">
           {title} <span className="block text-muted">{sub}</span>
         </span>
       </h1>
-      {children && <div className="rise mt-9 grid max-w-[300px] gap-3 [animation-delay:120ms]">{children}</div>}
+      {children && <div className={`rise mt-9 grid max-w-[300px] gap-3 [animation-delay:120ms] ${center ? "mx-auto" : ""}`}>{children}</div>}
     </div>
   );
 }

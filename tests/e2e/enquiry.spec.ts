@@ -74,7 +74,7 @@ test("the email is kept with the ad they came from, and a failure there never st
 
 test("a service that isn't a website asks no website questions and promises no homepage", async ({ page }) => {
   await page.goto("/services");
-  await page.locator("#search").getByRole("link", { name: "Order this" }).first().click();
+  await page.locator("#search").getByRole("link", { name: /^Search for a site you have/ }).click();
   await expect(h1(page)).toContainText("Start your order");
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -207,16 +207,18 @@ test("a blocked calendar offers another way to book", async ({ page }) => {
   await expect(page.getByText("The calendar isn't showing.")).toBeVisible({ timeout: 12_000 });
 });
 
-for (const path of ["/pricing", "/ai"]) {
-  test(`the calendar is on ${path}, with a plain link beside it`, async ({ page }) => {
-    await page.goto(path);
-    await page.getByRole("link", { name: "Book a 15-minute call" }).first().click();
-    const book = page.locator("#book");
-    await expect(book).toBeInViewport();
-    await expect(book.locator("iframe")).toHaveAttribute("src", new RegExp(`^${contact.calUrl}\\?embed=true`));
-    await expect(book.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute("href", contact.calUrl);
-  });
-}
+test("the calendar is on /ai, with a plain link beside it, and in a dialog from /pricing", async ({ page }) => {
+  const src = new RegExp(`^${contact.calUrl}\\?embed=true`);
+  await page.goto("/ai");
+  await page.getByRole("link", { name: "Book a 15-minute call" }).first().click();
+  const book = page.locator("#book");
+  await expect(book).toBeInViewport();
+  await expect(book.locator("iframe")).toHaveAttribute("src", src);
+  await expect(book.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute("href", contact.calUrl);
+  await page.goto("/pricing");
+  await page.getByRole("link", { name: "Book a 15-minute call" }).first().click();
+  await expect(page.getByRole("dialog").locator("iframe")).toHaveAttribute("src", src);
+});
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });

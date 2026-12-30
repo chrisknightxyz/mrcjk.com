@@ -25,3 +25,30 @@
   }
 }
 @keyframes settle { from { transform: scale(1.14); } }
+
+/* The headline takes two lines on the smallest phones, so the picture starts lower. */
+@media (max-width: 359px) { .name-it { --tall: max(100svh - 64px, 680px); } }
+
+/* The wall goes out of focus behind the words, so its tiles never run through a letter. */
+.name-words::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 270px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 78%, transparent);
+  mask: linear-gradient(#000 78%, transparent);
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .name-words::before {
+    right: auto;
+    width: 36%;
+    height: 62%;
+    -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(#000 80%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(#000 80%, transparent);
+    mask-composite: intersect;
+  }
+}

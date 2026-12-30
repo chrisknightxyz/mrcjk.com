@@ -71,6 +71,7 @@ export function Pull() {
   const widest = w - 32; // room for the handle
   const phoneW = Math.min(h / RATIO, widest * 0.75);
   const shown = widest + (phoneW - widest) * at;
+  const left = (widest - shown) / 2; // it stays in the middle, so its edge moves half as far as it narrows
   const page = COMPUTER + (PHONE - COMPUTER) * at;
   const scale = shown / page;
   // Each part of the page is 1200 by 750, so the window ends where a part ends: one of them, or two when there's little room.
@@ -108,8 +109,8 @@ export function Pull() {
           <div
             role="img"
             aria-label="Example website, at the width you pull it to"
-            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-clip shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
-            style={{ width: shown, height: tall, borderRadius: 10 + 18 * at, background: colors[site] }}
+            className="absolute top-1/2 -translate-y-1/2 overflow-clip shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
+            style={{ left, width: shown, height: tall, borderRadius: 10 + 18 * at, background: colors[site] }}
           >
             {near && (
               <iframe
@@ -139,7 +140,7 @@ export function Pull() {
             onPointerMove={(e) => {
               if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
               const x = e.clientX - stage.current!.getBoundingClientRect().left - 18;
-              take((widest - x) / (widest - phoneW));
+              take((widest - (2 * x - widest)) / (widest - phoneW));
             }}
             onKeyDown={(e) => {
               const to = { ArrowLeft: at + 0.1, ArrowDown: at + 0.1, ArrowRight: at - 0.1, ArrowUp: at - 0.1, Home: 0, End: 1 }[e.key];
@@ -148,11 +149,11 @@ export function Pull() {
               take(to);
             }}
             className="group absolute inset-y-0 flex w-11 cursor-ew-resize touch-pan-y items-center justify-center focus-visible:outline-none"
-            style={{ left: shown - 4 }}
+            style={{ left: left + shown - 4 }}
           >
             <span className="h-16 w-1.5 rounded-full bg-ink/70 transition group-hover:h-20 group-hover:bg-ink group-active:bg-ink group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-ink" />
           </div>
-          <span className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[14px] text-muted transition-opacity duration-150" style={{ left: shown + 44, opacity: at > 0.45 ? 1 : 0 }}>
+          <span className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[14px] text-muted transition-opacity duration-150" style={{ left: left + shown + 44, opacity: at > 0.45 ? 1 : 0 }}>
             {kind}
           </span>
         </>

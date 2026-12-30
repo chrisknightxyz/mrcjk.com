@@ -59,6 +59,8 @@ html {
   --card: 255 255 255;
   --danger: 180 35 24;
 }
+/* The blue sky at the top of /ai: navy ink on it. */
+.paper.sky { --ink: 6 33 58; --muted: 14 58 92; --surface: 255 255 255; }
 /* A dark panel standing on a light floor keeps its own colors. */
 .paper .dark {
   color-scheme: dark;

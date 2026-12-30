@@ -9,8 +9,9 @@ export type Site = (typeof caseStudies)[number];
 export const HERO_MS = 8000;
 
 // One screen of a live website: what moves is at the back; its words, bar and buttons sit still on top, so nothing is ever cut off.
-export function Hero({ src, film, drift, w, h, sizes, alt, eager }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean }) {
-  const pic = { width: w, height: h, sizes, className: "absolute inset-0 h-full w-full max-w-none object-cover" };
+export function Hero({ src, film, drift, w, h, sizes, alt, eager, now }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean; now?: boolean }) {
+  // `now`: load as soon as it is on the page, for one that waits out of sight.
+  const pic = { width: w, height: h, sizes, loading: now && !eager ? ("eager" as const) : undefined, className: "absolute inset-0 h-full w-full max-w-none object-cover" };
   const backs = film ? Array.from({ length: film }, (_, i) => `${src}-back${i + 1}.webp`) : [`${src}-back.webp`];
   return (
     <>
