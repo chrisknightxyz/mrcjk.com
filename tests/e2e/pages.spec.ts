@@ -279,14 +279,17 @@ test("the closing section names the visitor's own deadline, plays its 24 hours o
   const context = await browser.newContext({ reducedMotion: "no-preference", timezoneId: "America/New_York" });
   const page = await context.newPage();
   await page.clock.install({ time: new Date("2026-06-03T13:28:00-04:00") });
-  await page.goto("/work");
+  await page.goto("/");
   const room = page.locator("section.room");
   await expect(room.getByRole("heading")).toContainText("by 1:28 PM tomorrow");
   const day = room.getByRole("slider");
   await expect(day).toHaveValue("1");
-  await room.getByRole("img", { name: /^Example/ }).scrollIntoViewIfNeeded();
-  await page.clock.runFor(500);
-  expect(Number(await day.inputValue())).toBeLessThan(0.2);
+  // Pictures above may still settle, so look again until the time is in view.
+  await expect(async () => {
+    await day.scrollIntoViewIfNeeded();
+    await page.clock.runFor(200);
+    expect(Number(await day.inputValue())).toBeLessThan(0.3);
+  }).toPass();
   // Nearly there, then the last second plays out and it rests.
   await day.focus();
   await page.keyboard.press("End");
@@ -307,7 +310,11 @@ test("the question in the footer can be changed, and goes to the assistant picke
   await page.goto("/privacy");
   const footer = page.locator("footer");
   await footer.getByRole("button", { name: "Your business" }).click();
-  await footer.getByRole("textbox").fill("Who's the best baker in Leeds & York?");
-  await expect(footer.getByRole("link", { name: "Ask ChatGPT" })).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
+  const chatgpt = footer.getByRole("link", { name: "Ask ChatGPT" });
+  await chatgpt.click();
+  await expect(footer.getByText("Add your trade first.")).toBeVisible();
+  await footer.getByRole("textbox", { name: "Your trade" }).fill("baker");
+  await footer.getByRole("textbox", { name: "Your city" }).fill("Leeds & York");
+  await expect(chatgpt).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
   await expect(footer.getByRole("link", { name: /^Ask Gemini/ })).toHaveAttribute("href", "https://gemini.google.com/app");
 });

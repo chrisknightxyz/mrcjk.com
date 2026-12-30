@@ -1,4 +1,4 @@
-import { Close } from "@/components/close";
+import { CloseDay } from "@/components/close-day";
 import { About } from "@/components/about";
 import { Button } from "@/components/button";
 import { Clients } from "@/components/clients";
@@ -66,7 +66,7 @@ export async function Home() {
         <Included />
         <AiBand />
         <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
-        <Close />
+        <CloseDay />
       </main>
       <Footer />
     </>
