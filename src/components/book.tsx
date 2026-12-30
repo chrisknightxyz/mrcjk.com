@@ -15,8 +15,8 @@ export function Book({ sub }: { sub: string }) {
           </a>
         }
       />
-      {/* Cal.com draws its own box, so there's none around it. On a phone it lists every open time in one long column, so this scrolls. */}
-      <div data-main className="mt-10 rounded-xl max-md:max-h-[720px] max-md:overflow-y-auto lg:mt-14">
+      {/* On a phone Cal.com lists every open time in one long column, so this scrolls. */}
+      <div data-main className="mt-10 overflow-hidden rounded-xl ring-1 ring-ink/10 max-md:max-h-[720px] max-md:overflow-y-auto lg:mt-14">
         <Calendar />
       </div>
     </section>

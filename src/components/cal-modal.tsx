@@ -58,7 +58,7 @@ export function Calendar({ link = contact.calUrl }: { link?: string }) {
           </p>
         </div>
       )}
-      {!loaded && !late && <p className="absolute inset-0 grid place-items-center rounded-xl text-[16px] text-muted ring-1 ring-inset ring-ink/10">Loading the calendar…</p>}
+      {!loaded && !late && <p className="absolute inset-0 grid place-items-center text-[16px] text-muted">Loading the calendar…</p>}
       {src && (
         <iframe src={src} loading="lazy" title="Book a call with Chris Knight" className="relative block w-full border-0" style={{ height: height ?? 600, opacity: loaded ? 1 : 0 }} onLoad={() => setLoaded(true)} allow="payment" />
       )}
