@@ -29,7 +29,7 @@ export function Receptionist() {
   const play = (i: number) => {
     asked.current = true;
     setActive(i);
-    setAt(matchMedia("(prefers-reduced-motion: reduce)").matches ? Infinity : -18);
+    setAt(matchMedia("(prefers-reduced-motion: reduce)").matches ? Infinity : -5);
   };
   useEffect(() => {
     if (over) return;
