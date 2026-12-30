@@ -1,16 +1,16 @@
 import { Reveal } from "@/components/reveal";
 
 // A finished picture drawn on an artboard 640px wide and scaled as one piece, so it looks the same at every size.
-// It says "Example" under it, unless the page already does (`plain`). Text in it is at least 22px, which stays above 11px on a phone. What's inside arrives once it's on screen.
-export function Stage({ plain, label, height = 640, ground, className = "", children }: { plain?: boolean; label: string; height?: number; ground: string; className?: string; children: React.ReactNode }) {
+// It says "Example" under it, unless the page already does (`plain`). A `bare` one has no edges: it stands on its section's own color and may reach past its frame. Text in it is at least 22px, which stays above 11px on a phone. What's inside arrives once it's on screen.
+export function Stage({ plain, bare, label, width = 640, height = 640, ground, className = "", children }: { plain?: boolean; bare?: boolean; label: string; width?: number; height?: number; ground?: string; className?: string; children: React.ReactNode }) {
   return (
     <Reveal data-main="" className={`w-full ${className}`}>
-      <div data-stage="" role="img" aria-label={`Example: ${label}`} className="group/stage relative w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size]" style={{ aspectRatio: `640 / ${height}` }}>
-        <div aria-hidden="true" className="absolute left-0 top-0 w-[640px] origin-top-left overflow-hidden [transform:scale(tan(atan2(100cqw,640px)))]" style={{ height, background: ground }}>
+      <div data-stage="" role="img" aria-label={`Example: ${label}`} className={`group/stage relative w-full [container-type:inline-size] ${bare ? "" : "overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)]"}`} style={{ aspectRatio: `${width} / ${height}` }}>
+        <div aria-hidden="true" className={`absolute left-0 top-0 origin-top-left ${bare ? "" : "overflow-hidden"}`} style={{ width, height, background: ground, transform: `scale(tan(atan2(100cqw, ${width}px)))` }}>
           {children}
         </div>
       </div>
-      {!plain && <p className="mt-2 text-[13px] leading-5 text-muted">Example</p>}
+      {!plain && !bare && <p className="mt-2 text-[13px] leading-5 text-muted">Example</p>}
     </Reveal>
   );
 }

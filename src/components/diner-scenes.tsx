@@ -74,9 +74,9 @@ export function WebsiteWide() {
   );
 }
 
-function SeoArt() {
+export function SeoArt({ bare }: { bare?: boolean }) {
   return (
-    <Stage label="a search for eggs nearby, answered with the diner" ground={`radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
+    <Stage bare={bare} label="a search for eggs nearby, answered with the diner" ground={bare ? undefined : `radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
       <In className={`inset-x-8 top-7 flex items-center gap-5 rounded-full bg-white px-8 py-5 text-[30px] leading-9 text-[#1f1f1f] ${LIT}`}>
         <svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0" fill="none" stroke="#5f6368" strokeWidth="2">
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -93,21 +93,36 @@ function SeoArt() {
         <p className="mt-2 text-[26px] leading-9">Eggs any way, all day, and coffee on the table. Four minutes from you, with a table at 10:30.</p>
         <p className="mt-2 text-[24px] leading-8 text-[#1a56c4]">Menu, hours and booking</p>
       </In>
-      <In i={2} className="left-[238px] top-[374px]">
-        <Egg className="w-[440px]" />
+      <In i={2} className={bare ? "left-[90px] top-[374px]" : "left-[238px] top-[374px]"}>
+        <Egg className={bare ? "w-[460px]" : "w-[440px]"} />
       </In>
-      <In i={4} className="bottom-9 left-9 grid w-[178px] gap-3.5">
-        <Tiles ids={["google", "chatgpt", "claude"]} />
-        <Tiles ids={["gemini", "perplexity", "copilot"]} />
-      </In>
+      {!bare && (
+        <In i={4} className="bottom-9 left-9 grid w-[178px] gap-3.5">
+          <Tiles ids={["google", "chatgpt", "claude"]} />
+          <Tiles ids={["gemini", "perplexity", "copilot"]} />
+        </In>
+      )}
     </Stage>
   );
 }
 
-function ProfileArt() {
+export function ProfileArt({ bare }: { bare?: boolean }) {
   return (
-    <Stage label="the diner on Google Maps, open, with buttons for directions, calls and reviews" ground="#dfe7ee">
-      <svg viewBox="0 0 640 640" className="absolute inset-0">
+    <Stage bare={bare} label="the diner on Google Maps, open, with buttons for directions, calls and reviews" ground={bare ? undefined : "#dfe7ee"}>
+      <svg viewBox="0 0 640 640" className={`absolute inset-0 ${bare ? "overflow-visible" : ""}`}>
+        {/* Without edges, the map runs on across the whole section. */}
+        {bare && (
+          <>
+            <path d="M650 650V230C900 270 1200 120 1500 200V1300H-1900V700C-1300 560 -700 640 -10 430V650Z" fill="#d3e6cd" />
+            <path d="M-10 120C-300 60-700 260-1200 160S-1900 200-1900 200V-900H700C500-400 420-200 340-20H-10Z" fill="#a7cfe6" />
+            <g stroke="#fff" fill="none" strokeWidth="24">
+              <path d="M-20 300-1900 963M660 60 1500-236M110-20-140-792M330 660 560 1370M430-20 240-780M600 660 780 1380M-700-900-420 1300M1050-800 1230 1300" />
+            </g>
+            <g stroke="#fff" fill="none" strokeWidth="10">
+              <path d="M-20 200-1900 898M520 10 1500-340M-20 400-1900 1063M660 160 1500-136M-20 520-1900 1184M660 280 1500-16M190 660 420 1370M520 660 730 1370M700 620 900 1370M-250-800 60 1300M-1000-800-760 1300M-1350-800-1100 1300M10-20-197-800M330-20 112-800M540-20 345-800M880-800 1080 1300" />
+            </g>
+          </>
+        )}
         <path d="M-10 430C120 380 150 300 290 320S470 200 650 230V650H-10Z" fill="#d3e6cd" />
         <path d="M-10 120C90 150 130 60 230 70S330-10 340-20H-10Z" fill="#a7cfe6" />
         <g stroke="#fff" fill="none" strokeWidth="24">
@@ -143,6 +158,104 @@ function ProfileArt() {
         </p>
       </In>
     </Stage>
+  );
+}
+
+// An assistant is asked the same thing, and names the diner.
+export function AnswerArt() {
+  return (
+    <Stage bare label="an AI assistant asked where to eat breakfast, answering with the diner">
+      <In className="right-0 top-6 max-w-[520px] rounded-[34px] rounded-br-[10px] bg-[#5f0a14] px-9 py-6 text-[32px] leading-[42px] text-white">
+        <span className="relative block">Where&apos;s good for breakfast near me?</span>
+      </In>
+      <In i={3} className={`inset-x-0 top-[196px] rounded-[34px] rounded-tl-[10px] bg-white px-10 pb-11 pt-9 text-[#1f1f1f] ${LIT}`}>
+        <Big className="text-[72px] leading-[82px] text-[#c81e27]">Your Diner</Big>
+        <p className="mt-3 text-[30px] leading-[42px]">Eggs any way, all day. It&apos;s four minutes away, with a table at 10:30.</p>
+      </In>
+      <In i={5} className="left-[250px] top-[462px]">
+        <Plate className="left-0 top-0 w-[470px]" />
+      </In>
+      <In i={6} className="left-0 top-[500px]">
+        <span className="grid gap-3.5">
+          <Tiles ids={["chatgpt", "claude", "gemini"]} />
+          <Tiles ids={["perplexity", "copilot", "grok"]} />
+        </span>
+      </In>
+    </Stage>
+  );
+}
+
+// And the table is booked, straight into the diner's calendar.
+export function BookedArt() {
+  return (
+    <Stage bare label="a table for two booked on the diner's website, in its calendar">
+      <In className={`left-0 top-6 w-[430px] rounded-[34px] bg-[#fff3dc] px-10 pb-10 pt-9 text-[#0b2444] ${LIT}`}>
+        <p className="flex items-center justify-between text-[28px] leading-9">
+          Sunday <Marks ids={["googlecalendar"]} className="h-11 w-11" />
+        </p>
+        <Big className="mt-3 text-[132px] leading-[132px] text-[#c81e27]">10:30</Big>
+        <p className="mt-3 text-[30px] leading-10">Table for two</p>
+      </In>
+      <In i={2} className="left-[70px] top-[300px]">
+        <Plate className="left-0 top-0 w-[640px]" />
+      </In>
+      <In i={4} how="land" className="right-0 top-[212px] rounded-[34px] rounded-bl-[10px] bg-[#ffd98a] px-9 py-6 text-[30px] leading-10 text-[#3d0a0c] shadow-[0_24px_36px_-14px_rgb(0_10_30/0.7)]">
+        See you then
+      </In>
+    </Stage>
+  );
+}
+
+// The diner's website in a window, with breakfast too big to stay inside it.
+export function WebsiteHero() {
+  return (
+    <>
+      <Stage bare width={1200} height={660} label="a diner's website, with its menu and a button to book a table" className="max-sm:hidden">
+        <div className="absolute inset-0 rounded-[28px] shadow-[-1px_-1px_0_rgb(255_255_255/0.4)]" style={{ background: "radial-gradient(90% 90% at 25% 5%, #2f659f, #17406f 55%, #0b2444)" }} />
+        <In className="inset-x-14 top-10 flex items-center justify-between text-[24px] text-white">
+          <Big className="text-[40px] text-[#ffd98a]">Your Diner</Big>
+          <span className="flex items-center gap-12">
+            <span>Menu</span>
+            <span>Find us</span>
+            <span className="rounded-full bg-[#c81e27] px-8 py-4 leading-7">Book a table</span>
+          </span>
+        </In>
+        <In i={1} className="left-14 top-[168px]">
+          <Big className="text-[170px] leading-[152px] text-[#fff3dc]">
+            Breakfast,
+            <br />
+            all day
+          </Big>
+        </In>
+        <In i={3} className="bottom-14 left-14 text-[28px] leading-9 text-white">
+          Open now, until 3 PM
+        </In>
+        <In i={2} className="left-[520px] top-[318px]">
+          <div className="spin-by w-[800px]">
+            <Plate className="!relative w-full" />
+          </div>
+        </In>
+      </Stage>
+      <Stage bare height={720} label="a diner's website on a phone" className="sm:hidden">
+        <div className="absolute inset-0 rounded-[44px] shadow-[-1px_-1px_0_rgb(255_255_255/0.4)]" style={{ background: "radial-gradient(90% 80% at 25% 5%, #2f659f, #17406f 55%, #0b2444)" }} />
+        <In className="inset-x-9 top-9 flex items-center justify-between text-[26px] text-white">
+          <Big className="text-[36px] text-[#ffd98a]">Your Diner</Big>
+          <span className="rounded-full bg-[#c81e27] px-7 py-3.5 leading-8">Book a table</span>
+        </In>
+        <In i={1} className="left-9 top-[136px]">
+          <Big className="text-[102px] leading-[96px] text-[#fff3dc]">
+            Breakfast,
+            <br />
+            all day
+          </Big>
+        </In>
+        <In i={2} className="left-[20px] top-[368px]">
+          <div className="spin-by w-[720px]">
+            <Plate className="!relative w-full" />
+          </div>
+        </In>
+      </Stage>
+    </>
   );
 }
 

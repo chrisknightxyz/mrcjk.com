@@ -249,7 +249,7 @@ test("a typed business name lands on the website, the phone, the search result a
 test("the example website lays itself out for a phone when its edge is pulled, by hand and by keyboard", async ({ browser }) => {
   for (const width of [1280, 320]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
-    await page.goto("/");
+    await page.goto("/services");
     const edge = page.getByRole("slider", { name: /^Pull/ });
     await edge.scrollIntoViewIfNeeded();
     const site = page.frameLocator('iframe[src*="&pull"]').locator("html");
@@ -353,7 +353,7 @@ test("the closing section names the visitor's own deadline, plays its 24 hours o
 
 test("the question in the footer can be changed, and goes to the assistant picked", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/privacy");
+  await page.goto("/");
   const footer = page.locator("footer");
   await footer.getByRole("button", { name: "Your business" }).click();
   const chatgpt = footer.getByRole("link", { name: "Ask ChatGPT" });
@@ -363,4 +363,20 @@ test("the question in the footer can be changed, and goes to the assistant picke
   await footer.getByRole("textbox", { name: "Your city" }).fill("Leeds & York");
   await expect(chatgpt).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
   await expect(footer.getByRole("link", { name: /^Ask Gemini/ })).toHaveAttribute("href", "https://gemini.google.com/app");
+});
+
+test("the diner's morning is told one full screen at a time, and nothing in it is out of reach", async ({ browser }) => {
+  for (const [width, height, reducedMotion] of [[1280, 720, "no-preference"], [390, 664, "no-preference"], [320, 568, "no-preference"], [390, 664, "reduce"]] as const) {
+    const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion })).newPage();
+    await page.goto("/services");
+    const scenes = page.locator(".scene");
+    await expect(scenes).toHaveCount(4);
+    for (const s of await scenes.all()) {
+      const b = await s.evaluate((el) => ({ pinned: getComputedStyle(el).position === "sticky", tall: el.getBoundingClientRect().height }));
+      // A pinned scene has to fit on the screen, or its end could never be scrolled to.
+      if (b.pinned) expect(b.tall).toBeLessThanOrEqual(height + 1);
+      if (reducedMotion === "reduce") expect(b.pinned).toBe(false);
+    }
+    await page.close();
+  }
 });

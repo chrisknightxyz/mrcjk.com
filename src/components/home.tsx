@@ -69,7 +69,7 @@ export async function Home() {
         <Faq items={faqsOn("home", currency)} />
         <CloseDay />
       </main>
-      <Footer />
+      <Footer ask />
     </>
   );
 }
