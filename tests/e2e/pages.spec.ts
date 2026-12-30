@@ -176,6 +176,17 @@ test("on a phone the stack is swiped and the running total follows the list", as
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
   await expect(total).toContainText("From $1,794");
   await expect(total).toBeInViewport();
+
+  // It sits on the bottom edge from side to side, brings the keyboard's service clear of it, and gives way to the order.
+  const bar = (await total.boundingBox())!;
+  expect([bar.x, bar.width, Math.round(bar.y + bar.height)]).toEqual([0, 390, 664]);
+  for (const row of await page.locator('ul[aria-label="Services"] :is(a, button:enabled)').all()) {
+    await row.focus();
+    const b = (await row.boundingBox())!;
+    if (await total.isVisible()) expect(b.y + b.height).toBeLessThanOrEqual((await total.boundingBox())!.y + 1);
+  }
+  await page.getByRole("region", { name: "Your order" }).scrollIntoViewIfNeeded();
+  await expect(total).toBeHidden();
 });
 
 test("the front website plays its opening screen, follows the mouse, and stays still for reduced motion", async ({ browser }) => {
