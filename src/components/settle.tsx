@@ -26,8 +26,9 @@ export function Settle() {
               </span>
             </span>
           ))}
+          <div className="booked absolute inset-0 bg-[radial-gradient(260px_200px_at_50%_50%,rgb(var(--ink)/0.13),transparent)]" />
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="booked flex w-max items-center gap-3.5 rounded-2xl bg-ink py-4 pl-4 pr-6 text-canvas shadow-[0_0_120px_rgb(var(--ink)/0.25)]">
+            <div className="booked flex w-max items-center gap-3.5 rounded-2xl bg-ink py-4 pl-4 pr-6 text-canvas">
               <span className="flex size-10 items-center justify-center rounded-full bg-canvas text-ink">
                 <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m3 8.5 3.2 3L13 4.5" />
