@@ -375,13 +375,14 @@ export const portfolio: { name: string; title: string; kind: string; source: str
   { name: "Google", title: "Agency case study", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/" },
 ];
 
-// Live websites, in the order they're shown, by kind of business.
-export const caseStudies: { name: string; url: string; domain: string; own?: boolean; image: string; type: string; sector: string; built: string[] }[] = [
+// Live websites, in the order they're shown, by kind of business. shot: the pictures in public/work, taken
+// down the live page (shot.webp and shot-phone.webp); oneScreen: the page has nothing below the first screen.
+export const caseStudies: { name: string; url: string; domain: string; own?: boolean; shot: string; oneScreen?: boolean; type: string; sector: string; built: string[] }[] = [
   {
     name: "The London Grooming Company",
     url: "https://www.londongrooming.com",
     domain: "londongrooming.com",
-    image: "/work/londongrooming.jpg",
+    shot: "londongrooming",
     type: "Ecommerce",
     sector: "Men's grooming store",
     built: ["Design"],
@@ -390,7 +391,8 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     name: "HackHouse",
     url: "https://www.hackhouse.xyz",
     domain: "hackhouse.xyz",
-    image: "/work/hackhouse.jpg",
+    shot: "hackhouse",
+    oneScreen: true,
     type: "Startups",
     sector: "Community for builders and backers",
     built: ["Design"],
@@ -399,7 +401,7 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     name: "Richard Knight, ACSI",
     url: "https://www.richardknightuk.com",
     domain: "richardknightuk.com",
-    image: "/work/richardknightuk.jpg",
+    shot: "richardknightuk",
     type: "Local and professional",
     sector: "Wealth advisor",
     built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
@@ -409,7 +411,7 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     url: "https://www.theprivateclubs.com",
     domain: "theprivateclubs.com",
     own: true,
-    image: "/work/theprivateclubs.jpg",
+    shot: "theprivateclubs",
     type: "Startups",
     sector: "Directory of private clubs",
     built: ["Design and build", "Maps and rankings", "AI assistant"],
@@ -419,7 +421,7 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     url: "https://creatorbrands.xyz",
     domain: "creatorbrands.xyz",
     own: true,
-    image: "/work/creatorbrands.jpg",
+    shot: "creatorbrands",
     type: "Startups",
     sector: "Directory of creator-led brands",
     built: ["Design and build", "Brand rankings", "Community", "SEO and AEO"],

@@ -147,6 +147,24 @@ test("on a phone the stack is swiped and the running total follows the list", as
   await expect(total).toBeInViewport();
 });
 
+test("the front website scrolls, follows the mouse, and stays still for reduced motion", async ({ browser }) => {
+  const at = (page: import("@playwright/test").Page) => page.locator("#work [data-roll]").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+
+  const moving = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
+  await moving.goto("/");
+  await moving.locator("#work").scrollIntoViewIfNeeded();
+  await moving.locator("#work a").first().hover({ position: { x: 300, y: 400 } });
+  await expect.poll(() => at(moving)).toBeLessThan(-300);
+  await moving.locator("#work a").first().hover({ position: { x: 300, y: 5 } });
+  await expect.poll(() => at(moving)).toBeGreaterThan(-20);
+
+  const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await still.goto("/");
+  await still.locator("#work a").first().hover();
+  await still.waitForTimeout(1500);
+  expect(await at(still)).toBe(0);
+});
+
 test("the homepage kept to compare stays out of search", async ({ request }) => {
   expect(await (await request.get("/option-3")).text()).toContain('name="robots" content="noindex, nofollow"');
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("option-3");

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Button } from "@/components/button";
 import { CurrencySwitch } from "@/components/currency";
 import { Flow } from "@/components/flow";
@@ -8,8 +7,9 @@ import { OrderButton } from "@/components/order-button";
 import { Reveal } from "@/components/reveal";
 import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
+import { RollOnHover, SiteScreen } from "@/components/site-screen";
 import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
-import { contact, quoted, quotedIn, services, site } from "@/content/site";
+import { caseStudies, contact, quoted, quotedIn, services, site } from "@/content/site";
 import { priceLabel, price, usd } from "@/lib/basket";
 import { pageMeta } from "@/lib/meta";
 import { currencyName } from "@/lib/currency";
@@ -82,8 +82,12 @@ export default async function AiPage() {
         {/* Proof: an AI assistant already live on one of my own products. */}
         <section className={`${WRAP} ${GAP}`}>
           <Head title="See it working" sub="An assistant I built for Private Clubs" link={<TextLink href="https://www.theprivateclubs.com">Try it</TextLink>} />
-          <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-5 pt-10 sm:px-16 sm:pt-20 lg:mt-16">
-            <Image src="/work/theprivateclubs-large.jpg" alt="Private Clubs homepage" width={2304} height={1440} sizes="(min-width: 1280px) 1150px, 100vw" className="block max-h-[620px] w-full rounded-t-xl object-cover object-top shadow-[0_0_90px_#000]" />
+          <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-5 pb-24 pt-10 sm:px-16 sm:py-20 lg:mt-16">
+            <div data-hover>
+              <RollOnHover inView={false} className="relative mx-auto block aspect-[16/10] w-full max-w-[920px]">
+                <SiteScreen site={caseStudies.find((c) => c.name === "Private Clubs")!} alt="Private Clubs homepage" sizes="(min-width: 1000px) 920px, 92vw" phoneSizes="(min-width: 640px) 180px, 24vw" />
+              </RollOnHover>
+            </div>
           </Reveal>
         </section>
 

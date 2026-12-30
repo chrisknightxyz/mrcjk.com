@@ -131,11 +131,6 @@ summary::-webkit-details-marker {
 /* A rule that draws itself from the left once it's in view. */
 .js [data-reveal] .grow-x { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1) 200ms; }
 .js [data-reveal][data-shown] .grow-x { transform: none; }
-/* The time left on the front screen (components/site-stack.tsx). */
-.stack-progress { transform-origin: left; animation: fill-x linear both; }
-@keyframes fill-x {
-  from { transform: scaleX(0); }
-}
 /* A soft light that travels round a panel's edge. */
 .glint::after {
   content: "";

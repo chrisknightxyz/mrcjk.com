@@ -1,20 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { caseStudies, comingSoon } from "@/content/site";
+import { RollOnHover, SiteScreen, type Site } from "./site-screen";
+import { PlayIcon } from "./site-stack";
 
-type Item = (typeof caseStudies)[number];
-
-// A live website as a tilted screen on a dark tile.
-export function WorkTile({ item: c, wide = false }: { item: Item; wide?: boolean }) {
+// A live website on a dark tile: hover scrolls it, and on a phone it scrolls while it's in view.
+export function WorkTile({ site: c, moving = true }: { site: Site; moving?: boolean }) {
   return (
     <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block">
-      <span className={`dark relative block aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--surface)),rgb(var(--stone))_60%)] [perspective:1100px] ${wide ? "" : "md:aspect-[4/5]"}`}>
-        <span className={`absolute left-[16%] top-[16%] block origin-top-left ${wide ? "w-[125%]" : "w-[190%]"} overflow-hidden rounded-2xl border-l border-t border-white/50 shadow-[-20px_30px_80px_#000] transition duration-700 ease-out [transform:rotateY(-24deg)_rotateX(10deg)] group-hover:[transform:rotateY(-18deg)_rotateX(7deg)]`}>
-          <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 768px) 760px, 180vw" className="w-full" />
-        </span>
-        <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(200deg,transparent_45%,rgb(10_10_10/0.75))]" />
+      <span className="dark relative block aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_65%)]">
+        <RollOnHover inView={moving} className="absolute left-[8%] top-[10%] block aspect-[16/10] w-[84%] sm:top-[15%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
+          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 540px, 80vw" phoneSizes="(min-width: 640px) 130px, 20vw" />
+        </RollOnHover>
       </span>
       <span className="mt-6 block text-[20px] leading-7">{c.name}</span>
       <span className="mt-1 block text-[16px] leading-6 text-muted">
@@ -29,6 +27,7 @@ export function WorkTile({ item: c, wide = false }: { item: Item; wide?: boolean
 export function WorkGrid() {
   const types = ["All", ...Array.from(new Set(caseStudies.map((c) => c.type)))];
   const [type, setType] = useState("All");
+  const [moving, setMoving] = useState(true);
   const shown = caseStudies.filter((c) => type === "All" || c.type === type);
   return (
     <>
@@ -38,11 +37,15 @@ export function WorkGrid() {
             {t}
           </button>
         ))}
+        {/* Touch screens only: there the sites move on their own. */}
+        <button type="button" onClick={() => setMoving(!moving)} aria-label={moving ? "Pause the pictures" : "Play the pictures"} className="ml-auto hidden h-11 w-11 items-center justify-center text-muted hover:text-ink motion-reduce:!hidden [@media(hover:none)]:flex">
+          <PlayIcon playing={moving} />
+        </button>
       </div>
       <ul className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-y-20">
         {shown.map((c) => (
           <li key={c.url} className="rise">
-            <WorkTile item={c} wide />
+            <WorkTile site={c} moving={moving} />
             <p className="mt-2 text-[15px] text-muted">{c.built.join(" · ")}</p>
           </li>
         ))}
