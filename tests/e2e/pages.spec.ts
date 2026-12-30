@@ -147,22 +147,34 @@ test("on a phone the stack is swiped and the running total follows the list", as
   await expect(total).toBeInViewport();
 });
 
-test("the front website scrolls, follows the mouse, and stays still for reduced motion", async ({ browser }) => {
-  const at = (page: import("@playwright/test").Page) => page.locator("#work [data-roll]").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+test("the front website plays its opening screen, follows the mouse, and stays still for reduced motion", async ({ browser }) => {
+  const shot = (page: import("@playwright/test").Page, i: number) => page.locator("#work [data-back]").nth(i).evaluate((el) => Number(getComputedStyle(el).opacity));
 
   const moving = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
   await moving.goto("/");
   await moving.locator("#work").scrollIntoViewIfNeeded();
-  await moving.locator("#work a").first().hover({ position: { x: 300, y: 400 } });
-  await expect.poll(() => at(moving)).toBeLessThan(-300);
-  await moving.locator("#work a").first().hover({ position: { x: 300, y: 5 } });
-  await expect.poll(() => at(moving)).toBeGreaterThan(-20);
+  const front = moving.locator("#work a").first();
+  await front.hover({ position: { x: 940, y: 300 } });
+  await expect.poll(() => shot(moving, 3)).toBe(1);
+  await front.hover({ position: { x: 20, y: 300 } });
+  await expect.poll(() => shot(moving, 1)).toBe(0);
 
   const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
   await still.goto("/");
   await still.locator("#work a").first().hover();
   await still.waitForTimeout(1500);
-  expect(await at(still)).toBe(0);
+  expect(await shot(still, 1)).toBe(0);
+});
+
+test("on a phone the top bar is the wordmark and the menu, and the main buttons are one per row", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 440, height: 760 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" })).newPage();
+  for (const path of ["/", "/services", "/pricing"]) {
+    await page.goto(path);
+    await expect(page.locator("header").getByRole("link", { name: "Build my website" })).toBeHidden();
+    const [build, call] = await Promise.all(["Build my website", "Book a 15-minute call"].map((name) => page.locator("main").getByRole("link", { name }).first().boundingBox()));
+    expect(call!.y).toBeGreaterThanOrEqual(build!.y + build!.height);
+    expect([call!.x, call!.width]).toEqual([build!.x, build!.width]);
+  }
 });
 
 test("the homepage kept to compare stays out of search", async ({ request }) => {

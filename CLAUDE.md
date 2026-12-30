@@ -1,8 +1,9 @@
 # mrcjk.com
 
-Next.js 15 site for Chris Knight's web design business, for US businesses, hosted on Vercel. A push to `main` goes live, so work on a branch and ask Chris first.
+Next.js 15 site for Chris Knight's web design business, for businesses in the US, UK and Canada, hosted on Vercel. A push to `main` goes live, so work on a branch and ask Chris first.
 
 - Prices, services and copy: `src/content/site.ts`. US English. Keep copy short and plain.
+- One wording for everyone: name the US, UK and Canada, never by location.
 - Two price lists: pounds for UK visitors, dollars for everyone else, with a switch that is remembered. Change both together. Server components read `shownCurrency()`, client ones `useCurrency()`; orders and requests send the currency shown. Pages render per request because of this.
 - Enquiries: `src/app/api/enquiry` saves, emails Chris, then confirms to the visitor (`src/lib/enquiries.ts`). It only says "sent" if the enquiry was saved or emailed. `/api/cron/enquiries` retries failed emails.
 - Payments: `src/app/api/checkout` and `src/app/api/stripe/webhook`. Off unless `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `CHECKOUT_ENABLED=true` are all set. A website (`half: true`) is paid half to start and half when it's completed; hosting and package monthly fees start at launch. `src/lib/basket.ts` works out what is due today. Services marked `request: true` are agreed first, then paid.
@@ -23,9 +24,9 @@ The tokens are the source of truth: colors in `src/app/globals.css`, shadows and
 - Color: near-black canvas, white ink, `muted` grey, `stone` panels, hairlines at `ink/10`, `danger` for errors. Dark is the default; visitors can pick light in the footer or phone menu. Both must meet AA.
 - Type: one grotesque (Inter Tight), regular weight. Each section opens with a white line and a grey line at the same size. 16px body; Geist Mono only for step numbers, statuses and example screens.
 - Pictures: drawn in code in `src/components/scenes.tsx`, dark in both modes, labelled "Example". Their small text and colors are part of the picture. Prices and service names wrap, never "…".
-- Live websites: `src/components/site-screen.tsx`, a computer and a phone in front, each scrolling down the real page. Pictures are `public/work/<shot>.webp` (1920 wide, 4 screens of 1440x900) and `<shot>-phone.webp` (692 wide, 3 screens of 390x844), taken from the live site with banners closed. A one-screen site sets `oneScreen` and moves closer instead. Hover or a finger takes over; moving pictures keep a pause button and stay still for reduced motion.
+- Live websites: `src/components/site-screen.tsx`, a computer with a phone beside it. They show only the site's opening section, filling the screen, never further down the page. Pictures are in `public/work`, in layers: `<shot>-back.webp` moves (or `-back1` to `-back4`, stills from its film), `<shot>-front.webp` holds the bar, words and buttons and stays still, so nothing is cut off. `<shot>-mobile.webp` is one screen of 390x844. Taken from the live site with banners and floating buttons hidden. Nothing may cover the site's own words. Moving pictures keep a pause button and stay still for reduced motion.
 - Homepage: opens with the live websites as a stack (`site-stack.tsx`, dragged on a phone), then the menu as an order that adds up (`order-builder.tsx`, with a running total on a phone). `/option-3` opens with the order instead; it is there to compare and stays out of search.
 - Moving picture: `src/components/flow.tsx`, "searches in, customers out". Lines draw from what customers ask, into a website, out to calls and orders. It never leaves the page's sides and has a pause button.
-- Buttons: `src/components/button.tsx`. Pills, 44px tall; one primary per section, grey secondary.
+- Buttons: `src/components/button.tsx`. Pills, 44px tall; one primary per section, grey secondary. Two together go one per row, same width. The phone's top bar is only the wordmark and the menu.
 - Layout: open sections up to 1280px wide, built from `src/components/ui.tsx` (PageTop, Head, Steps, Faq, Close). One h1 per page, 44px targets, no sideways scroll from 320px.
 - Motion: small rise on load and scroll, line drawings that draw themselves, a slow light on one panel's edge. All off for reduced motion.

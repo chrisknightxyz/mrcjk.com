@@ -6,47 +6,63 @@ import type { caseStudies } from "@/content/site";
 
 export type Site = (typeof caseStudies)[number];
 
-const DESKTOP_SCREENS = 4;
-const PHONE_SCREENS = 3;
-export const ROLL_MS = 9000;
+export const HERO_MS = 8000;
 
-// A live website, on a computer with its phone version in front. The pictures are the whole page, so it can scroll.
-export function SiteScreen({ site, sizes, phoneSizes, alt, eager = false, phone = true }: { site: Site; sizes: string; phoneSizes: string; alt: string; eager?: boolean; phone?: boolean }) {
-  const [wide, tall] = site.oneScreen ? [1, 1] : [DESKTOP_SCREENS, PHONE_SCREENS];
+// One screen of a live website: what moves is at the back; its words, bar and buttons sit still on top, so nothing is ever cut off.
+function Hero({ src, film, drift, w, h, sizes, alt, eager }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean }) {
+  const pic = { width: w, height: h, sizes, className: "absolute inset-0 h-full w-full max-w-none object-cover" };
+  const backs = film ? Array.from({ length: film }, (_, i) => `${src}-back${i + 1}.webp`) : [`${src}-back.webp`];
+  return (
+    <>
+      {backs.map((b, i) => (
+        <Image key={b} {...pic} src={b} alt="" priority={eager && i === 0} data-back={drift ?? "in"} data-shot={i} style={{ opacity: i ? 0 : 1, transformOrigin: drift === "light" ? "71% 54%" : undefined }} />
+      ))}
+      <Image {...pic} src={`${src}-front.webp`} alt={alt} priority={eager} />
+    </>
+  );
+}
+
+// A live website's opening screen, on a computer with its phone version beside it.
+// `below` hangs the phone under the computer on a small screen, where there is no room beside it.
+export function SiteScreen({ site, sizes, phoneSizes, alt, eager = false, phone = true, below = false }: { site: Site; sizes: string; phoneSizes: string; alt: string; eager?: boolean; phone?: boolean; below?: boolean }) {
+  const place = below ? "right-0 top-[96%] w-[22%] rounded-[16px] sm:-right-[13%] sm:-bottom-[5%] sm:top-auto sm:w-[15%] sm:rounded-[20px]" : "-bottom-[5%] -right-[13%] w-[15%] rounded-[9px] sm:rounded-[14px] lg:rounded-[18px]";
+  const src = `/work/${site.shot}`;
   return (
     <>
       <span className="absolute inset-0 block overflow-hidden rounded-lg bg-stone ring-1 ring-white/20 sm:rounded-xl">
-        <Image data-roll={wide} src={`/work/${site.shot}.webp`} alt={alt} width={1920} height={1200 * wide} sizes={sizes} priority={eager} className="block h-auto w-full max-w-none" />
+        <Hero src={src} film={site.film} drift={site.drift} w={1920} h={1200} sizes={sizes} alt={alt} eager={eager} />
       </span>
       <span
-        className={`absolute -bottom-[26%] right-[4%] block aspect-[692/1498] w-[19%] overflow-hidden rounded-[14px] bg-black p-[3px] shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/30 transition duration-700 ease-out motion-reduce:transition-none sm:-bottom-[9%] sm:-right-[3%] sm:w-[18%] sm:rounded-[22px] sm:p-1 ${phone ? "delay-200" : "translate-y-[12%] opacity-0"}`}
+        className={`absolute block aspect-[692/1498] overflow-hidden bg-black p-[3px] shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/30 transition duration-700 ease-out motion-reduce:transition-none ${place} ${phone ? "delay-200" : "translate-y-[12%] opacity-0"}`}
       >
-        <span className="block h-full overflow-hidden rounded-[11px] sm:rounded-[18px]">
-          <Image data-roll={tall} src={`/work/${site.shot}-phone.webp`} alt="" width={692} height={1498 * tall} sizes={phoneSizes} className="block h-auto w-full max-w-none" />
+        <span className="relative block h-full overflow-hidden rounded-[inherit]">
+          {site.film ? (
+            <Hero src={`${src}-mobile`} film={site.film} w={692} h={1498} sizes={phoneSizes} alt="" />
+          ) : (
+            <Image src={`${src}-mobile.webp`} alt="" width={692} height={1498} sizes={phoneSizes} className="block h-full w-full max-w-none object-cover" />
+          )}
         </span>
       </span>
     </>
   );
 }
 
-// Scrolls every picture inside `el` from top to bottom, resting on the way. A one-screen page moves slowly closer instead.
-export function roll(el: Element): Animation[] {
-  return Array.from(el.querySelectorAll<HTMLElement>("[data-roll]")).map((img) => {
-    const screens = Number(img.dataset.roll);
-    const end = -100 * (1 - 1 / screens);
-    const ease = "cubic-bezier(0.65, 0, 0.35, 1)";
-    const frames: Keyframe[] =
-      screens === 1
-        ? [{ transform: "scale(1)" }, { transform: "scale(1.16)" }]
-        : [
-            { transform: "translate3d(0,0,0)", offset: 0 },
-            { transform: "translate3d(0,0,0)", offset: 0.14, easing: ease },
-            { transform: `translate3d(0,${end * 0.4}%,0)`, offset: 0.44 },
-            { transform: `translate3d(0,${end * 0.4}%,0)`, offset: 0.54, easing: ease },
-            { transform: `translate3d(0,${end}%,0)`, offset: 0.92 },
-            { transform: `translate3d(0,${end}%,0)`, offset: 1 },
-          ];
-    return img.animate(frames, { duration: ROLL_MS, fill: "both" });
+const DRIFT = {
+  in: ["scale(1)", "scale(1.1)"],
+  wall: ["scale(1.1) translateX(4%)", "scale(1.1) translateX(-4%)"],
+  light: ["scale(1.04) translateX(-1.2%)", "scale(1.1) translateX(1.2%)"],
+};
+
+// Moves the back of every hero inside `el`: slowly closer, sideways for a wall of pictures, or from shot to shot for a film.
+export function play(el: Element): Animation[] {
+  return Array.from(el.querySelectorAll<HTMLElement>("[data-back]")).flatMap((img) => {
+    const time = { duration: HERO_MS, fill: "both" as const };
+    const [from, to] = DRIFT[img.dataset.back as keyof typeof DRIFT];
+    const moves = [img.animate([{ transform: from }, { transform: to }], time)];
+    const shots = img.parentElement!.querySelectorAll("[data-back]").length;
+    const at = Number(img.dataset.shot) / shots;
+    if (at) moves.push(img.animate([{ opacity: 0 }, { opacity: 0, offset: at - 0.03 }, { opacity: 1, offset: at + 0.03 }, { opacity: 1 }], time));
+    return moves;
   });
 }
 
@@ -59,8 +75,8 @@ export const lean = (el: HTMLElement, x?: number, y?: number) => {
   el.style.transform = `perspective(1400px) rotateX(${(0.5 - (y - r.top) / r.height) * 5}deg) rotateY(${((x - r.left) / r.width - 0.5) * 7}deg)`;
 };
 
-// Hover or focus scrolls the site inside; leaving winds it back. On touch screens it scrolls while it's in view.
-export function RollOnHover({ children, className, inView = true }: { children: ReactNode; className: string; inView?: boolean }) {
+// Hover or focus plays the site's opening screen; leaving winds it back. On touch screens it plays while it's in view.
+export function PlayOnHover({ children, className, inView = true }: { children: ReactNode; className: string; inView?: boolean }) {
   const box = useRef<HTMLSpanElement>(null);
   const anims = useRef<Animation[]>([]);
 
@@ -68,7 +84,7 @@ export function RollOnHover({ children, className, inView = true }: { children: 
     if (!box.current || isStill()) return;
     if (!anims.current.length) {
       if (rate < 0) return;
-      anims.current = roll(box.current);
+      anims.current = play(box.current);
     }
     anims.current.forEach((a) => {
       a.updatePlaybackRate(rate);
@@ -100,7 +116,7 @@ export function RollOnHover({ children, className, inView = true }: { children: 
     const seen = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting && !anims.current.length) {
-          anims.current = roll(box.current!);
+          anims.current = play(box.current!);
           anims.current.forEach((a) => a.effect!.updateTiming({ iterations: Infinity, direction: "alternate" }));
         } else anims.current.forEach((a) => (e.isIntersecting ? a.play() : a.pause()));
       },

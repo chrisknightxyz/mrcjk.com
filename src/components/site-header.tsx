@@ -11,7 +11,7 @@ const links = [
   ["Pricing", "/pricing"],
 ];
 
-// The header on every page: the wordmark, the section links in the middle, Book a call and Build my website. Phones get a menu.
+// The header on every page: the wordmark, the section links in the middle, Book a call and Build my website. Phones get the wordmark and a menu.
 // `quiet` turns its Build my website button white, for a page whose own main button is something else.
 export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
   const whatsapp = `https://wa.me/${contact.whatsapp}`;
@@ -26,7 +26,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Phones: the section links and WhatsApp in a small menu. */}
-          <details className="group relative lg:hidden">
+          <details className="group relative -mr-[14px] sm:mr-0 lg:hidden">
             <summary
               aria-label="Menu"
               className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full text-[15px] sm:w-auto sm:px-4"
@@ -53,7 +53,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
               <span className="flex items-center justify-between border-b border-ink/5 py-3">
                 Theme <ThemeToggle />
               </span>
-              <div className="mt-auto grid gap-3 pb-6 pt-6 min-[420px]:grid-cols-2">
+              <div className="mt-auto flex flex-col-reverse gap-3 pb-6 pt-6">
                 <Button href={contact.calUrl} variant="secondary">
                   Book a call
                 </Button>
@@ -72,7 +72,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
           >
             Book a call
           </a>
-          <a href="/start" className={`inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition ${quiet ? "bg-surface text-ink hover:bg-line" : "bg-ink text-canvas hover:bg-ink/80"}`}>
+          <a href="/start" className={`hidden h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition sm:inline-flex ${quiet ? "bg-surface text-ink hover:bg-line" : "bg-ink text-canvas hover:bg-ink/80"}`}>
             Build my website
           </a>
         </div>

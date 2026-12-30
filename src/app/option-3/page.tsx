@@ -21,7 +21,7 @@ export default async function OptionThree() {
       <main className="overflow-x-clip">
         <div className={`${WRAP} flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-8 lg:pt-12`}>
           <h1 className="rise">
-            <span className="block text-[15px] text-muted">AEO and SEO websites for {currency === "gbp" ? "UK" : "US"} businesses</span>{" "}
+            <span className="block text-[15px] text-muted">AEO and SEO websites for the US, UK and Canada</span>{" "}
             <span className="mt-3 block text-balance text-[34px] leading-[40px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">
               Websites that make you money <span className="block text-muted">Pick one, say yes</span>
             </span>

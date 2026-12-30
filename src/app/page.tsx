@@ -15,7 +15,7 @@ import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
-  title: "AEO and SEO websites for US businesses",
+  title: "AEO and SEO websites for the US, UK and Canada",
   share: "Websites that make you money",
   description: `Websites built to be found on Google and ChatGPT. From ${usd(quoted.website)} (US dollars), then ${usd(quoted.care)} a month. Half to start, half when it's completed.`,
   path: "/",
@@ -49,14 +49,16 @@ export default async function HomePage() {
       <main className="overflow-x-clip">
         <div className={`${WRAP} pt-7 text-center lg:pt-16`}>
           <h1 className="rise">
-            <span className="block text-[15px] text-muted">AEO and SEO websites for {currency === "gbp" ? "UK" : "US"} businesses</span>{" "}
+            <span className="block text-[15px] text-muted">AEO and SEO websites for the US, UK and Canada</span>{" "}
             <span className="mt-3 block text-balance text-[38px] leading-[43px] tracking-[-0.02em] sm:mt-4 sm:text-[60px] sm:leading-[66px]">Websites that make you money</span>
           </h1>
-          <div className="rise mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-1 [animation-delay:120ms] sm:mt-8">
+          <div className="rise mx-auto mt-7 grid max-w-[300px] gap-3 [animation-delay:120ms] sm:mt-8">
             <Button href="/start" arrow>
               Build my website
             </Button>
-            <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
+            <Button href={contact.calUrl} variant="secondary">
+              Book a 15-minute call
+            </Button>
           </div>
         </div>
         <section id="work" aria-label="Websites I've designed" className={`${WRAP} rise [animation-delay:240ms]`}>

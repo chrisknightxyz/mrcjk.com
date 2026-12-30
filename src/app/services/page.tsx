@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer";
 import { IntegrationTabs } from "@/components/integration-tabs";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
-import { Close, Faq, GAP, Head, PageTop, TextLink, WRAP } from "@/components/ui";
+import { Close, Faq, GAP, Head, PageTop, WRAP } from "@/components/ui";
 import { contact, faqsIn, services, servicesFaq } from "@/content/site";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
@@ -13,7 +13,7 @@ import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Services and prices: websites, SEO and AI",
-  description: "Websites, SEO and AEO, Google Business Profile, AI and automation for US businesses, with prices in US dollars.",
+  description: "Websites, SEO and AEO, Google Business Profile, AI and automation for businesses in the US, UK and Canada, with prices.",
   path: "/services",
 });
 
@@ -32,7 +32,9 @@ export default async function ServicesPage() {
           <Button href="/start" arrow>
             Build my website
           </Button>
-          <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
+          <Button href={contact.calUrl} variant="secondary">
+            Book a 15-minute call
+          </Button>
         </PageTop>
         <div className={WRAP}>
           <h2 className="sr-only">The menu</h2>

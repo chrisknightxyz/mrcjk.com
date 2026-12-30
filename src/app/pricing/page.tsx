@@ -15,7 +15,7 @@ import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
-  title: "Website pricing for US businesses",
+  title: "Website pricing for the US, UK and Canada",
   description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(quoted.website)}, then ${usd(quoted.care)} a month for hosting and maintenance. Half to start, half when it's completed.`,
   path: "/pricing",
 });
@@ -37,7 +37,9 @@ export default async function PricingPage() {
           <Button href="/start" arrow>
             Build my website
           </Button>
-          <TextLink href={contact.calUrl}>Book a 15-minute call</TextLink>
+          <Button href={contact.calUrl} variant="secondary">
+            Book a 15-minute call
+          </Button>
         </PageTop>
         <div className={`${WRAP} pt-14 lg:pt-20`}>
           <PayLine />

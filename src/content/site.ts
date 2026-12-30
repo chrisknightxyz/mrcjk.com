@@ -7,7 +7,7 @@ export const site = {
   name: "Chris Knight",
   url: "https://www.mrcjk.com",
   email: "chris@mrcjk.com",
-  serves: "United States",
+  serves: ["United States", "United Kingdom", "Canada"],
   role: "AI product engineer",
 };
 
@@ -375,14 +375,15 @@ export const portfolio: { name: string; title: string; kind: string; source: str
   { name: "Google", title: "Agency case study", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/" },
 ];
 
-// Live websites, in the order they're shown, by kind of business. shot: the pictures in public/work, taken
-// down the live page (shot.webp and shot-phone.webp); oneScreen: the page has nothing below the first screen.
-export const caseStudies: { name: string; url: string; domain: string; own?: boolean; shot: string; oneScreen?: boolean; type: string; sector: string; built: string[] }[] = [
+// Live websites, in the order they're shown, by kind of business. shot: the pictures of its opening screen in
+// public/work. film: how many stills from the site's own film. drift: how the back moves, if not slowly closer.
+export const caseStudies: { name: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; type: string; sector: string; built: string[] }[] = [
   {
     name: "The London Grooming Company",
     url: "https://www.londongrooming.com",
     domain: "londongrooming.com",
     shot: "londongrooming",
+    film: 4,
     type: "Ecommerce",
     sector: "Men's grooming store",
     built: ["Design"],
@@ -392,7 +393,6 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     url: "https://www.hackhouse.xyz",
     domain: "hackhouse.xyz",
     shot: "hackhouse",
-    oneScreen: true,
     type: "Startups",
     sector: "Community for builders and backers",
     built: ["Design"],
@@ -402,6 +402,7 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     url: "https://www.richardknightuk.com",
     domain: "richardknightuk.com",
     shot: "richardknightuk",
+    drift: "light",
     type: "Local and professional",
     sector: "Wealth advisor",
     built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
@@ -422,6 +423,7 @@ export const caseStudies: { name: string; url: string; domain: string; own?: boo
     domain: "creatorbrands.xyz",
     own: true,
     shot: "creatorbrands",
+    drift: "wall",
     type: "Startups",
     sector: "Directory of creator-led brands",
     built: ["Design and build", "Brand rankings", "Community", "SEO and AEO"],

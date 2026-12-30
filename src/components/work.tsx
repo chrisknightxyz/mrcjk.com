@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { caseStudies, comingSoon } from "@/content/site";
-import { RollOnHover, SiteScreen, type Site } from "./site-screen";
+import { PlayOnHover, SiteScreen, type Site } from "./site-screen";
 import { PlayIcon } from "./site-stack";
 
-// A live website on a dark tile: hover scrolls it, and on a phone it scrolls while it's in view.
+// A live website on a dark tile: hover plays its opening screen, and on a phone it plays while it's in view.
 export function WorkTile({ site: c, moving = true }: { site: Site; moving?: boolean }) {
   return (
     <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block">
       <span className="dark relative block aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_65%)]">
-        <RollOnHover inView={moving} className="absolute left-[8%] top-[10%] block aspect-[16/10] w-[84%] sm:top-[15%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
-          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 540px, 80vw" phoneSizes="(min-width: 640px) 130px, 20vw" />
-        </RollOnHover>
+        <PlayOnHover inView={moving} className="absolute left-[7%] top-[20%] block aspect-[16/10] w-[76%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
+          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 480px, 72vw" phoneSizes="(min-width: 640px) 90px, 14vw" />
+        </PlayOnHover>
       </span>
       <span className="mt-6 block text-[20px] leading-7">{c.name}</span>
       <span className="mt-1 block text-[16px] leading-6 text-muted">

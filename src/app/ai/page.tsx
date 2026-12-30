@@ -7,7 +7,7 @@ import { OrderButton } from "@/components/order-button";
 import { Reveal } from "@/components/reveal";
 import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
-import { RollOnHover, SiteScreen } from "@/components/site-screen";
+import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
 import { caseStudies, contact, quoted, quotedIn, services, site } from "@/content/site";
 import { priceLabel, price, usd } from "@/lib/basket";
@@ -20,7 +20,7 @@ const list = services.filter((s) => s.category === "AI and automation");
 
 export const metadata: Metadata = pageMeta({
   title: "AI for your business: receptionist, chat and automation",
-  description: `AI that answers calls, books jobs and does the admin for US businesses. An AI plan is ${usd(quoted.aiPlan)}; full builds from ${usd(quoted.ai)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
+  description: `AI that answers calls, books jobs and does the admin for businesses in the US, UK and Canada. An AI plan is ${usd(quoted.aiPlan)}; full builds from ${usd(quoted.ai)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
   path: "/ai",
 });
 
@@ -84,9 +84,9 @@ export default async function AiPage() {
           <Head title="See it working" sub="An assistant I built for Private Clubs" link={<TextLink href="https://www.theprivateclubs.com">Try it</TextLink>} />
           <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-5 pb-24 pt-10 sm:px-16 sm:py-20 lg:mt-16">
             <div data-hover>
-              <RollOnHover inView={false} className="relative mx-auto block aspect-[16/10] w-full max-w-[920px]">
-                <SiteScreen site={caseStudies.find((c) => c.name === "Private Clubs")!} alt="Private Clubs homepage" sizes="(min-width: 1000px) 920px, 92vw" phoneSizes="(min-width: 640px) 180px, 24vw" />
-              </RollOnHover>
+              <PlayOnHover inView={false} className="relative block aspect-[16/10] w-[88%]">
+                <SiteScreen site={caseStudies.find((c) => c.name === "Private Clubs")!} alt="Private Clubs homepage" sizes="(min-width: 1000px) 920px, 92vw" phoneSizes="(min-width: 640px) 150px, 14vw" />
+              </PlayOnHover>
             </div>
           </Reveal>
         </section>

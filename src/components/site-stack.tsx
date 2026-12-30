@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { caseStudies } from "@/content/site";
-import { isStill, lean, roll, ROLL_MS, SiteScreen } from "./site-screen";
+import { HERO_MS, isStill, lean, play, SiteScreen } from "./site-screen";
 
 const n = caseStudies.length;
 
-// Live websites as a stack of screens. The front one scrolls through its page, lifts away, and the next comes forward.
-// A mouse takes over the scrolling: the higher the pointer, the nearer the top. A finger drags the screen aside.
+// Live websites as a stack of screens. The front one plays its opening screen, lifts away, and the next comes forward.
+// A mouse moves it by hand, from left to right. A finger drags the screen aside.
 export function SiteStack() {
   const [active, setActive] = useState(0);
   const [out, setOut] = useState(0); // Which way the last one left: -1 left, 1 right, 0 down.
@@ -40,12 +40,12 @@ export function SiteStack() {
     return () => near.disconnect();
   }, []);
 
-  // One clock for the front screen: its page, its phone and the line under its name move together.
+  // One clock for the front screen: its computer, its phone and the line under its name move together.
   useEffect(() => {
     const card = cards.current[active];
     if (!card || isStill()) return;
-    const bar = bars.current[active]!.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: ROLL_MS, fill: "both" });
-    const all = [...roll(card), bar];
+    const bar = bars.current[active]!.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: HERO_MS, fill: "both" });
+    const all = [...play(card), bar];
     all.forEach((a) => a.pause());
     if (run.current) all.forEach((a) => a.play());
     bar.onfinish = () => {
@@ -56,7 +56,7 @@ export function SiteStack() {
     return () => {
       bar.cancel();
       all.forEach((a) => a.pause());
-      // Goes back to the top once it's out of sight.
+      // Goes back to the start once it's out of sight.
       setTimeout(() => all.forEach((a) => a.cancel()), 900);
     };
   }, [active]);
@@ -71,7 +71,7 @@ export function SiteStack() {
     if (e.pointerType !== "mouse" || !card || isStill()) return;
     const r = e.currentTarget.getBoundingClientRect();
     lean(card, e.clientX, e.clientY);
-    const to = Math.min(1, Math.max(0, ((e.clientY - r.top) / r.height - 0.12) / 0.76)) * ROLL_MS * 0.92;
+    const to = Math.min(1, Math.max(0, ((e.clientX - r.left) / r.width - 0.08) / 0.84)) * HERO_MS * 0.98;
     if (scrub.current) return void (scrub.current.to = to);
     const s = (scrub.current = { to, frame: 0 });
     anims.current.forEach((a) => a.pause());
@@ -116,7 +116,7 @@ export function SiteStack() {
       <div className="-mx-5 overflow-x-clip px-5 sm:mx-0 sm:overflow-x-visible sm:px-0">
         <div
           ref={stage}
-          className="touch-pan-y pb-[15%] pt-[13%] sm:pb-[6%] sm:pt-[12%]"
+          className="touch-pan-y pt-[21%] sm:pb-[5%] sm:pt-[12%]"
           onTouchStart={(e) => (from.current = [e.touches[0].clientX, e.touches[0].clientY])}
           onTouchMove={(e) => drag(e.touches[0].clientX, e.touches[0].clientY)}
           onTouchEnd={(e) => drop(e.changedTouches[0].clientX, e.changedTouches[0].clientY)}
@@ -144,7 +144,7 @@ export function SiteStack() {
                 >
                   <span ref={(el) => void (cards.current[i] = el)} className="absolute inset-0 block rounded-lg transition-transform duration-300 ease-out sm:rounded-xl sm:shadow-[0_-10px_40px_rgb(0_0_0/0.35)]">
                     {(loaded || i === 0) && (
-                      <SiteScreen site={c} alt={depth ? "" : `${c.name} homepage`} eager={i === 0} phone={depth === 0 || leaving} sizes="(min-width: 1280px) 1000px, 92vw" phoneSizes="(min-width: 640px) 200px, 24vw" />
+                      <SiteScreen site={c} alt={depth ? "" : `${c.name} homepage`} below eager={i === 0} phone={depth === 0 || leaving} sizes="(min-width: 1280px) 1000px, 92vw" phoneSizes="(min-width: 640px) 160px, 22vw" />
                     )}
                     <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg bg-black transition-opacity duration-[900ms] motion-reduce:transition-none sm:rounded-xl" style={{ opacity: leaving ? 0 : Math.min(depth, 3) * 0.24 }} />
                   </span>
@@ -155,28 +155,31 @@ export function SiteStack() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-start gap-4 lg:mt-10">
-        <ul className="grid flex-1 grid-cols-5 gap-2 sm:gap-4">
-          {caseStudies.map((c, i) => (
-            <li key={c.url}>
-              <button type="button" aria-pressed={i === active} onClick={() => step(i - active)} className={`block min-h-11 w-full text-left transition ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}>
-                <span className="relative block h-px bg-ink/20">
-                  <span ref={(el) => void (bars.current[i] = el)} className={`absolute inset-0 origin-left bg-ink ${i === active ? "" : "invisible"}`} />
-                </span>
-                <span className="text-[16px] leading-6 max-md:sr-only md:mt-4 md:block">{c.name}</span>
-                <span className="hidden text-[15px] leading-6 text-muted lg:block">{c.sector}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the slideshow" : "Play the slideshow"} className="-mr-3 -mt-3 flex motion-reduce:hidden h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-ink">
-          <PlayIcon playing={playing} />
-        </button>
+      {/* On a phone the name and controls fill the space beside the phone picture. */}
+      <div className="flex min-h-[43vw] flex-col pr-[27%] pt-5 sm:min-h-0 sm:pr-0 sm:pt-6 lg:pt-10">
+        <p className="text-[20px] leading-7 md:hidden">
+          {now.name}
+          <span className="block text-[16px] leading-6 text-muted">{now.sector}</span>
+        </p>
+        <div className="mt-auto flex items-center gap-3 md:mt-0 md:items-start md:gap-4">
+          <ul className="grid flex-1 grid-cols-5 gap-2 sm:gap-4">
+            {caseStudies.map((c, i) => (
+              <li key={c.url}>
+                <button type="button" aria-pressed={i === active} onClick={() => step(i - active)} className={`flex min-h-11 w-full flex-col justify-center text-left transition md:block ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}>
+                  <span className="relative block h-0.5 w-full bg-ink/20 md:h-px">
+                    <span ref={(el) => void (bars.current[i] = el)} className={`absolute inset-0 origin-left bg-ink ${i === active ? "" : "invisible"}`} />
+                  </span>
+                  <span className="text-[16px] leading-6 max-md:sr-only md:mt-4 md:block">{c.name}</span>
+                  <span className="hidden text-[15px] leading-6 text-muted lg:block">{c.sector}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the slideshow" : "Play the slideshow"} className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-ink motion-reduce:hidden md:-mt-3">
+            <PlayIcon playing={playing} />
+          </button>
+        </div>
       </div>
-      <p className="-mt-3 text-[18px] leading-7 md:hidden">
-        {now.name}
-        <span className="block text-[16px] leading-6 text-muted">{now.sector}</span>
-      </p>
     </div>
   );
 }

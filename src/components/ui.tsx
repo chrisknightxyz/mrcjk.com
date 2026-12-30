@@ -28,7 +28,7 @@ export function PageTop({ eyebrow, title, sub, children }: { eyebrow: string; ti
           {title} <span className="block text-muted">{sub}</span>
         </span>
       </h1>
-      {children && <div className="rise mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:120ms]">{children}</div>}
+      {children && <div className="rise mt-9 grid max-w-[300px] gap-3 [animation-delay:120ms]">{children}</div>}
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function Close({ title = "Start your website", sub = "It takes two minute
       <h2 className={HEAD}>
         {title} <span className="block text-muted">{sub}</span>
       </h2>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">{call ? [book, build] : [build, book]}</div>
+      <div className="mx-auto mt-8 grid max-w-[300px] gap-3">{call ? [book, build] : [build, book]}</div>
     </section>
   );
 }
