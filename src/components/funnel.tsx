@@ -115,7 +115,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         setStatus("idle");
         return fail({ rush: "Someone just took today's rush. Your order is back to the usual timing." });
       }
-      if (how === "retainer") return location.assign("/retainer");
+      if (how === "retainer") return location.assign("/pricing#retainer");
       return setStatus("failed");
     }
     try {

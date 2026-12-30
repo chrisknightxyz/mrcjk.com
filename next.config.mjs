@@ -6,6 +6,8 @@ const nextConfig = {
   htmlLimitedBots: /.*/,
   async redirects() {
     return [
+      // The retainer is now part of the pricing page.
+      { source: "/retainer", destination: "/pricing#retainer", permanent: false },
       // Browsers and crawlers that ask for the old icon path.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
     ];

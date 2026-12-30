@@ -8,7 +8,6 @@ const links = [
   ["Work", "/work"],
   ["Services", "/services"],
   ["AI", "/ai"],
-  ["Retainer", "/retainer"],
   ["Pricing", "/pricing"],
 ];
 

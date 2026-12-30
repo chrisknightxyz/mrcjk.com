@@ -12,7 +12,7 @@ import { price } from "@/lib/currency";
 
 const ROW = 124;
 // Bought another way, so these lead to their own page instead of the order.
-const elsewhere: Partial<Record<ServiceId, string>> = { automation: "/ai", retainer: "/retainer" };
+const elsewhere: Partial<Record<ServiceId, string>> = { automation: "/ai", retainer: "/pricing#retainer" };
 const HEIGHT = ROW * services.length;
 
 // Order from the menu: pick services on the left, and a line runs from each into the order on the right.

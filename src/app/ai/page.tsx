@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/button";
-import { Calendar } from "@/components/cal-modal";
+import { Book } from "@/components/book";
 import { Flow } from "@/components/flow";
 import { Footer } from "@/components/footer";
 import { Reveal } from "@/components/reveal";
@@ -53,12 +53,7 @@ export default async function AiPage() {
           <Flow settled sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
         </div>
 
-        <section id="book" className={`${WRAP} ${GAP} scroll-mt-0`}>
-          <Head title="Pick a time" sub="15 minutes, then a fixed price" />
-          <div className="mt-10 overflow-hidden rounded-xl ring-1 ring-ink/10 lg:mt-14">
-            <Calendar />
-          </div>
-        </section>
+        <Book sub="15 minutes, then a fixed price" />
 
         <section id="pricing" className={`${WRAP} ${GAP}`}>
           <Head title="Hand over one job" sub="Or a few" />

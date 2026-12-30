@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { site } from "@/content/site";
+import { contact, site } from "@/content/site";
 
 // Ordering while online payment is off: the order is sent to Chris.
 const MOCK = `http://127.0.0.1:${process.env.MOCK_PORT ?? 3011}`;
@@ -89,7 +89,9 @@ test("a service that isn't a website asks no website questions and promises no h
 });
 
 test("the retainer says it renews and how it's refunded before it's sent", async ({ page }) => {
+  // The old address still works.
   await page.goto("/retainer");
+  await expect(page).toHaveURL(/\/pricing#retainer$/);
   await page.getByRole("link", { name: "Start my retainer" }).click();
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -205,6 +207,17 @@ test("a blocked calendar offers another way to book", async ({ page }) => {
   await expect(page.getByText("The calendar isn't showing.")).toBeVisible({ timeout: 12_000 });
 });
 
+for (const path of ["/pricing", "/ai"]) {
+  test(`the calendar is on ${path}, with a plain link beside it`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByRole("link", { name: "Book a 15-minute call" }).first().click();
+    const book = page.locator("#book");
+    await expect(book).toBeInViewport();
+    await expect(book.locator("iframe")).toHaveAttribute("src", new RegExp(`^${contact.calUrl}\\?embed=true`));
+    await expect(book.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute("href", contact.calUrl);
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("there is still a way to get in touch, and every service shows", async ({ page }) => {
@@ -284,7 +297,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
 test("a visitor in the UK sees US dollars on every page", async ({ browser }) => {
   const page = await (await browser.newContext({ timezoneId: "Europe/London", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
   await page.route(/cal\.com|vercel/, (r) => r.abort());
-  for (const path of ["/", "/pricing", "/services", "/ai", "/retainer", "/start"]) {
+  for (const path of ["/", "/pricing", "/services", "/ai", "/start"]) {
     await page.goto(path);
     await expect(page.locator("main")).toContainText("$");
     expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);

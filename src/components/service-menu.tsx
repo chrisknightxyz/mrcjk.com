@@ -2,8 +2,8 @@ import { Button } from "@/components/button";
 import { services, type Service, type ServiceId } from "@/content/site";
 import { priceLabel, startLink } from "@/lib/basket";
 
-// Where each service is ordered: most on /start, an automation by a call, the retainer from its own page.
-export const next = (s: Service) => (s.call ? { href: "/ai#book", label: "Book a call" } : s.id === "retainer" ? { href: "/retainer", label: "See how it works" } : { href: startLink(s.id), label: s.id === "website" ? "Build my website" : "Order this" });
+// Where each service is ordered: most on /start, an automation by a call, the retainer from the pricing page.
+export const next = (s: Service) => (s.call ? { href: "/ai#book", label: "Book a call" } : s.id === "retainer" ? { href: "/pricing#retainer", label: "See how it works" } : { href: startLink(s.id), label: s.id === "website" ? "Build my website" : "Order this" });
 const note = (s: Service) => (s.half ? "Half to start, half when it's completed" : s.call ? "Fixed price after a 15-minute call" : s.monthly ? "Cancel anytime" : "One time");
 
 // Services as a menu: what it is, what it costs, and one button.

@@ -1,37 +1,39 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Book } from "@/components/book";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { PayLine } from "@/components/pay-line";
+import { Retainer } from "@/components/retainer";
 import { ServiceMenu } from "@/components/service-menu";
 import { SiteHeader } from "@/components/site-header";
 import { Close, Faq, GAP, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsIn, quoted, refunds, services, servicesFaq, websiteIncludes } from "@/content/site";
+import { faqsIn, quoted, refunds, services, servicesFaq, websiteIncludes } from "@/content/site";
 import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";
-import { faqJsonLd, pageMeta } from "@/lib/meta";
+import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
 
 export const metadata: Metadata = pageMeta({
   title: "Website pricing for the US, UK and Canada",
-  description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(quoted.website)}. Hosting and maintenance is ${usd(quoted.care)} a month if you want it. Half to start, half when it's completed.`,
+  description: `Fixed prices in US dollars. An AEO and SEO optimized website is from ${usd(quoted.website)}. Hosting and maintenance is ${usd(quoted.care)} a month if you want it. Or everything I do for ${usd(quoted.retainer)} a month.`,
   path: "/pricing",
 });
 
-// The website offer in full: what it costs, how it's paid, and common questions.
+// Every price in one place: the website offer in full, the retainer, the single services, and a calendar to book a call.
 export default async function PricingPage() {
   const currency = await shownCurrency();
-  const homeFaqs = faqsIn(currency).filter((f) => !servicesFaq(f.q));
+  const questions = faqsIn(currency).filter((f) => !servicesFaq(f.q) || /retainer|ad spend/i.test(f.q));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [faqJsonLd(homeFaqs)] }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Retainer", services.filter((s) => s.id === "retainer")), faqJsonLd(questions)] }) }} />
       <SiteHeader />
       <main>
         <PageTop eyebrow="Website pricing" title={`Websites from ${price(quoted.website)}`} sub="Half now, half when it's completed">
           <Button href="/start" arrow>
             Build my website
           </Button>
-          <Button href={contact.calUrl} variant="secondary">
+          <Button href="#book" variant="secondary">
             Book a 15-minute call
           </Button>
         </PageTop>
@@ -97,12 +99,16 @@ export default async function PricingPage() {
           </div>
         </section>
 
+        <Retainer />
+
         <section id="single" className={`${WRAP} ${GAP}`}>
           <Head title="Need something else?" sub="Order just that" link={<TextLink href="/services">Every service</TextLink>} />
-          <ServiceMenu ids={["seo", "profile", "automation", "retainer"]} />
+          <ServiceMenu ids={["seo", "profile", "automation"]} />
         </section>
 
-        <Faq items={homeFaqs} />
+        <Book sub="15 minutes with me" />
+
+        <Faq items={questions} />
         <Close />
       </main>
       <Footer />

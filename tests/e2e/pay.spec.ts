@@ -158,7 +158,7 @@ test("the retainer is paid monthly from today, until its places are full", async
   await page.waitForURL(STRIPE);
   expect((await state(page)).checkouts[0].mode).toBe("subscription");
   for (let i = 0; i < 2; i++) await page.request.post("/api/checkout", { data: { id: crypto.randomUUID(), picks: ["retainer"], email: "x@example.com" } });
-  await page.goto("/retainer");
+  await page.goto("/pricing#retainer");
   await expect(page.getByText("All places are taken right now")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start my retainer" })).toHaveCount(0);
 });

@@ -12,17 +12,16 @@ export function GET() {
 ## How to buy
 - Order a website: ${site.url}/start (about two minutes)
 - AI automation: ${site.url}/ai (starts with a 15-minute call)
-- Monthly retainer: ${site.url}/retainer
+- Monthly retainer: ${site.url}/pricing#retainer
 - Book a 15-minute call: ${contact.calUrl}
 - Email: ${site.email}
 - WhatsApp: +${contact.whatsapp}
 
 ## Pages
 - [Home](${site.url}/): recent websites and prices
-- [Website pricing](${site.url}/pricing): the website offer, how it works and common questions
+- [Website pricing](${site.url}/pricing): the website offer, the monthly retainer, common questions and a calendar
 - [Services](${site.url}/services): every service with its price
 - [AI automation](${site.url}/ai): what can be automated, the price and a calendar
-- [Monthly retainer](${site.url}/retainer): any service, one request at a time
 - [Work](${site.url}/work): recent websites, past work and press
 - [Privacy](${site.url}/privacy)
 

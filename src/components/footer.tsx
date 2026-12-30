@@ -32,7 +32,7 @@ export function Footer() {
         { label: "Work", href: "/work" },
         { label: "Services", href: "/services" },
         { label: "AI automation", href: "/ai" },
-        { label: "Retainer", href: "/retainer" },
+        { label: "Retainer", href: "/pricing#retainer" },
         { label: "Pricing", href: "/pricing" },
         { label: "Build my website", href: "/start" },
         { label: "Log in", href: "/login" },
