@@ -4,15 +4,12 @@ export function Button({
   children,
   variant = "primary",
   className = "",
-  pick,
   arrow,
 }: {
   href: string;
   children: React.ReactNode;
   variant?: "primary" | "secondary";
   className?: string;
-  // A service to tick in the checklist when clicked (read by the Catalogue).
-  pick?: string;
   arrow?: boolean;
 }) {
   const styles = {
@@ -24,7 +21,6 @@ export function Button({
     <a
       data-main
       href={href}
-      {...(pick && { "data-pick": pick })}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
       className={`inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 text-[15px] font-medium transition ${styles} ${className}`}
     >

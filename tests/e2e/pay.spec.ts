@@ -1,11 +1,13 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { site } from "@/content/site";
 import { PAID } from "../../playwright.config";
 
-// Agreed work, from Chris's email to a paid link. Runs on the copy of the site with payment on.
+// Paying online, from the email to the brief, and agreed work paid by link. Runs on the copy of the site with payment on.
 test.use({ baseURL: PAID });
 const MOCK = `http://127.0.0.1:${process.env.MOCK_PORT ?? 3011}`;
 const state = async (page: Page) => (await page.request.get(`${MOCK}/state`)).json();
+const STRIPE = /checkout\.stripe\.com/;
 
 test.beforeEach(async ({ page }) => {
   await page.request.post(`${MOCK}/reset`);
@@ -14,13 +16,12 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://checkout.stripe.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>Stripe</h1>" }));
 });
 
+const request = (page: Page, picks: string[]) => page.request.post("/api/enquiry", { data: { id: crypto.randomUUID(), business: "Dale & Sons", name: "Sam Dale", email: "sam@example.com", picks, currency: "gbp" } });
+const ownerMail = async (page: Page) => (await state(page)).emails.find((e: { to: string }) => e.to === site.email).text;
+
 test("a website is paid in two halves, each once", async ({ page }) => {
-  await page.request.post("/api/enquiry", {
-    data: { id: crypto.randomUUID(), draft: true, business: "Dale & Sons", town: "Austin, US", name: "Sam Dale", email: "sam@example.com", services: ["New website"], notes: [] },
-  });
-  const mail = (await state(page)).emails.find((e: { to: string }) => e.to === "chris@mrcjk.com");
-  const quote = mail.text.match(/\/quote\/\S+/)[0];
-  await page.goto(quote);
+  await request(page, ["website"]);
+  await page.goto((await ownerMail(page)).match(/\/quote\/\S+/)[0]);
   await page.getByLabel("One-off price in US dollars").fill("lots");
   await page.getByRole("button", { name: "Make links" }).click();
   await expect(page.getByText("Use amounts from")).toBeVisible();
@@ -40,7 +41,7 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   const link = page.url();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Pay $975 USD" }).click();
-  await page.waitForURL(/checkout\.stripe\.com/);
+  await page.waitForURL(STRIPE);
   const { checkouts, sessions } = await state(page);
   expect(checkouts[0]["line_items[0][price_data][unit_amount]"]).toBe("97500");
   const [id] = Object.keys(sessions);
@@ -53,90 +54,127 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   await expect(page.getByText("Website, up to 5 pages: monthly service")).toBeVisible();
   await expect(page.getByText("then every month until you cancel")).toBeVisible();
   await page.getByRole("button", { name: "Pay $129 USD" }).click();
-  await page.waitForURL(/checkout\.stripe\.com/);
+  await page.waitForURL(STRIPE);
   const last = (await state(page)).checkouts.at(-1);
   expect(last.mode).toBe("subscription");
   expect(last["line_items[0][price_data][unit_amount]"]).toBe("12900");
   expect(last["line_items[0][price_data][recurring][interval]"]).toBe("month");
 });
 
-test("a website is bought on the services page: half today, the rest shown before paying", async ({ page }) => {
-  await page.goto("/services?bundle=website");
-  const basket = page.locator("#basket");
-  await expect(basket.getByText("When completed, USD")).toBeVisible();
-  await expect(basket.getByText("Monthly from launch, USD")).toBeVisible();
-  const today = await basket.getByText("Due today, USD").locator("xpath=following-sibling::*[1]").textContent();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await basket.getByRole("button", { name: "Checkout" }).click();
-  await page.waitForURL(/checkout\.stripe\.com/);
-  const { checkouts } = await state(page);
-  expect(checkouts[0].mode).toBe("payment");
-  expect(Number(checkouts[0]["line_items[0][price_data][unit_amount]"]) / 100).toBe(Number(today!.replace(/[$,]/g, "")));
-});
+async function toPay(page: Page, path = "/start") {
+  await page.goto(path);
+  await page.getByLabel("Email").fill("sam@example.com");
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+const due = (page: Page) => page.getByRole("region", { name: "Your order" });
 
-test("a visitor in the UK sees and pays dollars, even with an old choice of pounds", async ({ page }) => {
-  await page.context().addCookies([{ name: "currency", value: "gbp", url: PAID }]);
-  await page.route("**/*", (r) => (r.request().isNavigationRequest() && r.request().url().startsWith(PAID) ? r.continue({ headers: { ...r.request().headers(), "x-vercel-ip-country": "GB" } }) : r.fallback()));
-  for (const path of ["/services", "/pricing", "/ai", "/"]) {
-    await page.goto(path);
-    await expect(page.locator("main")).toContainText("$");
-    await expect(page.locator("main")).not.toContainText("£");
-  }
-  await expect(page.getByText("Half now, half when it's completed").first()).toBeVisible();
-  await page.getByRole("button", { name: "Pay $747.50 for your order" }).click();
-  await page.waitForURL(/checkout\.stripe\.com/);
-  expect((await state(page)).checkouts.at(-1)).toMatchObject({ "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "74750" });
-});
-
-test("a website order runs from the first half to the hosting", async ({ page }) => {
-  await page.setExtraHTTPHeaders({ "x-real-ip": `10.3.${process.pid % 250}.${Math.floor(Math.random() * 250)}`, "x-vercel-ip-country": "GB" });
-  await page.goto("/services?bundle=website");
-  await page.locator("#basket").getByRole("button", { name: "Checkout" }).click();
-  await page.waitForURL(/checkout\.stripe\.com/);
+test("a website order runs from the email to the brief, the second half and the hosting", async ({ page }) => {
+  test.slow();
+  await toPay(page);
+  await page.getByRole("switch", { name: /Every page in 24 hours/ }).click();
+  await page.getByRole("radio", { name: /Host it for me/ }).check();
+  await expect(due(page)).toContainText("Due today$1,046.50");
+  await expect(due(page)).toContainText("When it's completed$747.50");
+  await expect(due(page)).toContainText("From launch$99 a month");
+  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await page.waitForURL(STRIPE);
   const { checkouts, sessions } = await state(page);
   const [id] = Object.keys(sessions);
-  expect(checkouts[0]["custom_text[submit][message]"]).toBe("The full price is $1,495 USD: half today and $747.50 USD when it's completed. Then $135 USD a month from launch, until you cancel. Only the first half is taken today.");
+  expect(checkouts[0]).toMatchObject({ mode: "payment", customer_email: "sam@example.com", "line_items[0][price_data][currency]": "usd" });
 
-  // Stripe says it's paid.
-  const metadata = Object.fromEntries(["website", "total", "second", "at_launch", "basket"].map((k) => [k, checkouts[0][`metadata[${k}]`]]));
-  const paid = { ...sessions[id], id, status: "complete", payment_status: "paid", customer: "cus_uk", metadata, line_items: { data: [{ description: "Website package, first half" }] }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
+  // Going back finds the order as it was, and paying again opens the same page.
+  await page.goto(new URL(checkouts[0].cancel_url).pathname + "?back=1");
+  await expect(page.getByRole("switch", { name: /Every page in 24 hours/ })).toBeChecked();
+  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await page.waitForURL(STRIPE);
+  expect((await state(page)).checkouts).toHaveLength(1);
+
+  const paid = { ...sessions[id], status: "complete", payment_status: "paid", customer: "cus_1", customer_details: { name: "Sam Dale", email: "sam@example.com" }, line_items: { data: [{ description: "Website, first half" }, { description: "24-hour rush" }] }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
   await page.request.post(`${MOCK}/state`, { data: { sessions: { [id]: paid } } });
-  await page.goto(`/thanks?session_id=${id}`);
-  await expect(page.getByText("You paid $747.50 USD")).toBeVisible();
-  await expect(page.getByText("The other half, $747.50 USD, is due when it's completed.")).toBeVisible();
-
-  const body = JSON.stringify({ id: "evt_uk", type: "checkout.session.completed", created: 1, livemode: false, data: { object: paid } });
+  const body = JSON.stringify({ id: "evt_1", type: "checkout.session.completed", created: 1, livemode: false, data: { object: paid } });
   const t = Math.floor(Date.now() / 1000);
   const v1 = createHmac("sha256", "whsec_x").update(`${t}.${body}`).digest("hex");
   expect((await page.request.post("/api/stripe/webhook", { headers: { "stripe-signature": `t=${t},v1=${v1}`, "content-type": "application/json" }, data: Buffer.from(body) })).status()).toBe(200);
-  const mail = (await state(page)).emails.find((e: { subject: string }) => e.subject.includes("Paid order")).text;
-  expect(mail).toContain("Amount: $747.50 USD");
 
+  await page.goto(`/thanks?session_id=${id}`);
+  await expect(page.getByText("You paid $1,046.50 USD")).toBeVisible();
+  await expect(page.getByText("The other half, $747.50 USD, is due when it's completed.")).toBeVisible();
+  await page.getByRole("link", { name: "Fill in your brief" }).click();
+  await expect(page.getByText("Your 24 hours start when you send this.")).toBeVisible();
+  await page.getByRole("button", { name: "Send my brief" }).click();
+  await expect(page.getByLabel("What's your business called?")).toBeFocused();
+  await page.getByLabel("What's your business called?").fill("Dale & Sons");
+  await page.getByLabel("What do you do, and where?").fill("Plumbing in Austin");
+  await page.getByLabel("Which pages do you need?").fill("Home, Contact");
+  // What's typed survives a refresh.
+  await page.reload();
+  await expect(page.getByLabel("What do you do, and where?")).toHaveValue("Plumbing in Austin");
+  await page.getByRole("radio", { name: "Call me" }).check();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Send my brief" }).click();
+  await expect(page.getByText(/first version of every page by/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("I've got your brief");
+
+  const { emails } = await state(page);
+  expect(emails.map((e: { subject: string }) => e.subject)).toEqual(["[Test] Paid order: Dale & Sons", "Rush brief: Dale & Sons"]);
   // Chris sends each link when it's due.
-  const [second, monthly] = [...mail.matchAll(/\/pay\/\S+/g)].map((m) => m[0]);
+  const [second, monthly] = [...emails[0].text.matchAll(/\/pay\/\S+/g)].map((m) => m[0]);
   for (const [link, button, amount, mode] of [
     [second, "Pay $747.50 USD", "74750", "payment"],
-    [monthly, "Pay $135 USD", "13500", "subscription"],
+    [monthly, "Pay $99 USD", "9900", "subscription"],
   ]) {
     await page.goto(link);
     await page.getByRole("button", { name: button }).click();
-    await page.waitForURL(/checkout\.stripe\.com/);
-    expect((await state(page)).checkouts.at(-1)).toMatchObject({ mode, customer: "cus_uk", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": amount });
+    await page.waitForURL(STRIPE);
+    expect((await state(page)).checkouts.at(-1)).toMatchObject({ mode, customer: "cus_1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": amount });
   }
+
+  // The next order starts afresh, and today's rush is gone.
+  await toPay(page);
+  await expect(page.getByText("today's is gone")).toBeVisible();
+  await expect(page.getByRole("switch")).toHaveCount(0);
 });
 
-test("a request is quoted in dollars, starting from the listed price", async ({ page }) => {
-  await page.request.post("/api/enquiry", {
-    data: { id: crypto.randomUUID(), draft: true, business: "Dale & Sons", town: "Leeds, UK", name: "Sam Dale", email: "sam@example.com", services: ["Website build", "Hosting and maintenance"], notes: [], currency: "gbp" },
-  });
-  const mail = (await state(page)).emails.find((e: { to: string }) => e.to === "chris@mrcjk.com").text;
-  expect(mail).toContain("from $1,495 one-off, $135 a month (US dollars)");
-  await page.goto(mail.match(/\/quote\/\S+/)[0]);
+test("losing the last rush at the button says so and drops the price", async ({ page }) => {
+  await toPay(page);
+  await page.getByRole("switch", { name: /Every page in 24 hours/ }).click();
+  await page.getByRole("radio", { name: /myself/ }).check();
+  expect((await page.request.post("/api/checkout", { data: { id: crypto.randomUUID(), picks: ["website", "rush"], email: "x@example.com" } })).status()).toBe(200);
+  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await expect(page.getByText("Someone just took today's rush")).toBeInViewport();
+  await page.getByRole("button", { name: "Pay $747.50" }).click();
+  await page.waitForURL(STRIPE);
+});
+
+test("the retainer is paid monthly from today, until its places are full", async ({ page }) => {
+  await toPay(page, "/start?pick=retainer");
+  await page.getByRole("button", { name: "Pay $2,995" }).click();
+  await page.waitForURL(STRIPE);
+  expect((await state(page)).checkouts[0].mode).toBe("subscription");
+  for (let i = 0; i < 2; i++) await page.request.post("/api/checkout", { data: { id: crypto.randomUUID(), picks: ["retainer"], email: "x@example.com" } });
+  await page.goto("/retainer");
+  await expect(page.getByText("All places are taken right now")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start my retainer" })).toHaveCount(0);
+});
+
+test("when payment won't open, nothing is taken and there's another way", async ({ page }) => {
+  await toPay(page, "/start?pick=seo");
+  await page.request.post(`${MOCK}/state`, { data: { stripeDown: true } });
+  await page.getByRole("button", { name: "Pay $1,005" }).click();
+  await expect(page.getByText("Payment didn't open, and nothing was taken")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toBeVisible();
+});
+
+test("a request is quoted in dollars, starting from the listed price, with the rush in the first payment", async ({ page }) => {
+  await request(page, ["website", "rush", "hosting"]);
+  await page.goto((await ownerMail(page)).match(/\/quote\/\S+/)[0]);
   await expect(page.getByLabel("One-off price in US dollars")).toHaveValue("1495");
   await page.getByRole("button", { name: "Make links" }).click();
   const links = page.getByRole("list", { name: "Payment links" });
-  await expect(links.getByText("First half: $747.50 USD")).toBeVisible();
-  await expect(links.getByText("Monthly service: $135 USD a month")).toBeVisible();
+  await expect(links.getByText("First half: $1,046.50 USD")).toBeVisible();
+  await expect(links.getByText("Second half: $747.50 USD")).toBeVisible();
+  await expect(links.getByText("Monthly service: $99 USD a month")).toBeVisible();
 });
 
 test("log in goes to Stripe's customer page, or says who to ask", async ({ page }) => {
@@ -146,8 +184,8 @@ test("log in goes to Stripe's customer page, or says who to ask", async ({ page 
 });
 
 test("a broken link says so", async ({ page }) => {
-  await page.goto("/pay/nope");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("doesn't work");
-  await page.goto("/quote/nope");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("doesn't work");
+  for (const path of ["/pay/nope", "/quote/nope", "/brief/nope"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("doesn't work");
+  }
 });

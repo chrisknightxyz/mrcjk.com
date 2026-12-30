@@ -7,7 +7,7 @@ import { offersJsonLd, pageMeta } from "@/lib/meta";
 export const metadata: Metadata = pageMeta({
   title: "AEO and SEO websites for the US, UK and Canada",
   share: "Websites that make you money",
-  description: `Websites built to be found on Google and ChatGPT. From ${usd(quoted.website)} (US dollars), then ${usd(quoted.care)} a month. Half to start, half when it's completed.`,
+  description: `Websites built to be found on Google and ChatGPT. From ${usd(quoted.website)} in US dollars. Half to start, half when it's completed.`,
   path: "/",
 });
 

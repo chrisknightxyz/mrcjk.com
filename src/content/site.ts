@@ -36,127 +36,19 @@ export const projects = [
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 
-// The prices that sentences on the site quote. Every other price is on its service or bundle below.
+// Every price on the site, in US dollars. Card fees are inside them.
 export const quoted = {
   website: 1495,
-  care: 135,
+  rush: 299,
+  care: 99,
   seoSetup: 1005,
   profile: 425,
-  searchGrowth: 799,
-  aiPlan: 1585,
-  automation: 2639,
-  automationMonthly: 319,
-  receptionist: 535,
-  receptionistMonthly: 215,
-  ai: 7915,
-  aiMonthly: 799,
-  growMonthly: 849,
+  automation: 1495,
+  retainer: 2995,
 };
 
-export type Plan = {
-  id: string;
-  name: string;
-  price: number | null;
-  prefix: string;
-  blurb: string;
-  features: string[];
-  cta: string;
-  // One line beside the button, at the foot of the card.
-  note: string;
-  // Preselects the matching answer in the start flow.
-  need: string;
-  // Where the button goes, when it isn't the start flow.
-  href?: string;
-  // The service the button ticks in the checklist before jumping to the request form.
-  pick?: string;
-};
-
-export const plans: Plan[] = [
-  {
-    id: "build",
-    name: "Website",
-    price: quoted.website,
-    prefix: "from",
-    blurb: "Built to be found on Google and ChatGPT.",
-    features: ["Up to 5 pages", "Custom design", "Copywriting", "SEO and AEO", "Contact form and click-to-call", "One booking or payment link", "Hosting and maintenance"],
-    cta: "Choose Website",
-    note: "Half now, half when it's completed",
-    need: "New website",
-    href: "/start?services=Website%20build%7CHosting%20and%20maintenance&bundle=website",
-  },
-  {
-    id: "care",
-    name: "Hosting and maintenance",
-    price: quoted.care,
-    prefix: "",
-    blurb: "Hosting, updates and fixes.",
-    features: ["Fast, secure hosting", "Updates and fixes", "Monthly report", "Cancel anytime"],
-    cta: "Add hosting",
-    note: "Starts at launch",
-    need: "Hosting and maintenance",
-    href: "/start?need=Hosting%20and%20maintenance",
-  },
-  {
-    id: "ai",
-    name: "AI transformation",
-    price: quoted.ai,
-    prefix: "from",
-    blurb: "AI across your business.",
-    features: ["A review of how you work", "Up to 3 jobs automated", "AI assistants", "Team training"],
-    cta: "Book a call",
-    note: "Price agreed first",
-    need: "AI transformation",
-    href: contact.calUrl,
-  },
-  {
-    id: "aiplan",
-    name: "AI plan",
-    price: quoted.aiPlan,
-    prefix: "",
-    blurb: "Where AI will save you time and money.",
-    features: ["A review of how you work", "What to do first", "Costs and timing", "Credited toward a build"],
-    cta: "Add to basket",
-    note: "No call needed",
-    need: "AI transformation",
-    href: "/services?add=ai-plan#services",
-  },
-  {
-    id: "automation",
-    name: "One automation",
-    price: quoted.automation,
-    prefix: "from",
-    blurb: "One job, done for you.",
-    features: ["Estimates, invoices or follow-ups", "Connected to your tools", "Checked every month", "Yours to keep"],
-    cta: "Add to basket",
-    note: "Price agreed first",
-    need: "Automation",
-    href: "/services?add=one-automation#services",
-  },
-  {
-    id: "receptionist",
-    name: "AI receptionist",
-    price: quoted.receptionist,
-    prefix: "",
-    blurb: "Every call answered, 24/7.",
-    features: ["Answers as your business", "Books appointments", "Texts back missed calls", "Monthly report"],
-    cta: "Add to basket",
-    note: "Cancel anytime",
-    need: "Automation",
-    href: "/services?add=ai-receptionist#services",
-  },
-  {
-    id: "grow",
-    name: "Launch and grow",
-    price: quoted.website + quoted.profile,
-    prefix: "from",
-    blurb: "Your website, improved every month.",
-    features: ["Everything in Website", "Google Business Profile", "Monthly SEO and AEO", "Review requests and replies", "Monthly report"],
-    cta: "Choose Launch and grow",
-    note: "Monthly plan starts at launch",
-    need: "New website",
-    href: "/start?services=Website%20build%7CGoogle%20Business%20Profile%20setup%7CHosting%20and%20maintenance%7CSearch%20growth&bundle=launch-and-grow",
-  },
-];
+// How many can be sold at once: one rush in any 24 hours, and this many retainer clients. Counted in src/lib/places.ts.
+export const limits = { rush: 1, retainer: 3 };
 
 // Platform logos (public/logos). Trademarks of their owners; shown to say where the work appears.
 type Logo = { name: string; src: string; mono?: boolean };
@@ -208,79 +100,36 @@ export const discoveredBy: LogoId[] = ["chatgpt", "claude", "gemini", "perplexit
 // Where AEO gets you recommended.
 export const aiAssistants: LogoId[] = ["chatgpt", "claude", "gemini", "perplexity", "copilot", "grok", "metaai", "muse"];
 
-// The catalogue, grouped by category in this order, with every price on the site. The basket on
-// /services adds these up and /api/checkout charges them, so this list is the one source of truth.
-// once: one-off (or setup) in US dollars; monthly: per month, renewing until cancelled; from: the
-// starting price for a standard job; call: scoped on a call, so it isn't sold online.
+// Everything sold here. src/lib/basket.ts adds these up and /api/checkout charges them, so this list is
+// the one source of truth. once: one-off; monthly: per month, renewing until cancelled; from: a starting
+// price; half: paid half to start and half when completed; add: only with a website; call: agreed on a call.
+export type ServiceId = "website" | "rush" | "hosting" | "seo" | "profile" | "automation" | "retainer";
 export type Service = {
+  id: ServiceId;
   title: string;
-  body: string;
+  line: string;
   category: string;
-  logos?: LogoId[];
+  logos: LogoId[];
   once?: number;
   monthly?: number;
   from?: boolean;
-  call?: string;
-  // Half is paid to start and half when it's completed.
   half?: boolean;
-  // Starts with a request, never paid online first: hosting starts when the site is live, and a "from"
-  // price isn't final until it's agreed. (The website is the exception: its first half is a set amount.)
-  request?: boolean;
+  add?: boolean;
+  call?: boolean;
 };
 
 export const services: Service[] = [
-  { title: "Website build", body: "Up to 5 pages. SEO and AEO included", category: "Website and hosting", logos: ["figma", "google"], once: quoted.website, from: true, half: true },
-  { title: "Hosting and maintenance", body: "Hosting, updates, fixes and a monthly report", category: "Website and hosting", logos: ["vercel", "google"], monthly: quoted.care, request: true },
-  { title: "AEO and SEO setup", body: "For the site you already have. Up to 10 pages", category: "Search", logos: aiAssistants, once: quoted.seoSetup },
-  { title: "Google Business Profile setup", body: "Details, photos, hours and a review link", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { title: "AI visibility check", body: "What AI says about you. Credited toward setup", category: "Search", logos: aiAssistants, once: 319 },
-  { title: "Search growth", body: "Monthly work on Google, Maps, AI and reviews", category: "Search", logos: ["google", "googlemaps", "chatgpt"], monthly: quoted.searchGrowth, request: true },
-  { title: "AI plan", body: "Where AI saves you time. Credited toward a build", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: quoted.aiPlan },
-  { title: "One automation", body: "Estimates, invoices, follow-ups, filing or reports", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, monthly: quoted.automationMonthly, from: true, request: true },
-  { title: "AI receptionist", body: "Answers calls and books, 24/7", category: "AI and automation", logos: ["chatgpt", "whatsapp", "googlecalendar"], once: quoted.receptionist, monthly: quoted.receptionistMonthly, request: true },
-  { title: "AI transformation", body: "Up to 3 jobs automated, plus assistants and training", category: "AI and automation", logos: ["chatgpt", "claude", "gemini", "grok"], once: quoted.ai, monthly: quoted.aiMonthly, from: true, request: true },
-  { title: "AI training", body: "Half a day, up to 10 people", category: "AI and automation", logos: ["chatgpt", "claude", "gemini"], once: 1325 },
-  { title: "Website chat", body: "Answers visitors and books calls", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar"], once: 635, monthly: 109, request: true },
-  { title: "Ads", body: "Google, Meta or ChatGPT. Per platform, plus ad spend", category: "Extras", logos: ["googleads", "meta", "chatgpt"], once: 535, monthly: 639, request: true },
-  { title: "Branding", body: "Logo, colors and tone of voice", category: "Extras", logos: ["figma"], once: 1005, from: true, request: true },
-  { title: "Shopify store", body: "Storefront, products and checkout", category: "Extras", logos: ["shopify"], once: 3695, from: true, request: true },
-  { title: "Connect a tool", body: "One booking, payment or ordering tool", category: "Extras", logos: ["fresha", "square", "ubereats"], once: 375 },
+  { id: "website", title: "Website", line: "Up to 5 pages, designed and written. SEO and AEO included.", category: "Website and hosting", logos: designTools, once: quoted.website, from: true, half: true },
+  { id: "rush", title: "24-hour rush", line: "A first version of every page in 24 hours. One client a day.", category: "Website and hosting", logos: [], once: quoted.rush, add: true },
+  { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Website and hosting", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
+  { id: "seo", title: "SEO and AEO", line: "For the site you already have. Up to 10 pages.", category: "Search", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
+  { id: "profile", title: "Google Business Profile", line: "Set up for Maps, with photos, hours and a review link.", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
+  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["zapier", "googlecalendar", "stripe"], once: quoted.automation, from: true, call: true },
+  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "chatgpt", "google", "googleads"], monthly: quoted.retainer },
 ];
 
-// Packages: several services for less than their parts. Picking one ticks what it includes.
-export type Bundle = { id: string; name: string; blurb: string; includes: string[]; once: number; monthly: number; call?: string };
-
-export const bundles: Bundle[] = [
-  {
-    id: "website",
-    name: "Website",
-    blurb: "Up to 5 pages. SEO, AEO, hosting and maintenance included.",
-    includes: ["Website build", "Hosting and maintenance"],
-    once: quoted.website,
-    monthly: quoted.care,
-  },
-  {
-    id: "launch-and-grow",
-    name: "Launch and grow",
-    blurb: "The website, your Google Business Profile, and search work every month.",
-    includes: ["Website build", "Google Business Profile setup", "Hosting and maintenance", "Search growth"],
-    once: quoted.website + quoted.profile,
-    monthly: quoted.growMonthly,
-  },
-];
-
-// The short menu most people order from. Each row stands for services above, so its price always matches.
-export const menu: { title: string; line: string; items: string[]; logos: LogoId[]; bundle?: string }[] = [
-  { title: "Website", line: "Up to 5 pages, designed and written. SEO and AEO included.", items: ["Website build", "Hosting and maintenance"], logos: designTools, bundle: "website" },
-  { title: "SEO and AEO", line: "Get your site found on Google and ChatGPT.", items: ["AEO and SEO setup"], logos: ["google", ...discoveredBy] },
-  { title: "Google Business Profile", line: "Show up on Google Maps, with photos, hours and reviews.", items: ["Google Business Profile setup"], logos: ["google", "googlemaps"] },
-  { title: "AI plan", line: "Where AI will save you time, and what to do first.", items: ["AI plan"], logos: ["chatgpt", "claude", "gemini"] },
-  { title: "AI automation", line: "One job done for you: estimates, invoices or follow-ups.", items: ["One automation"], logos: ["zapier", "googlecalendar", "stripe"] },
-  { title: "AI transformation", line: "Up to 3 jobs automated, assistants and team training.", items: ["AI transformation"], logos: ["chatgpt", "claude", "gemini", "grok"] },
-];
-
-// A link-safe id for a service, used in basket links such as /services?add=ai-plan,connect-a-tool.
-export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+// A website already comes with these, so they're never charged on top of one.
+export const inWebsite: ServiceId[] = ["seo", "profile"];
 
 // The kinds of business I build for. Not a list of past clients.
 export const categories = ["Ecommerce", "AI startups", "SaaS", "Beauty", "Health and wellness", "Dentists and medical", "Real estate", "Consulting", "Agencies", "Hospitality", "Restaurants", "Home services", "Law firms", "Gyms and studios"] as const;
@@ -434,9 +283,42 @@ export const promises = ["Homepage draft in 24 hours", "Fixed price", "One perso
 // What comes with every website.
 export const everyWebsite = ["Custom, not a template", "Built for every phone", "Loads fast", "Click-to-call and forms", "Yours to keep"];
 
+// The website, line by line, on /pricing and before paying.
+export const websiteIncludes = [
+  "Up to 5 pages",
+  "Custom design",
+  "Every word written for you",
+  "SEO and AEO",
+  "Google Business Profile setup",
+  "One form, booking tool or CRM connected",
+  "Two rounds of changes",
+  "Yours to keep",
+];
+
+export const automationIncludes = ["One job, start to finish", "Connected to up to two of your tools", "Tested with you before it goes live", "30 days of fixes", "Yours to keep"];
+export const automationJobs = [
+  { title: "Answer calls", line: "Every call answered, and booked in." },
+  { title: "Send estimates", line: "Written, sent and followed up." },
+  { title: "Chase invoices", line: "Reminders go out until they're paid." },
+  { title: "Reply on your site", line: "Questions answered, day and night." },
+  { title: "Follow up", line: "Nobody who asks gets forgotten." },
+  { title: "Report", line: "The numbers you need, every week." },
+];
+
+export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Cancel anytime"];
+export const retainerWork = ["New pages", "Design", "SEO and AEO", "Google Business Profile", "Ads", "AI automation", "Branding", "Online stores", "Fixes and changes"];
+
+// What happens if it isn't right. Shown before anyone pays.
+export const refunds = {
+  website: "Full refund until I start work. After that, the first half stays paid.",
+  rush: `If I miss the 24 hours, you get the ${price(quoted.rush)} back.`,
+  retainer: "Full refund in the first week if I haven't delivered anything.",
+  other: "Full refund until I start work.",
+};
+
 // The same steps with a picture each, including the tools that get connected.
 export const picturedSteps = [
-  { title: "Send your request", line: `Pay half to start. ${price(quoted.website / 2)} for a 5-page site` },
+  { title: "Order your website", line: `Pay half to start. ${price(quoted.website / 2)} for a 5-page site` },
   { title: "See your homepage", line: "Within 24 hours of paying" },
   { title: "Connect your tools", line: "Booking, payments and forms" },
   { title: "Launch", line: "Pay the other half when it's completed" },
@@ -449,25 +331,29 @@ export const steps = [
   { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
 ];
 
-// Questions about the extra services; the homepage leaves these to /services.
-export const servicesFaq = (q: string) => /other services|ad spend|ad accounts|ChatGPT Ads|package|automations/.test(q);
+// Questions about the other services; the homepage leaves these to /services.
+export const servicesFaq = (q: string) => /ad spend|automation|retainer/i.test(q);
 
 export const faqsIn = (currency: Currency) => [
   {
     q: `What do I get for ${price(quoted.website)}?`,
-    a: "Up to 5 pages, designed, written and optimized for Google and AI. Need more? You'll get a fixed price for the extra pages first.",
-  },
-  {
-    q: `What does ${price(quoted.care)} a month cover?`,
-    a: "Hosting, security updates, fixes and a monthly report. It starts at launch. Cancel anytime.",
+    a: "Up to 5 pages, designed, written and set up for Google and AI, plus your Google Business Profile and one form, booking tool or CRM connected. Need more? You'll get a fixed price for the extra pages first.",
   },
   {
     q: "When do I pay?",
-    a: "For a website, half to start and half when it's completed. Services with a fixed price are paid when you order. If a price says “from”, we agree on it first.",
+    a: `Half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.`,
   },
   {
     q: "How long does it take?",
     a: "You get a homepage draft within 24 hours of paying the first half. Then I give you a launch date.",
+  },
+  {
+    q: "What's the 24-hour rush?",
+    a: `For ${price(quoted.rush)} more, you get a first version of every page in 24 hours, not just the homepage. The clock starts once you've paid and finished your brief. I take one a day. ${refunds.rush}`,
+  },
+  {
+    q: "Do I need your hosting?",
+    a: `No. You can host it yourself. Or I host it for ${price(quoted.care)} a month from launch, with updates, fixes and a monthly report. Cancel anytime.`,
   },
   {
     q: "What's AEO?",
@@ -483,77 +369,41 @@ export const faqsIn = (currency: Currency) => [
   },
   {
     q: "I already have a website. Can you help?",
-    a: `Yes. I can redesign it, or optimize it for Google and AI for ${price(quoted.seoSetup)}.`,
+    a: `Yes. I can redesign it, or set it up for Google and AI for ${price(quoted.seoSetup)}.`,
   },
   {
-    q: "How are the other services priced?",
-    a: `In ${currencyName[currency]}, on the services page. If a price says “from”, I confirm it before starting.`,
+    q: "How is an automation priced?",
+    a: `From ${price(quoted.automation)} for one job. We talk for 15 minutes, then I send a fixed price and a link to pay.`,
+  },
+  {
+    q: "Do I own the automation?",
+    a: "Yes. If it uses a paid tool, I'll tell you the cost before you buy.",
+  },
+  {
+    q: "What can I ask for on the retainer?",
+    a: "Any service on this site. Send as many requests as you like. I do one at a time, most in about two business days.",
+  },
+  {
+    q: "How do I cancel the retainer?",
+    a: "Log in or email me, any time before the next payment. You keep everything made so far.",
   },
   {
     q: "Where does my ad spend go?",
     a: "Straight to Google, Meta or OpenAI, on your card. No markup.",
   },
-  {
-    q: "Do I own my ad accounts?",
-    a: "Yes. The accounts, audiences and data are yours.",
-  },
-  {
-    q: "What are ChatGPT Ads?",
-    a: "Labeled ads shown in ChatGPT, separate from its answers. They're new, so start small.",
-  },
-  {
-    q: "Do I own the automations?",
-    a: "Yes. If one uses a paid tool, I'll tell you the cost before you buy.",
-  },
-  {
-    q: "What's in a package?",
-    a: "Website includes hosting and maintenance. Launch and grow adds your Google Business Profile and monthly search work.",
-  },
 ];
 
-// The /start questions. Each answer goes with the request. Someone who arrives with services already
-// picked skips what they want and their budget.
-export type Question = {
-  id: string;
-  // Short label used in the WhatsApp message and call notes.
-  label: string;
-  title: string;
-  hint?: string;
-  options: string[];
-  multi?: boolean;
-};
-
-// The two amounts the budget question asks about.
-export const budgets: Record<Currency, [number, number]> = { usd: [2000, 7500] };
-
-export const questionsIn = (currency: Currency): Question[] => [
-  {
-    id: "needs",
-    label: "Looking for",
-    title: "What can I help with?",
-    hint: "Choose all that apply.",
-    multi: true,
-    options: ["New website", "Redesign my website", "SEO and AEO", "Google Business Profile", "AI transformation", "Automation", "Hosting and maintenance", "Something else"],
-  },
-  {
-    id: "business",
-    label: "Business",
-    title: "What kind of business do you run?",
-    options: [...categories, "Something else"],
-  },
-  {
-    id: "budget",
-    label: "Budget",
-    title: "What do you want to spend to start?",
-    hint: `In ${currencyName[currency]}. Monthly costs are separate.`,
-    options: budgetOptions(budgets[currency].map((n) => price(n))),
-  },
-  {
-    id: "timing",
-    label: "Start",
-    title: "When would you like to start?",
-    options: ["As soon as possible", "In the next month", "In the next few months", "Just exploring"],
-  },
+// The brief, filled in after paying for a website. `label` is what Chris reads.
+export type BriefField = { name: string; label: string; ask: string; hint?: string; options?: string[]; long?: boolean; optional?: boolean };
+export const briefFields: BriefField[] = [
+  { name: "business", label: "Business", ask: "What's your business called?" },
+  { name: "does", label: "What it does", ask: "What do you do, and where?", hint: "Like: emergency plumbing in Austin, Texas.", long: true },
+  { name: "goal", label: "Visitors should", ask: "What should visitors do?", options: ["Call me", "Book a time", "Ask for a price", "Buy online", "Something else"] },
+  { name: "pages", label: "Pages", ask: "Which pages do you need?", hint: "Up to 5. Like: Home, Services, About, Reviews, Contact." },
+  { name: "likes", label: "Likes", ask: "Which websites do you like?", hint: "One or two links, and what you like about them.", long: true, optional: true },
+  { name: "site", label: "Current website", ask: "Your website now", hint: "If you have one.", optional: true },
+  { name: "profile", label: "Google Business Profile", ask: "Your Google Business Profile", hint: "A link, or your business name as it shows on Google Maps.", optional: true },
+  { name: "tool", label: "Tool to connect", ask: "A booking tool or CRM to connect", hint: "Just the name. Never send passwords here.", optional: true },
+  { name: "files", label: "Logo and photos", ask: "A link to your logo and photos", hint: "Google Drive or Dropbox. Or email them to me.", optional: true },
+  { name: "more", label: "Anything else", ask: "Anything else I should know?", long: true, optional: true },
 ];
-const budgetOptions = ([low, high]: string[]) => [`Under ${low}`, `${low} to ${high}`, `More than ${high}`, "Not sure yet"];
-export const questions = questionsIn("usd");

@@ -1,25 +1,18 @@
 import { NextResponse } from "next/server";
+import { readBody } from "@/lib/clean";
 import { isSaved, markFlood, markTold, readEnquiry, saveEnquiry, tellOwner, tellVisitor } from "@/lib/enquiries";
+import { closeLead } from "@/lib/leads";
 import { overLimit, overToday, visitor } from "@/lib/limit";
 import { storeReady } from "@/lib/store";
 
 // Takes a request from the site: saves it, emails Chris, then emails the visitor a confirmation.
 // Answers ok only if it was saved or emailed. Otherwise 503, and the form offers WhatsApp or email.
 
-const MAX_BYTES = 20_000;
 const DAY = 24 * 60 * 60;
 
 export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    const raw = await req.text();
-    if (raw.length > MAX_BYTES) return NextResponse.json({ error: "Too long" }, { status: 413 });
-    body = JSON.parse(raw);
-  } catch {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const input = body as Record<string, unknown>;
+  const input = await readBody(req);
+  if (!input) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
   // Honeypot: people never see this field, bots fill it in.
   if (typeof input.leaveBlank === "string" && input.leaveBlank.trim()) return NextResponse.json({ ok: true });
@@ -39,6 +32,7 @@ export async function POST(req: Request) {
   if (storeReady()) {
     try {
       saved = await saveEnquiry(enquiry);
+      await closeLead(enquiry.id).catch(() => {});
     } catch (e) {
       console.error("Enquiry not saved", e instanceof Error ? e.message : "");
     }

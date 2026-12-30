@@ -27,11 +27,12 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
   const what = (text("what") ?? asked.what).slice(0, 120);
   const once = cents(text("once") ?? String(asked.once / 100));
   const monthly = cents(text("monthly") ?? String(asked.monthly / 100));
+  const upfront = cents(text("upfront") ?? String((asked.upfront ?? 0) / 100));
   const halves = sent ? text("split") === "halves" : asked.halves;
   // Stripe won't take less than 50 cents, and nothing here costs under a dollar.
-  const tooSmall = [once, monthly].some((n) => n !== null && n > 0 && n < 200);
-  const problem = !what ? "Say what it's for." : once === null || monthly === null || tooSmall ? "Use amounts from 2 to 50,000, like 1495." : !once && !monthly ? "Add a price." : "";
-  const links = sent && !problem ? parts({ ...asked, what, once: once!, monthly: monthly!, halves }) : [];
+  const tooSmall = [once, monthly, upfront].some((n) => n !== null && n > 0 && n < 200);
+  const problem = !what ? "Say what it's for." : once === null || monthly === null || upfront === null || tooSmall ? "Use amounts from 2 to 50,000, like 1495." : !once && !monthly ? "Add a price." : "";
+  const links = sent && !problem ? parts({ ...asked, what, once: once!, monthly: monthly!, halves, upfront: upfront! }) : [];
   return (
     <main className="break-words pb-28 lg:pb-52">
       <PageTop eyebrow="Payment links" title={asked.business} sub="Set the price you agreed" />
@@ -58,6 +59,10 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
               </label>
             ))}
           </fieldset>
+          <label className="text-[15px] text-ink">
+            24-hour rush, paid in full with the first half, or 0
+            <input name="upfront" inputMode="decimal" defaultValue={text("upfront") ?? (asked.upfront ?? 0) / 100} className={FIELD} />
+          </label>
           <label className="text-[15px] text-ink">
             Monthly price in {currencyName[asked.currency]}, or 0
             <input name="monthly" inputMode="decimal" defaultValue={text("monthly") ?? asked.monthly / 100} className={FIELD} />

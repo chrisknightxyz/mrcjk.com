@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/button";
+import { Calendar } from "@/components/cal-modal";
 import { Flow } from "@/components/flow";
 import { Footer } from "@/components/footer";
-import { OrderButton } from "@/components/order-button";
 import { Reveal } from "@/components/reveal";
 import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
-import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
-import { caseStudies, contact, quoted, services, site } from "@/content/site";
-import { price, usd } from "@/lib/basket";
-import { pageMeta } from "@/lib/meta";
-import { currencyName } from "@/lib/currency";
+import { Close, Faq, GAP, Head, PageTop, Steps, TextLink, Tick, WRAP } from "@/components/ui";
+import { automationIncludes, automationJobs, caseStudies, faqsIn, quoted, refunds, services, site } from "@/content/site";
+import { usd } from "@/lib/basket";
+import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
+import { currencyName, price } from "@/lib/currency";
 import { shownCurrency } from "@/lib/shown-currency";
-import { checkoutOn } from "@/lib/stripe";
-
-const list = services.filter((s) => s.category === "AI and automation");
 
 export const metadata: Metadata = pageMeta({
-  title: "AI for your business: receptionist, chat and automation",
-  description: `AI that answers calls, books jobs and does the admin for businesses in the US, UK and Canada. An AI plan is ${usd(quoted.aiPlan)}; full builds from ${usd(quoted.ai)}, then ${usd(quoted.aiMonthly)} a month, in US dollars.`,
+  title: "AI automation for your business",
+  description: `AI that answers calls, sends estimates and does the admin for businesses in the US, UK and Canada. From ${usd(quoted.automation)} a project, in US dollars. Book a 15-minute call.`,
   path: "/ai",
 });
 
@@ -33,51 +30,67 @@ const flow = [
 ];
 
 const steps = [
-  { art: "form", title: "Find the busywork", line: "I review how you work" },
-  { art: "loop", title: "Automate it", line: "Calls, booking, follow-ups and admin" },
-  { art: "network", title: "Train your team", line: "Ready to use on day one" },
+  { art: "form", title: "Book a call", line: "15 minutes. Tell me the job" },
+  { art: "loop", title: "Get a fixed price", line: "With a link to pay" },
+  { art: "network", title: "Hand it over", line: "Built, tested and running" },
 ];
 
 // AI for your business: a different buyer from the website, so its own page and its own pitch.
 export default async function AiPage() {
   const currency = await shownCurrency();
-  const checkout = checkoutOn();
+  const questions = faqsIn(currency).filter((f) => /automation/i.test(f.q));
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("AI automation", services.filter((s) => s.id === "automation")), faqJsonLd(questions)] }) }} />
       <SiteHeader quiet />
       <main className="overflow-x-clip">
-        <PageTop eyebrow={`Built by an ${site.role}`} title="Let AI do the busywork" sub="It answers, books and follows up">
-          <Button href={contact.calUrl} arrow>
+        <PageTop eyebrow={`Built by an ${site.role}`} title="Let AI do the busywork" sub={`From ${price(quoted.automation)} a project`}>
+          <Button href="#book" arrow>
             Book a 15-minute call
           </Button>
-          <p className="text-[16px] text-muted">Start with a plan, {price(quoted.aiPlan)}</p>
         </PageTop>
         <div className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
           <Flow sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
         </div>
 
+        <section id="book" className={`${WRAP} ${GAP} scroll-mt-0`}>
+          <Head title="Pick a time" sub="15 minutes, then a fixed price" />
+          <div className="mt-10 overflow-hidden rounded-xl ring-1 ring-ink/10 lg:mt-14">
+            <Calendar />
+          </div>
+        </section>
+
         <section id="pricing" className={`${WRAP} ${GAP}`}>
-          <Head title="Start small, or go all in" sub={`Prices in ${currencyName[currency]}`} />
-          <ul className="mt-12 border-t border-ink/10 lg:mt-16">
-            {list.map((s) => (
-              <li key={s.title} className="grid items-center gap-x-8 gap-y-4 border-b border-ink/10 py-7 grid-cols-[1fr_auto] lg:grid-cols-[1.5fr_1fr_170px] lg:py-8">
-                <div className="max-lg:col-span-2">
-                  <h3 className="text-[24px] leading-8 tracking-[-0.01em]">{s.title}</h3>
-                  <p className="mt-1 text-[16px] leading-6 text-muted">{s.body}</p>
-                </div>
-                <p className="text-[24px] leading-8 tracking-[-0.01em] tabular-nums">
-                  {s.from && <span className="text-muted">From </span>}
-                  {price((s.once ?? s.monthly)!)}
-                  <span className="block text-[16px] tracking-normal text-muted">{s.once === undefined ? "A month" : s.monthly ? `Then ${price(s.monthly!)} a month` : "One time"}</span>
-                </p>
-                <OrderButton name={s.title} items={[s.title]} checkout={checkout} className="min-w-[104px] lg:w-full" />
-              </li>
-            ))}
-          </ul>
+          <Head title="Hand over one job" sub="Or a few" />
+          <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[1fr_440px] lg:gap-16">
+            <ul className="grid border-t border-ink/10 sm:grid-cols-2 sm:gap-x-8">
+              {automationJobs.map((j) => (
+                <li key={j.title} className="border-b border-ink/10 py-6 text-[20px] leading-7">
+                  {j.title}
+                  <span className="block text-[16px] leading-6 text-muted">{j.line}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="dark glint relative self-start rounded-xl bg-stone p-6 text-ink sm:p-8">
+              <h3 className="text-[24px] leading-8">AI automation</h3>
+              <p className="mt-6 text-[36px] leading-[45px] tracking-[-0.02em]">
+                <span className="text-muted">From</span> {price(quoted.automation)}
+              </p>
+              <p className="text-[16px] text-muted">A project, in {currencyName[currency]}</p>
+              <ul className="mt-8 space-y-3 text-[16px] leading-6">
+                {automationIncludes.map((x) => (
+                  <li key={x} className="flex gap-3">
+                    <Tick /> {x}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-8 text-[14px] leading-5 text-muted">{refunds.other} Paid tools are on your card, with no markup.</p>
+            </div>
+          </div>
         </section>
 
         <section className={`${WRAP} ${GAP}`}>
-          <Head title="Three steps" sub="Start with the plan" center />
+          <Head title="Three steps" sub="It starts with a call" center />
           <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
         </section>
 
@@ -93,7 +106,8 @@ export default async function AiPage() {
           </Reveal>
         </section>
 
-        <Close title="Get your time back" sub="Tell me what slows you down" call />
+        <Faq items={questions} />
+        <Close title="Need a website too?" sub="It takes two minutes" />
       </main>
       <Footer />
     </>

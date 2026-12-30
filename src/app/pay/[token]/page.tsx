@@ -46,7 +46,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               sub: payName(p),
               note: (
                 <>
-                  {p.part === "first" && <>The first half of {money(p.total, p.currency)}. The other half is due when it&apos;s completed. </>}
+                  {p.part === "first" && <>The first half of {money(p.total, p.currency)}{p.upfront ? <>, plus {money(p.upfront, p.currency)} for the 24-hour rush</> : null}. The other half is due when it&apos;s completed. </>}
                   {p.part === "second" && <>The second half of {money(p.total, p.currency)}, now it&apos;s completed. </>}
                   {p.part === "full" && <>One payment, in full. </>}
                   {monthly && <>{renews(p.amount, p.currency)} </>}

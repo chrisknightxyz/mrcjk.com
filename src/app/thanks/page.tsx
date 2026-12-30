@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Button } from "@/components/button";
-import { EmptyBasket } from "@/components/empty-basket";
+import { OrderDone } from "@/components/arrived";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 import { contact, site } from "@/content/site";
 import { CountOnce } from "@/components/stats";
 import { PageTop, WRAP } from "@/components/ui";
 import { overLimit, visitor } from "@/lib/limit";
+import { seal } from "@/lib/pay-link";
 import { money } from "@/lib/money";
 import { stripe } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
 
-type Order = { state: "paid" | "processing" | "unpaid" | "unknown"; total?: string; items?: string[]; second?: string };
+type Order = { state: "paid" | "processing" | "unpaid" | "unknown"; total?: string; items?: string[]; second?: string; brief?: string };
 
 // Asks Stripe about this order, so the page only says "paid" when it is.
 async function findOrder(id: unknown): Promise<Order> {
@@ -23,7 +24,12 @@ async function findOrder(id: unknown): Promise<Order> {
     const s = await stripe(`checkout/sessions/${id}?expand[]=line_items`);
     const total = money(s.amount_total ?? 0, String(s.currency ?? "usd"));
     const items = (s.line_items?.data ?? []).map((l: { description?: string }) => l.description ?? "").filter(Boolean);
-    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return { state: "paid", total, items, second: Number(s.metadata?.second) ? money(Number(s.metadata.second), String(s.currency ?? "usd")) : undefined };
+    if (s.payment_status === "paid" || s.payment_status === "no_payment_required") {
+      const second = Number(s.metadata?.second);
+      // A website's brief comes next, on its own private page.
+      const brief = s.metadata?.brief && process.env.STRIPE_WEBHOOK_SECRET ? `/brief/${seal({ kind: "brief", id, rush: s.metadata.brief === "rush" })}` : undefined;
+      return { state: "paid", total, items, second: second ? money(second, String(s.currency ?? "usd")) : undefined, brief };
+    }
     return { state: s.status === "complete" ? "processing" : "unpaid" };
   } catch (e) {
     console.error("Order lookup failed", e instanceof Error ? e.message : "");
@@ -45,22 +51,31 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   return (
     <>
       {order.state === "paid" && <CountOnce step="order_paid" />}
-      {good && <EmptyBasket order={String(id)} />}
+      {good && <OrderDone order={String(id)} />}
       <SiteHeader />
       <main className="pb-28 lg:pb-52">
-        <PageTop {...words[order.state]}>
-          <Button href={contact.calUrl} variant={good ? "primary" : "secondary"}>
+        <PageTop {...words[order.state]} {...(order.brief && { sub: "One step left: your brief" })}>
+          {order.brief ? (
+            <Button href={order.brief} arrow>
+              Fill in your brief
+            </Button>
+          ) : (
+            !good && <Button href="/services">Back to services</Button>
+          )}
+          <Button href={contact.calUrl} variant={good && !order.brief ? "primary" : "secondary"}>
             Book a call
           </Button>
-          <Button href={good ? "/" : "/services#services"} variant={good ? "secondary" : "primary"}>
-            {good ? "Back to the homepage" : "Back to services"}
-          </Button>
+          {good && !order.brief && (
+            <Button href="/" variant="secondary">
+              Back to the homepage
+            </Button>
+          )}
         </PageTop>
         <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>
           {order.state === "paid" ? (
           <>
             You paid {order.total}
-            {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. I&apos;ll email you to get started.{order.second && ` The other half, ${order.second}, is due when it's completed.`} Your invoice is in your{" "}
+            {order.items?.length ? ` for ${order.items.join(", ")}` : ""}. {order.brief ? "The brief takes about five minutes and tells me what to build." : "I'll email you to get started."}{order.second && ` The other half, ${order.second}, is due when it's completed.`} Your invoice is in your{" "}
             <a href="/login" className="text-ink underline underline-offset-4">
               account
             </a>
