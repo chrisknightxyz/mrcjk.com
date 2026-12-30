@@ -16,7 +16,7 @@ const embed = (link: string) => {
 // The Cal.com calendar itself, in the dialog below or straight on a page. It reports its height by
 // postMessage, so it fits with no blank bands. The calendar says hello once it's running. If it doesn't,
 // it's blocked or down: offer another way.
-export function Calendar({ link = contact.calUrl }: { link?: string }) {
+export function Calendar({ link = contact.calUrl, frame = "" }: { link?: string; frame?: string }) {
   const [src, setSrc] = useState<string | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -60,7 +60,7 @@ export function Calendar({ link = contact.calUrl }: { link?: string }) {
       )}
       {!loaded && !late && <p className="absolute inset-0 grid place-items-center text-[16px] text-muted">Loading the calendar…</p>}
       {src && (
-        <iframe src={src} loading="lazy" title="Book a call with Chris Knight" className="relative block w-full border-0" style={{ height: height ?? 600, opacity: loaded ? 1 : 0 }} onLoad={() => setLoaded(true)} allow="payment" />
+        <iframe src={src} loading="lazy" title="Book a call with Chris Knight" className={`relative block w-full border-0 ${frame}`} style={{ height: height ?? 600, opacity: loaded ? 1 : 0 }} onLoad={() => setLoaded(true)} allow="payment" />
       )}
     </div>
   );
