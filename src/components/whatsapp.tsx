@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 
-// Chat with Chris on WhatsApp, bottom right on every page. It steps aside while a main button or picture (`data-main`), or whatever the keyboard is on, is under it.
+// Chat with Chris on WhatsApp, bottom right on every page. It steps aside while a main button or picture (`data-main`), anything to press in the footer, or whatever the keyboard is on, is under it.
 // On a phone it also leaves on the way down the page, so it never covers what is being read, and returns on the way up.
 export function WhatsApp() {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -22,7 +22,7 @@ export function WhatsApp() {
       }
       setAside(
         away ||
-          [...document.querySelectorAll("main [data-main], :is(main, footer) :focus-visible")].some((el) => {
+          [...document.querySelectorAll("main [data-main], footer :is(a, button), :is(main, footer) :focus-visible")].some((el) => {
           const b = el.getBoundingClientRect();
           return b.width > 0 && b.right > me.left - 8 && b.left < me.right && b.bottom > me.top - 8 && b.top < me.bottom + 8;
         }),

@@ -68,7 +68,7 @@ export function SectorTabs() {
                   </div>
                   <Page src={slug(name)} alt={`Example website for ${s.biz} on a computer`} sizes="(min-width: 1280px) 780px, 80vw" ratio="aspect-[16/10]" />
                 </div>
-                <div className="mx-auto w-[262px] overflow-hidden rounded-[38px] bg-black p-[7px] shadow-[0_30px_70px_-10px_#000] ring-1 ring-white/25 sm:absolute sm:-bottom-6 sm:right-0 sm:w-[19%] sm:rounded-[28px] sm:p-[5px]">
+                <div data-main className="mx-auto w-[262px] overflow-hidden rounded-[38px] bg-black p-[7px] shadow-[0_30px_70px_-10px_#000] ring-1 ring-white/25 sm:absolute sm:-bottom-6 sm:right-0 sm:w-[19%] sm:rounded-[28px] sm:p-[5px]">
                   <div className="overflow-hidden rounded-[31px] sm:rounded-[23px]">
                     <Page src={`${slug(name)}-phone`} alt={`Example website for ${s.biz} on a phone`} sizes="262px" ratio="aspect-[390/844]" />
                   </div>

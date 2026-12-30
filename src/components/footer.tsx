@@ -1,5 +1,6 @@
 import { AskAi } from "@/components/ask-ai";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { WRAP } from "@/components/ui";
 import { Wordmark } from "@/components/wordmark";
 import { contact, mailto, projects, site, social } from "@/content/site";
 
@@ -42,7 +43,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-ink/10">
-      <div className="mx-auto w-[calc(100%-2.5rem)] max-w-[1280px]">
+      <div className={WRAP}>
         <div className="grid grid-cols-2 gap-10 pb-16 pt-20 lg:pt-[110px] md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Wordmark />

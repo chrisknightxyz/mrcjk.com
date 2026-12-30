@@ -103,7 +103,7 @@ export function Included() {
           </ul>
         </div>
         {/* The same five things, seen on three phones. */}
-        <div role="img" aria-label="Example: a salon, a hotel and a gym website on a phone" className="relative h-[300px] overflow-hidden lg:h-[440px]">
+        <div data-main role="img" aria-label="Example: a salon, a hotel and a gym website on a phone" className="relative h-[300px] overflow-hidden lg:h-[440px]">
           {phones.map(([name, place]) => (
             <div key={name} className={`dark absolute w-[28%] rounded-[24px] bg-black p-1 shadow-[-1px_-1px_0_rgb(255_255_255/0.4),0_30px_60px_-10px_#000] lg:rounded-[34px] lg:p-1.5 ${place}`}>
               <div className="aspect-[9/19] overflow-hidden rounded-[20px] lg:rounded-[28px]">

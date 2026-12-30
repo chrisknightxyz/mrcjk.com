@@ -8,7 +8,7 @@ const Edge = "border-l border-t border-white/40 shadow-[-1px_-1px_0_rgba(255,255
 
 export function Scene({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div role="img" aria-label={label} className={`dark relative overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_70%_0%,rgb(var(--surface)),rgb(var(--canvas))_60%)] text-ink ring-1 ring-inset ring-ink/5 ${className}`}>
+    <div data-main role="img" aria-label={label} className={`dark relative overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_70%_0%,rgb(var(--surface)),rgb(var(--canvas))_60%)] text-ink ring-1 ring-inset ring-ink/5 ${className}`}>
       <div aria-hidden="true" className="contents">
         {children}
       </div>

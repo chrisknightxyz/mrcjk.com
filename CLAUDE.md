@@ -36,7 +36,7 @@ The tokens are the source of truth: colors in `src/app/globals.css`, shadows and
 - Client logos open with "I've made work for the world's biggest brands. Now it's your turn." It means past work, never a current partnership.
 - Logos: `public/logos`, each brand's current mark, uncropped and in its own colors. They show what a service uses or covers.
 - Looping pictures: `moving.tsx` plays the Design, SEO and AEO cards while on screen, with a pause button. Each rests on a complete frame when paused, and cards stay solid, so no words show through. Pictures of websites come from `public/examples` through `example-shot.tsx`.
-- WhatsApp: `whatsapp.tsx`, bottom right on every page. It hides while a main button or picture (`data-main`) is under it, and on the way down a phone page.
+- WhatsApp: `whatsapp.tsx`, bottom right on every page. It hides while a main button or picture (`data-main`) or a footer link is under it, and on the way down a phone page.
 - Prices that change count to the new amount in 400ms (`count.tsx`), and the line just added lights up. `/services` shows the three main services as cards with a finished picture each (`service-cards.tsx`, `service-scenes.tsx`): real words, never empty shapes.
 - On a phone the order box comes straight after the choices. The brief shows its four required questions and folds the rest.
 - Footer: "Ask AI about Chris Knight" shows its question. Gemini's and Copilot's links can't carry one, so it is copied to paste.

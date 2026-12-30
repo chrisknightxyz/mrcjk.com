@@ -167,11 +167,11 @@ summary::-webkit-details-marker {
 
 /* The Design, SEO and AEO pictures (components/scenes.tsx). Paused until components/moving.tsx plays them. */
 @keyframes deal {
-  0% { opacity: 0; transform: translate3d(-80%, 104%, -90px); }
-  9%, 33% { opacity: 1; filter: brightness(0.45); transform: translate3d(-57%, 76%, -60px); }
-  42.3%, 66.4% { opacity: 1; filter: brightness(0.7); transform: translate3d(-30%, 38%, -30px); }
-  75.6%, 91% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translate3d(18%, -30%, 40px); }
+  0% { filter: brightness(0.45); transform: translate3d(-80%, 165%, -90px); }
+  9%, 24.3% { opacity: 1; filter: brightness(0.45); transform: translate3d(-57%, 76%, -60px); }
+  33.4%, 57.7% { opacity: 1; filter: brightness(0.7); transform: translate3d(-30%, 38%, -30px); }
+  66.8%, 91% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: translate3d(125%, -45%, 40px); }
 }
 @keyframes climb {
   0%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
