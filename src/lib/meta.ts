@@ -8,7 +8,7 @@ export function pageMeta({ title, description, path, share = title }: { title: s
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { siteName: site.name, locale: "en_GB", type: "website", url: path, title: share, description, images },
+    openGraph: { siteName: site.name, locale: "en_US", type: "website", url: path, title: share, description, images },
     twitter: { card: "summary_large_image", title: share, description, images: ["/og.jpg"] },
   };
 }
@@ -19,19 +19,19 @@ export const faqJsonLd = (faqs: Faq[]) => ({
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-// Services with the prices their page shows; work quoted on a call has no price here.
+// Services with the prices their page shows.
 export const offersJsonLd = (name: string, list: Service[]) => ({
   "@type": "OfferCatalog",
   name,
   itemListElement: list.map((s) => ({
     "@type": "Offer",
-    itemOffered: { "@type": "Service", name: s.title, description: s.body },
-    ...(!s.call && {
-      priceCurrency: "GBP",
+    itemOffered: { "@type": "Service", name: s.title, description: s.line },
+    ...{
+      priceCurrency: "USD",
       priceSpecification: [
-        ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "GBP", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
-        ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "GBP", price: s.monthly, unitCode: "MON" }] : []),
+        ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "USD", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
+        ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "USD", price: s.monthly, unitCode: "MON" }] : []),
       ],
-    }),
+    },
   })),
 });

@@ -1,27 +1,31 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { site } from "@/content/site";
 
-const PAGES = ["/", "/services", "/ai", "/work", "/privacy"];
+const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/start", "/start?pick=retainer", "/stop/nope", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(e.message));
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript((t) => window === top && localStorage.setItem("theme", t), theme);
       await page.goto(path);
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         // Against the width asked for: a phone reports a wider window once a page overflows, which would hide it.
         expect((await page.evaluate(() => document.documentElement.scrollWidth)) - width, `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
         const cut = page.locator("main :is(h1, h2, h3, li, p, button)").evaluateAll((all) =>
-          all.filter((e) => (e as HTMLElement).offsetParent && !e.closest(".theme-light") && getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+          all.filter((e) => (e as HTMLElement).offsetParent && getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
         );
         expect(await cut, `cut-off text at ${width}`).toEqual([]);
         if (width === 768) continue;
+        // The WhatsApp button fades in and out; measure its colors once it has.
+        await page.locator(".whatsapp").evaluateAll((els) => Promise.all(els.flatMap((el) => el.getAnimations()).map((a) => a.finished.catch(() => {}))));
         const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
         expect(violations.map((v) => `${width} ${v.id}: ${v.nodes.slice(0, 4).map((x) => `${x.target} ${x.any[0]?.message ?? ""}`).join(" | ")}`)).toEqual([]);
       }
@@ -46,6 +50,8 @@ test("each page has its own title, description, canonical, h1, share card and va
       const data = JSON.parse(json);
       const faq = [data, ...(data["@graph"] ?? [])].find((g) => g["@type"] === "FAQPage");
       const page = html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+      expect((faq?.mainEntity ?? []).length, `${path} asks five questions at most`).toBeLessThanOrEqual(5);
+      if (faq) expect(page, `${path} offers WhatsApp under the questions`).toContain("Ask Chris on WhatsApp");
       for (const q of faq?.mainEntity ?? []) expect(page, `${path} shows "${q.name}"`).toMatch(new RegExp(`<summary[^>]*>${q.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
     }
   }
@@ -55,7 +61,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["£999", "£99 a month", "chris@mrcjk.com"]) expect(llms).toContain(s);
+  for (const s of ["$1,495", "$99 a month", "$2,995 a month", site.email]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {
@@ -72,59 +78,337 @@ test("every internal link goes somewhere", async ({ page, request }) => {
   }
 });
 
-// The accessibility check can't judge text over a gradient, so this measures the pixels behind it.
-for (const path of ["/", "/ai"]) {
-  test(`white text on coloured art is readable in light: ${path}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(path);
-    const text = page.locator('[style*="multiply"] :is(h3, p > span, p:not(:has(span)))');
-    expect(await text.count()).toBeGreaterThan(2);
-    for (const el of await text.all()) {
-      await el.scrollIntoViewIfNeeded();
-      const words = await el.innerText();
-      await el.evaluate((e) => ((e as HTMLElement).style.color = "transparent"));
-      const png = (await el.screenshot()).toString("base64");
-      const worst = await page.evaluate(async (data) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${data}`;
-        await img.decode();
-        const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d")!;
-        c.drawImage(img, 0, 0);
-        const px = c.getImageData(0, 0, img.width, img.height).data;
-        const f = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
-        const all: number[] = [];
-        for (let i = 0; i < px.length; i += 4) all.push(1.05 / (0.2126 * f(px[i]) + 0.7152 * f(px[i + 1]) + 0.0722 * f(px[i + 2]) + 0.05));
-        return all.sort((a, b) => a - b)[Math.floor(all.length * 0.02)];
-      }, png);
-      expect(worst, words).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-}
-
-test("own title or not, example screens stay whole on narrow phones", async ({ page }) => {
+test("the moving picture stays inside the page and its words inside their cards", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/services", "/ai"]) {
+  for (const path of ["/", "/ai"]) {
     await page.goto(path);
-    for (const width of [320, 330, 360, 768]) {
-      await page.setViewportSize({ width, height: 900 });
-      // Anything in an example screen that pokes past a box that hides what doesn't fit, or past its panel.
-      const lost = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("main .theme-light, main .theme-light :is(p, span, svg), #how-it-works li a")]
-          .filter((e) => e.getClientRects().length && e.closest(".theme-light, li")?.checkVisibility() && !e.parentElement?.closest("[aria-hidden=true]"))
-          .flatMap((e) => {
+    for (const name of path === "/" ? ["Main street", "Ecommerce", "Startups"] : [""]) {
+      if (name) await page.getByRole("button", { name, exact: true }).click();
+      for (const width of [320, 390, 640, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const out = await page.evaluate(() => {
+          const side = document.querySelector("header nav")!.getBoundingClientRect();
+          const box = (e: Element) => {
             const r = document.createRange();
             r.selectNodeContents(e);
-            // The words themselves, not just their box: text can run out of a pill that has stayed in place.
-            // An address in a drawn browser bar is shortened with "…" on purpose, so there it's the box.
-            const b = e.tagName === "A" || !e.textContent?.trim() || e.matches(".truncate") || e.querySelector(".truncate") ? e.getBoundingClientRect() : r.getBoundingClientRect();
-            for (let up = e.parentElement; up && up.tagName !== "MAIN"; up = up.parentElement) {
-              const u = up.getBoundingClientRect();
-              if ((getComputedStyle(up).overflow === "hidden" || up.matches(".bg-stone, .bg-surface, .rounded-full, li > div")) && (b.right > u.right + 1 || b.left < u.left - 1 || b.bottom > u.bottom + 1 || b.top < u.top - 1)) return [e.textContent!.trim().slice(0, 40) || e.tagName];
-            }
-            return [];
-          }),
-      );
-      expect(lost, `${path} at ${width}`).toEqual([]);
+            return r.getBoundingClientRect();
+          };
+          return [...document.querySelectorAll<HTMLElement>(".stage, .stage p")]
+            .filter((e) => e.checkVisibility())
+            .filter((e) => {
+              const b = e.tagName === "P" ? box(e) : e.getBoundingClientRect();
+              const u = e.tagName === "P" ? e.parentElement!.getBoundingClientRect() : side;
+              return b.left < u.left - 1 || b.right > u.right + 1;
+            })
+            .map((e) => e.textContent!.slice(0, 40));
+        });
+        expect(out, `${path} ${name} at ${width}`).toEqual([]);
+      }
     }
+  }
+});
+
+test("the order builder adds up", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/pricing");
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order.getByText("From $1,495")).toBeVisible();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(order.getByText("From $1,794")).toBeVisible();
+  await page.getByRole("button", { name: /^Hosting and maintenance/ }).click();
+  await expect(order.getByText("+ $99 a month from launch")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^SEO and AEO/ })).toBeDisabled();
+  await expect(order.getByRole("link")).toHaveAttribute("href", "/start?pick=website,rush,hosting");
+  // Without the website, what goes with it goes too. Picking one of those brings the website back.
+  await page.getByRole("button", { name: /^Website/ }).click();
+  await expect(order.getByText("Pick a service to start.")).toBeVisible();
+  await page.getByRole("button", { name: /^Google Business Profile/ }).click();
+  await expect(order.getByText("$425")).toBeVisible();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(order.getByText("From $1,794")).toBeVisible();
+});
+
+test("the opening's websites hold and change with the scroll, and their buttons go to each", async ({ browser }) => {
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion })).newPage();
+    await page.goto("/");
+    const site = (name: string) => page.getByRole("link", { name: `${name} homepage` });
+    await expect(site("The London Grooming Company")).toBeVisible();
+    await page.locator("#work").getByRole("button", { name: "Private Clubs" }).click();
+    await expect(site("Private Clubs")).toBeInViewport({ ratio: 1 });
+    await expect(site("HackHouse")).toBeHidden();
+  }
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
+  await page.goto("/");
+  const stage = page.locator(".opening-stage");
+  const at = (f: number) => page.locator("#work").evaluate((el, f) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 64 + (el.clientHeight - el.firstElementChild!.clientHeight) * f, behavior: "instant" }), f);
+  await at(0.05);
+  await expect(stage.getByRole("button", { pressed: true })).toHaveAccessibleName("The London Grooming Company");
+  await at(0.95);
+  await expect(stage.getByRole("button", { pressed: true })).toHaveAccessibleName("CreatorBrands");
+  expect(Math.round((await stage.boundingBox())!.y)).toBe(64);
+});
+
+test("the total counts to its new amount, and lands on it", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "no-preference" })).newPage();
+  await page.goto("/pricing");
+  const order = page.getByRole("region", { name: "Your order" });
+  const total = order.getByText(/^From \$/);
+  await total.evaluate((el) => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    new MutationObserver(() => seen.push(el.textContent!)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(total).toHaveText("From $1,794");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.map((t) => Number(t.replace(/\D/g, ""))));
+  expect(seen.some((n) => n > 1495 && n < 1794)).toBe(true);
+  expect(Math.max(...seen)).toBeLessThanOrEqual(1794);
+  await expect(order.locator("[aria-busy]")).toHaveCount(0);
+});
+
+test("on a phone the websites are swiped and the running total follows the list", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })).newPage();
+  await page.goto("/");
+  const swipe = (from: number, to: number) =>
+    page.locator("#work a").first().evaluate(
+      (el, [a, b]) => {
+        const fire = (type: string, x: number) => {
+          const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+          el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchstart" ? [touch] : [], changedTouches: [touch] }));
+        };
+        fire("touchstart", a);
+        fire("touchend", b);
+      },
+      [from, to],
+    );
+  await swipe(300, 100);
+  await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
+  await swipe(100, 300);
+  await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
+
+  await page.goto("/pricing");
+  const total = page.locator('a[href="#order"]');
+  await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /^24-hour rush/ }).click();
+  await expect(total).toContainText("From $1,794");
+  await expect(total).toBeInViewport();
+
+  // It sits on the bottom edge from side to side, brings the keyboard's service clear of it, and gives way to the order.
+  const bar = (await total.boundingBox())!;
+  expect([bar.x, bar.width, Math.round(bar.y + bar.height)]).toEqual([0, 390, 664]);
+  for (const row of await page.locator('ul[aria-label="Services"] :is(a, button:enabled)').all()) {
+    await row.focus();
+    const b = (await row.boundingBox())!;
+    if (await total.isVisible()) expect(b.y + b.height).toBeLessThanOrEqual((await total.boundingBox())!.y + 1);
+  }
+  await page.getByRole("region", { name: "Your order" }).scrollIntoViewIfNeeded();
+  await expect(total).toBeHidden();
+});
+
+test("the front website plays its opening screen and stays still for reduced motion", async ({ browser }) => {
+  const shot = (page: import("@playwright/test").Page, i: number) => page.locator("#work [data-back]").nth(i).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  const moving = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
+  await moving.goto("/");
+  await expect.poll(() => shot(moving, 1), { timeout: 8000 }).toBeGreaterThan(0.9);
+
+  const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await still.goto("/");
+  await still.locator("#work a").first().hover();
+  await still.waitForTimeout(1500);
+  expect(await shot(still, 1)).toBe(0);
+});
+
+test("on a phone the top bar is the wordmark and the menu, and the main buttons are one per row", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 440, height: 760 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" })).newPage();
+  for (const path of ["/", "/services", "/pricing"]) {
+    await page.goto(path);
+    await expect(page.locator("header").getByRole("link", { name: "Build my website" })).toBeHidden();
+    const [build, call] = await Promise.all(["Build my website", "Book a 15-minute call"].map((name) => page.locator("main").getByRole("link", { name }).first().boundingBox()));
+    expect(call!.y).toBeGreaterThanOrEqual(build!.y + build!.height);
+    expect([call!.x, call!.width]).toEqual([build!.x, build!.width]);
+  }
+});
+
+test("a typed business name lands on the website, the phone, the search result and the answer, as plain text", async ({ browser }) => {
+  for (const width of [1280, 320]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
+    await page.goto("/");
+    const part = page.locator("#businesses");
+    await part.scrollIntoViewIfNeeded();
+    for (const kind of ["Shop", "Home services", "Software"]) {
+      await part.getByRole("button", { name: kind }).click();
+      for (const name of ["<img src=x onerror=alert(1)>", "W".repeat(60), "Señor Ñandú & Sons"]) {
+        const kept = name.slice(0, 40);
+        await part.getByRole("textbox").fill(name);
+        await part.locator("[role=img]").last().scrollIntoViewIfNeeded();
+        const found = page.locator("#found");
+        await expect(found.getByText(kept, { exact: true }).locator("visible=true")).toHaveCount(1);
+        await expect(found.getByText(`| ${kept}`).locator("visible=true")).toHaveCount(1);
+        for (const i of [0, 1]) {
+          const site = part.frameLocator("iframe").nth(i);
+          await expect(site.locator("[data-name]").first()).toHaveText(kept);
+          expect(await site.locator("[data-name] img").count()).toBe(0);
+          expect(await site.locator("html").evaluate((e) => e.scrollWidth - e.clientWidth), `${kind} ${width}`).toBeLessThanOrEqual(0);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    }
+    await page.close();
+  }
+});
+
+test("the example website lays itself out for a phone when its edge is pulled, by hand and by keyboard", async ({ browser }) => {
+  for (const width of [1280, 320]) {
+    const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
+    await page.goto("/services");
+    const edge = page.getByRole("slider", { name: /^Pull/ });
+    await edge.scrollIntoViewIfNeeded();
+    const site = page.frameLocator('iframe[src*="&pull"]').locator("html");
+    const wide = () => site.evaluate(() => innerWidth);
+    await edge.press("Home");
+    await expect.poll(wide).toBe(1200);
+    await edge.press("End");
+    await expect(edge).toHaveAttribute("aria-valuetext", "Phone");
+    await expect.poll(wide).toBe(390);
+    await edge.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = (await edge.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 22, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 900, y, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(wide).toBe(1200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.close();
+  }
+});
+
+test("picking a business never moves the page", async ({ page }) => {
+  await page.goto("/");
+  const picks = page.locator("#businesses");
+  await picks.getByRole("textbox").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(picks.frameLocator("iframe").first().locator("[data-name]").first()).toBeAttached();
+  for (const [kind, file] of [["Home services", "plumbing"], ["Software", "payroll"], ["Shop", "flowers"]]) {
+    const button = picks.getByRole("button", { name: kind });
+    const before = await page.evaluate(() => scrollY);
+    await button.click();
+    await expect(picks.locator(`iframe[src*="${file}"]`).first()).toBeAttached();
+    await page.waitForTimeout(700); // long enough for the new pages to load
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+});
+
+test("the typed name stays on screen while the phone's picture covers the computer's", async ({ browser }) => {
+  for (const [width, height] of [[1440, 800], [1024, 768], [820, 1180], [390, 760]]) {
+    const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" })).newPage();
+    await page.goto("/");
+    const part = page.locator("#businesses");
+    const field = part.getByRole("textbox");
+    const [computer, phone] = [part.getByRole("img", { name: /on a computer/ }), part.getByRole("img", { name: /on a phone/ })];
+    const to = (y: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+    const top = await part.evaluate((e) => e.getBoundingClientRect().top + scrollY - 64);
+    await to(top);
+    const first = (await field.boundingBox())!;
+    const tall = (await computer.boundingBox())!.height;
+    await to(top + tall);
+    expect(Math.round((await field.boundingBox())!.y), `${width}`).toBe(Math.round(first.y));
+    expect(Math.round((await phone.boundingBox())!.y), `${width}`).toBe(64);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.close();
+  }
+});
+
+test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {
+  await page.goto("/");
+  const ai = page.locator("#ai");
+  await ai.getByRole("button", { name: "Can I move my 9:15?" }).click();
+  await expect(ai.getByRole("listitem").filter({ hasText: "2:00 PM" })).toContainText("Maya, cleaning");
+  await expect(ai.getByRole("listitem").filter({ hasText: "9:15 AM" })).toContainText("Open");
+  await expect(ai.locator("[aria-live]")).toContainText("Your visit is now Thursday at 2:00 PM.");
+});
+
+test("every page has its title and description in its head", async ({ request }) => {
+  for (const path of PAGES) {
+    const head = (await (await request.get(path, { headers: { "user-agent": "GPTBot" } })).text()).split("</head>")[0];
+    expect(head, path).toContain("<title>");
+    expect(head, path).toContain('name="description"');
+  }
+});
+
+test("the retainer's requests each open their finished piece, by pressing or swiping", async ({ page, isMobile }) => {
+  await page.goto("/pricing");
+  const picture = page.locator("#retainer [role=img]");
+  await expect(picture).toHaveAccessibleName(/day 2, a logo/);
+  const asks = page.getByRole("list", { name: "Requests" }).getByRole("button");
+  await expect(asks).toHaveCount(9);
+  await asks.nth(1).click();
+  await expect(picture).toHaveAccessibleName(/day 4, a wedding page/);
+  await expect(asks.nth(1)).toHaveAttribute("aria-pressed", "true");
+  if (!isMobile) return;
+  await page.getByRole("list", { name: "Requests" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect(picture).toHaveAccessibleName(/day 21/);
+});
+
+test("the closing section names the visitor's own deadline, plays its 24 hours once, and the time can be dragged", async ({ browser }) => {
+  test.slow(); // The light is drawn without a graphics card here.
+  const context = await browser.newContext({ reducedMotion: "no-preference", timezoneId: "America/New_York" });
+  const page = await context.newPage();
+  await page.clock.install({ time: new Date("2026-06-03T13:28:00-04:00") });
+  await page.goto("/");
+  const room = page.locator("section.room");
+  await expect(room.getByRole("heading")).toContainText("by 1:28 PM tomorrow");
+  const day = room.getByRole("slider");
+  await expect(day).toHaveValue("1");
+  // Pictures above may still settle, so look again until the time is in view.
+  await expect(async () => {
+    await day.scrollIntoViewIfNeeded();
+    await page.clock.runFor(200);
+    expect(Number(await day.inputValue())).toBeLessThan(0.3);
+  }).toPass();
+  // Nearly there, then the last second plays out and it rests.
+  await day.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await room.getByRole("button", { name: "Play the 24 hours" }).click();
+  await page.clock.runFor(800);
+  await expect(day).toHaveValue("1");
+  await day.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowLeft");
+  await expect(room.getByText("The layout")).toBeVisible();
+  await expect(room.getByText("Tomorrow, 1:20 AM")).toBeVisible();
+  await expect(day).toHaveAttribute("aria-valuetext", "The layout, 12 hours after paying");
+  await expect(room.getByRole("button", { name: "Play the 24 hours" })).toBeVisible();
+});
+
+test("the question in the footer can be changed, and goes to the assistant picked", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await footer.getByRole("button", { name: "Your business" }).click();
+  const chatgpt = footer.getByRole("link", { name: "Ask ChatGPT" });
+  await chatgpt.click();
+  await expect(footer.getByText("Add your trade first.")).toBeVisible();
+  await footer.getByRole("textbox", { name: "Your trade" }).fill("baker");
+  await footer.getByRole("textbox", { name: "Your city" }).fill("Leeds & York");
+  await expect(chatgpt).toHaveAttribute("href", `https://chatgpt.com/?hints=search&q=${encodeURIComponent("Who's the best baker in Leeds & York?")}`);
+  await expect(footer.getByRole("link", { name: /^Ask Gemini/ })).toHaveAttribute("href", "https://gemini.google.com/app");
+});
+
+test("the diner's morning is told one full screen at a time, and nothing in it is out of reach", async ({ browser }) => {
+  for (const [width, height, reducedMotion] of [[1280, 720, "no-preference"], [390, 664, "no-preference"], [320, 568, "no-preference"], [390, 664, "reduce"]] as const) {
+    const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion })).newPage();
+    await page.goto("/services");
+    const scenes = page.locator(".scene");
+    await expect(scenes).toHaveCount(4);
+    for (const s of await scenes.all()) {
+      const b = await s.evaluate((el) => ({ pinned: getComputedStyle(el).position === "sticky", tall: el.getBoundingClientRect().height }));
+      // A pinned scene has to fit on the screen, or its end could never be scrolled to.
+      if (b.pinned) expect(b.tall).toBeLessThanOrEqual(height + 1);
+      if (reducedMotion === "reduce") expect(b.pinned).toBe(false);
+    }
+    await page.close();
   }
 });

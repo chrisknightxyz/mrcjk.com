@@ -1,0 +1,54 @@
+/* Put your name on it (components/name-it.tsx): two pictures that each fill the section. The words stay under the top bar, the phone's
+   picture slides up over the computer's. On a very short window nothing sticks, so nothing is out of reach. */
+.name-it { --tall: min(max(100svh - 64px, 600px), 100vw / 1.7); display: flow-root; position: relative; }
+.name-words, .name-first, .name-second { height: var(--tall); }
+.name-words { position: sticky; top: 64px; z-index: 3; pointer-events: none; }
+.name-first { position: sticky; top: 64px; margin-top: calc(var(--tall) * -1); }
+.name-second { position: sticky; top: 64px; z-index: 2; border-radius: 28px 28px 0 0; overflow: clip; }
+/* The phone rests a while before the next section comes up. */
+.name-hold { height: calc(var(--lip) + 22svh); }
+@media (max-width: 1023px), (max-aspect-ratio: 5/4) { .name-it { --tall: max(100svh - 64px, 600px, 122vw); } }
+@media (max-height: 639px) { .name-words, .name-first, .name-second { position: relative; top: 0; } .name-hold { height: var(--lip); } }
+
+.name-shot { position: relative; height: 100%; overflow: clip; container-type: size; }
+/* A picture covers the section. What it can spare is cut from the left of a wide one and the top and bottom of a tall one. */
+.name-w, .name-t { position: absolute; --w: max(100cqw, 100cqh * var(--r)); width: var(--w); height: calc(var(--w) / var(--r)); }
+.name-w { display: none; right: 0; top: calc((100cqh - var(--w) / var(--r)) * 0.5); }
+.name-t { left: calc((100cqw - var(--w)) * 0.5); top: calc((100cqh - var(--w) / var(--r)) * var(--from-top, 0.62)); }
+@media (min-width: 640px) { .name-second { --from-top: 0.85; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) { .name-w { display: block; } .name-t { display: none; } }
+
+/* Coming in, the picture settles from a little closer. It moves only with the scroll. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  }
+}
+@keyframes settle { from { transform: scale(1.14); } }
+
+/* The headline takes two lines on the smallest phones, so the picture starts lower. */
+@media (max-width: 359px) { .name-it { --tall: max(100svh - 64px, 680px); } }
+
+/* The wall goes out of focus behind the words, so its tiles never run through a letter. */
+.name-words::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 270px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 78%, transparent);
+  mask: linear-gradient(#000 78%, transparent);
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .name-words::before {
+    right: auto;
+    width: 36%;
+    height: 62%;
+    -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(#000 80%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(#000 80%, transparent);
+    mask-composite: intersect;
+  }
+}

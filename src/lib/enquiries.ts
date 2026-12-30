@@ -1,64 +1,51 @@
-import { questions, services as catalogue, site } from "@/content/site";
-import { basketLines, findBundle, gbp, onceFrom } from "@/lib/basket";
-import { isEmail } from "@/lib/is-email";
+import { site, type ServiceId } from "@/content/site";
+import { find, lines, tidy, totals } from "@/lib/basket";
+import { clean, uuid } from "@/lib/clean";
+import { CURRENCY, currencyName, price } from "@/lib/currency";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
+import { isEmail } from "@/lib/is-email";
+import { mailbox } from "@/lib/leads";
 import { code, overLimit, overToday } from "@/lib/limit";
+import { linksOn, seal, type Quote } from "@/lib/pay-link";
+import { sourceLine } from "@/lib/source";
 import { redis, together, tryAgain } from "@/lib/store";
 
-// An enquiry is saved first, then emailed to Chris. If the email fails it stays on the "untold" list and
-// /api/cron/enquiries sends it again. The visitor is only told "thanks" once it's saved or emailed.
+// An order sent while online payment is off is a request. It's saved first, then emailed to Chris. If the email
+// fails it stays on the "untold" list and /api/cron/enquiries sends it again. The visitor is only told "thanks"
+// once it's saved or emailed.
 
 export type Enquiry = {
   id: string;
   at: string;
-  draft: boolean;
   name: string;
   email: string;
-  phone: string;
-  website: string;
   business: string;
-  town: string;
-  services: string[];
-  bundle: string | null;
-  notes: Row[];
+  picks: ServiceId[];
+  selfHost: boolean; // Said they'd host it themselves.
+  source: string;
 };
 
 const YEAR = 365 * 24 * 60 * 60;
 const UNTOLD = "enquiries:untold";
 const key = (id: string) => `enquiry:${id}`;
 
-const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, max) : "");
-// Only what the form offers, so nobody can add rows of their own to Chris's email.
-const LABELS = questions.map((q) => q.label);
-const OFFERED = new Set([...catalogue.map((s) => s.title), ...questions.flatMap((q) => q.options)]);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export type Field = "business" | "town" | "name" | "email";
+export type Field = "business" | "name" | "email" | "picks";
 
 export function readEnquiry(body: Record<string, unknown>): { enquiry: Enquiry } | { field: Field } {
+  const picks = tidy(body.picks);
   const enquiry: Enquiry = {
-    id: typeof body.id === "string" && UUID.test(body.id) ? body.id.toLowerCase() : crypto.randomUUID(),
+    id: uuid(body.id) ?? crypto.randomUUID(),
     at: new Date().toISOString(),
-    draft: body.draft === true,
     name: clean(body.name, 100),
     email: clean(body.email, 200),
-    phone: clean(body.phone, 40),
-    website: clean(body.website, 200),
     business: clean(body.business, 120),
-    town: clean(body.town, 80),
-    services: Array.isArray(body.services) ? body.services.map((s) => clean(s, 80)).filter((s) => OFFERED.has(s)).slice(0, 30) : [],
-    bundle: typeof body.bundle === "string" ? (findBundle(body.bundle)?.id ?? null) : null,
-    notes: Array.isArray(body.notes)
-      ? body.notes
-          .filter((n): n is [unknown, unknown] => Array.isArray(n) && n.length === 2)
-          .slice(0, 10)
-          .map(([k, v]) => [clean(k, 40), clean(v, 200)] as Row)
-          .filter(([k, v]) => LABELS.includes(k) && v)
-      : [],
+    picks,
+    selfHost: body.selfHost === true && !picks.includes("hosting"),
+    source: sourceLine(body.source),
   };
-  if (!enquiry.business) return { field: "business" };
-  if (enquiry.draft && !enquiry.town) return { field: "town" };
+  if (!picks.length) return { field: "picks" };
   if (!enquiry.name) return { field: "name" };
+  if (!enquiry.business) return { field: "business" };
   if (!isEmail(enquiry.email)) return { field: "email" };
   return { enquiry };
 }
@@ -77,24 +64,40 @@ export const isSaved = async (id: string) => !!(await redis<number>("EXISTS", ke
 export const markTold = (id: string) => redis("SREM", UNTOLD, id);
 export const untoldCount = () => redis<number>("SCARD", UNTOLD);
 
+const isWebsite = (e: Enquiry) => e.picks.includes("website");
+
+// What they asked for and its listed price, to start their payment links from.
+function quoteFor(e: Enquiry): Quote {
+  const all = lines(e.picks);
+  const cents = (some: typeof all) => some.reduce((n, l) => n + l.amount, 0) * 100;
+  const once = all.filter((l) => !l.monthly);
+  return {
+    kind: "quote",
+    id: e.id,
+    business: e.business,
+    currency: CURRENCY,
+    what: all.filter((l) => l.id !== "rush" && l.id !== "hosting").map((l) => l.name).join(", ").slice(0, 120),
+    once: cents(once.filter((l) => l.id !== "rush")),
+    monthly: cents(all.filter((l) => l.monthly)),
+    halves: isWebsite(e),
+    ...(e.picks.includes("rush") && { upfront: cents(all.filter((l) => l.id === "rush")) }),
+  };
+}
+
 export function ownerRows(e: Enquiry): Row[] {
-  const known = e.services.filter((t) => catalogue.some((s) => s.title === t));
-  const lines = basketLines(known, e.bundle);
-  const once = lines.filter((l) => !l.monthly).reduce((n, l) => n + l.amount, 0);
-  const monthly = lines.filter((l) => l.monthly).reduce((n, l) => n + l.amount, 0);
+  const t = totals(e.picks);
+  const parts = [`${price(t.today)} to start${t.monthly ? ", then every month" : ""}`, t.later && `${price(t.later)} when completed`, t.atLaunch && `${price(t.atLaunch)} a month from launch`];
   return [
     ["Business", e.business],
-    ["Town", e.town || "-"],
     ["Name", e.name],
     ["Email", e.email],
-    ["Phone", e.phone || "-"],
-    ["Website", e.website || "-"],
-    ...(e.bundle ? ([["Bundle", findBundle(e.bundle)!.name]] as Row[]) : []),
-    ["Wants", e.services.join(", ") || "-"],
-    ...(lines.length ? ([["Basket", [once ? `${onceFrom(lines) ? "from " : ""}${gbp(once)} one-off` : "", monthly ? `${gbp(monthly)} a month` : ""].filter(Boolean).join(", ")]] as Row[]) : []),
-    ...e.notes,
+    ["Wants", e.picks.map((p) => find(p).title).join(", ")],
+    ["Price", `${parts.filter(Boolean).join(", ")} (${currencyName[CURRENCY]})`],
+    ...(isWebsite(e) ? ([["Hosting", e.picks.includes("hosting") ? "Yes, by you" : e.selfHost ? "They'll host it themselves" : "Not said"]] as Row[]) : []),
+    ...(e.source ? ([["Came from", e.source]] as Row[]) : []),
     ["Sent", new Date(e.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })],
-    ["Promised", e.draft ? "Homepage draft within 24 hours of the time above" : "A reply with the price and next step"],
+    ...(linksOn() ? ([["Get paid", `Make their payment links: ${site.url}/quote/${seal(quoteFor(e))}`]] as Row[]) : []),
+    ["Promised", `A link to pay${isWebsite(e) ? " the first half, then a homepage draft within 24 hours of paying" : ""}${e.picks.includes("rush") ? ", and a first version of every page within 24 hours of paying and finishing the brief" : ""}`],
   ];
 }
 
@@ -104,18 +107,11 @@ export const tellOwner = (e: Enquiry) => {
     id: `enquiry-${e.id}`,
     to: site.email,
     replyTo: e.email,
-    subject: e.draft ? `Website request: ${e.business}` : `New request: ${e.business}`,
+    subject: `${isWebsite(e) ? "Website request" : "New request"}: ${e.business}`,
     text: rowsText(rows),
     html: rowsHtml(rows),
   });
 };
-
-// The same inbox however it's written: sam+anything@ is sam@, and Gmail ignores dots.
-function mailbox(email: string) {
-  const [name, domain] = email.toLowerCase().split("@");
-  const base = name.split("+")[0];
-  return `${/^(gmail|googlemail)\.com$/.test(domain) ? base.replaceAll(".", "") : base}@${domain}`;
-}
 
 // The visitor's own copy. It repeats nothing they typed, so the form can't be used to send someone
 // else a message, and each address and the site as a whole have a daily cap.
@@ -124,9 +120,9 @@ export async function tellVisitor(e: Enquiry) {
   if (await overLimit(`confirm:${code(mailbox(e.email))}`, 2, day)) return false;
   // Kept low so these can't use up the email plan's daily allowance, which Chris's own emails need.
   if (await overToday("confirm:all", 30)) return false;
-  const next = e.draft
-    ? "I'll design your homepage and send you the draft within 24 hours. You pay once you've approved it."
-    : "I'll email you with the price and the next step. There's nothing to pay until we've agreed it.";
+  const next = isWebsite(e)
+    ? "I'll email you a link to pay the first half. Your homepage draft follows within 24 hours of paying, and the second half is due when the site is completed."
+    : "I'll email you a link to pay, and we start from there. There's nothing to pay until then.";
   return sendEmail({
     id: `confirm-${e.id}`,
     to: e.email,

@@ -14,18 +14,20 @@ html {
   html:has([data-bar="on"]) body {
     padding-bottom: 120px;
   }
+  html:has([data-bar="on"]) .whatsapp {
+    bottom: 128px;
+  }
 }
 
 /* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
-:root,
-.theme-light {
-  --ink: 0 0 0;
-  --body: 78 78 78;
-  --muted: 107 101 94;
-  --surface: 245 245 245;
-  --stone: 245 242 239;
+:root {
+  --ink: 10 10 10;
+  --body: 74 74 74;
+  --muted: 107 107 107;
+  --surface: 242 242 242;
+  --stone: 245 245 245;
   --line: 229 229 229;
-  --canvas: 253 252 252;
+  --canvas: 255 255 255;
   --card: 255 255 255;
   --danger: 180 35 24;
 }
@@ -34,19 +36,43 @@ html {
 }
 .dark {
   color-scheme: dark;
-  --ink: 242 240 237;
-  --body: 186 181 174;
-  --muted: 156 150 142;
-  --surface: 20 19 18;
-  --stone: 34 31 28;
-  --line: 58 55 51;
+  --ink: 255 255 255;
+  --body: 190 190 190;
+  --muted: 140 140 140;
+  --surface: 33 33 33;
+  --stone: 18 18 18;
+  --line: 48 48 48;
   --canvas: 10 10 10;
-  --card: 26 25 24;
+  --card: 24 24 24;
   --danger: 255 140 128;
 }
-/* Product scenes stay light in both modes, like real screens. */
-.theme-light {
-  color: rgb(var(--ink));
+/* A light floor (components/floor.tsx), in either mode: the light colors, on soft grey so white cards stand on it. */
+.paper {
+  color-scheme: light;
+  --ink: 10 10 10;
+  --body: 74 74 74;
+  --muted: 100 100 100;
+  --surface: 232 232 234;
+  --stone: 255 255 255;
+  --line: 214 214 218;
+  --canvas: 245 245 247;
+  --card: 255 255 255;
+  --danger: 180 35 24;
+}
+/* The blue sky at the top of /ai: navy ink on it. */
+.paper.sky { --ink: 6 33 58; --muted: 14 58 92; --surface: 255 255 255; }
+/* A dark panel standing on a light floor keeps its own colors. */
+.paper .dark {
+  color-scheme: dark;
+  --ink: 255 255 255;
+  --body: 190 190 190;
+  --muted: 140 140 140;
+  --surface: 33 33 33;
+  --stone: 18 18 18;
+  --line: 48 48 48;
+  --canvas: 10 10 10;
+  --card: 24 24 24;
+  --danger: 255 140 128;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -70,91 +96,317 @@ summary::-webkit-details-marker {
 
 /* Motion. Everything below is switched off for prefers-reduced-motion. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: none; }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(6%, -8%) scale(1.08); }
-  66% { transform: translate(-6%, 6%) scale(0.95); }
-}
-@keyframes orb {
-  to { transform: rotate(360deg); }
-}
-@keyframes progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
 }
 @keyframes draw {
   to { stroke-dashoffset: 0; }
 }
 
-/* Entrances follow theprivateclubs.com: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
-.progress { animation: progress linear forwards; }
-.marquee { animation: marquee 60s linear infinite; }
-.marquee:hover { animation-play-state: paused; }
+/* Entrances: a 12px rise over 0.5s on a soft out ease, staggered 120ms. */
 .rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.float { animation: float 6s ease-in-out infinite; }
-.drift-slow { animation: drift 30s ease-in-out infinite; }
-/* Gradient orb on the WhatsApp button, after the benchmark's voice-chat orb. */
-.orb {
-  background: conic-gradient(from 0deg, #6f8fe0, #8ec5e8, #aae6c8, #f3c27a, #f39a4c, #b98bb0, #6f8fe0);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset -4px -6px 10px rgba(0, 0, 0, 0.15);
-  animation: orb 8s linear infinite;
-}
 
 /* Scroll reveal: <Reveal> sets data-shown once the element enters the viewport. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(32px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--delay, 0ms);
 }
 .js [data-reveal][data-shown] {
   opacity: 1;
   transform: none;
 }
-/* A timeline badge settles in just after its step. */
-.js [data-reveal] .pop {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, color 0.3s;
-  transition-delay: calc(var(--delay, 0ms) + 120ms), calc(var(--delay, 0ms) + 120ms), 0ms, 0ms;
-}
-.js [data-reveal][data-shown] .pop {
-  opacity: 1;
-  transform: none;
-}
-
 /* Line illustrations draw in when their card is revealed. */
-.draw path, .draw circle, .draw rect, .draw line, .draw polyline {
+.draw :is(path, circle, rect):not(.still) {
   /* Just over the full length of 1, so shapes close with no gap. */
   stroke-dasharray: 1.1;
   stroke-dashoffset: 1.1;
 }
-[data-shown] .draw path, [data-shown] .draw circle, [data-shown] .draw rect, [data-shown] .draw line, [data-shown] .draw polyline {
-  animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  animation-delay: calc(var(--delay, 0ms) + 200ms);
+[data-shown] .draw :is(path, circle, rect):not(.still) {
+  animation: draw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + 200ms + var(--nth, 0) * 90ms) forwards;
 }
+.draw :nth-child(2) { --nth: 1; }
+.draw :nth-child(3) { --nth: 2; }
+.draw :nth-child(4) { --nth: 3; }
+.draw :nth-child(5) { --nth: 4; }
+.draw :nth-child(n + 6) { --nth: 5; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .float, .drift-slow, .orb, .marquee { animation: none; }
-  .js [data-reveal], .js [data-reveal] .pop { opacity: 1; transform: none; transition: none; }
-  .draw path, .draw circle, .draw rect, .draw line, .draw polyline { stroke-dashoffset: 0; animation: none !important; }
+  .rise { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .draw :is(path, circle, rect):not(.still) { stroke-dashoffset: 0; animation: none !important; }
+}
+
+/* The line of an order that was just added lights up, then settles. */
+@keyframes lit {
+  from { background: rgb(var(--ink) / 0.14); box-shadow: 0 0 0 6px rgb(var(--ink) / 0.14); }
+}
+.lit { border-radius: 2px; animation: lit 0.7s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .lit { animation: none; }
+}
+
+/* The moving picture (components/flow.tsx): lines draw, a pulse runs along each. */
+@keyframes pulse-along {
+  0% { stroke-dashoffset: 0.06; opacity: 0; }
+  8%, 42% { opacity: 1; }
+  50%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes glint {
+  to { --glint: 360deg; }
+}
+@property --glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.flow-line { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: draw 1s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.flow-pulse { stroke-dasharray: 0.06 2; stroke-dashoffset: 0.06; opacity: 0; animation: pulse-along 4.4s ease-in-out infinite; }
+.flow-settled .flow-line { stroke-dashoffset: 0; animation: none; }
+.flow-settled .flow-settled .rise { animation: none; }
+.flow-paused .flow-pulse { animation: none; }
+.flow-paused .glint::after { animation-play-state: paused; }
+/* A rule that draws itself from the left once it's in view. */
+.js [data-reveal] .grow-x { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1) 200ms; }
+.js [data-reveal][data-shown] .grow-x { transform: none; }
+/* A soft light that travels round a panel's edge. */
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--glint), rgb(255 255 255 / 0.12) 0 70%, rgb(255 255 255 / 0.75) 85%, rgb(255 255 255 / 0.12));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: glint 16s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-line { stroke-dashoffset: 0; animation: none; }
+  .flow-pulse,   .fill-in, .glint::after { animation: none; }
+  .js [data-reveal] .grow-x { transform: none; transition: none; }
+}
+
+/* The Design, SEO and AEO pictures (components/scenes.tsx). Paused until components/moving.tsx plays them. */
+@keyframes deal {
+  0% { filter: brightness(0.45); transform: translate3d(-80%, 165%, -90px); }
+  9%, 24.3% { opacity: 1; filter: brightness(0.45); transform: translate3d(-57%, 76%, -60px); }
+  33.4%, 57.7% { opacity: 1; filter: brightness(0.7); transform: translate3d(-30%, 38%, -30px); }
+  66.8%, 91% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: translate3d(125%, -45%, 40px); }
+}
+@keyframes climb {
+  0%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
+  22%, 30% { transform: translate3d(0, -26cqh, -92px); }
+  38%, 46% { transform: translate3d(0, -13cqh, -46px); }
+  54%, 92% { opacity: 1; transform: none; }
+  96% { opacity: 0; transform: translate3d(0, 24cqh, 40px); }
+  96.1% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
+}
+/* The others stay solid and never fade, so nothing shows through; at the end they step forward again. */
+@keyframes slip-3 {
+  0%, 14%, 100% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+  22%, 92% { filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
+}
+@keyframes slip-2 {
+  0%, 30%, 100% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+  38%, 92% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
+}
+@keyframes slip-1 {
+  0%, 46%, 100% { filter: brightness(1); transform: none; }
+  54%, 92% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
+}
+@keyframes ask {
+  0% { opacity: 0; transform: translateY(10px); }
+  5%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes think {
+  0%, 8% { opacity: 0; }
+  10% { opacity: 1; }
+  13% { opacity: 0.4; }
+  16% { opacity: 1; }
+  19% { opacity: 0.4; }
+  22%, 100% { opacity: 0; }
+}
+@keyframes say {
+  0%, 22% { opacity: 0; transform: translateY(8px); }
+  28%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+.deal { animation: deal 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.climb { animation: climb 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-1 { animation: slip-1 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-2 { animation: slip-2 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-3 { animation: slip-3 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.ask { animation: ask 9s ease-out infinite; }
+.think { animation: think 9s linear infinite; }
+.say { animation: say 9s ease-out infinite; }
+/* An example website scrolls down, resting at each part; the booking or sale arrives while it rests. */
+@keyframes scroll-page {
+  0%, 16% { transform: none; }
+  24%, 38% { transform: translateY(calc((100cqh - 100%) * 0.36)); }
+  46%, 60% { transform: translateY(calc((100cqh - 100%) * 0.7)); }
+  68%, 90% { transform: translateY(calc(100cqh - 100%)); }
+  98%, 100% { transform: none; }
+}
+@keyframes win {
+  0%, 6% { opacity: 0; translate: 0 14px; }
+  10%, 96% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+.scroll-page { animation: scroll-page 18s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.win { animation: win 18s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  /* Still and complete, until someone presses play. */
+  .scroll-page, .win { animation-name: none; }
+  [data-playing] .scroll-page { animation-name: scroll-page; }
+  [data-playing] .win { animation-name: win; }
+}
+:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: paused; }
+[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: running; }
+
+/* A row of drawings answers the pointer: its neighbors dim and its own lines draw again. */
+@media (hover: hover) {
+  .respond > li { transition: opacity 0.15s; }
+  .respond:hover > li:not(:hover) { opacity: 0.4 !important; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .respond > [data-shown]:hover .draw :is(path, circle, rect):not(.still) {
+    animation: draw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + 200ms + var(--nth, 0) * 90ms) forwards,
+      redraw 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--nth, 0) * 90ms) backwards;
+  }
+}
+@keyframes redraw {
+  from { stroke-dashoffset: 1.1; }
+  to { stroke-dashoffset: 0; }
 }
 
 /* Without JavaScript nothing can unfold, so the service groups stay open. */
 html:not(.js) .fold {
   display: block;
 }
-html:not(.js) .draw * {
+html:not(.js) .draw :is(path, circle, rect):not(.still) {
   stroke-dashoffset: 0;
 }
+
+/* A picture drawn at one width (--w) and scaled as one piece to the page, which has 20px either side. */
+.stage { zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px))); }
+@media (max-width: 639px) {
+  .stage { zoom: tan(atan2(100vw - 40px, var(--w) * 1px)); }
+}
+
+/* Inside .fit it also fits the window's height, so it is whole on screen with its headline. */
+@media (min-width: 640px) {
+  .fit .stage { margin-inline: auto; zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px)), tan(atan2(max(100svh - 350px, 420px), 560px))); }
+}
+
+/* The retainer's month (components/retainer-month.tsx): the bouquet travels, and each new picture opens from behind it. */
+@keyframes bloom {
+  from { clip-path: circle(0% at var(--from)); }
+  to { clip-path: circle(150% at var(--from)); }
+}
+@keyframes arrive {
+  from { opacity: 0; translate: 0 18px; }
+}
+@keyframes ink-in {
+  from { stroke-dashoffset: 1.02; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes grow-line {
+  from { transform: scaleX(0); }
+}
+.carry { transition: transform 0.8s cubic-bezier(0.6, 0, 0.2, 1), opacity 0s; }
+.carry[data-gone] { opacity: 0; transition-delay: 0s, 0.78s; }
+.settled * { animation: none !important; }
+.bloom { animation: bloom 0.7s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.arrive { animation: arrive 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.ink-in ellipse { stroke-dasharray: 1.02; animation: ink-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.strike { animation: grow-line 0.4s cubic-bezier(0.6, 0, 0.2, 1) 0.8s backwards; }
+.month-line { animation: grow-line linear backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .carry { transition: none !important; }
+  .bloom, .arrive, .ink-in ellipse, .strike { animation: none; }
+}
+
+/* Finished pictures (components/stage.tsx): their parts wait until the picture is on screen. */
+.js [data-reveal]:not([data-shown]) :is(.arrive, .route, .bar) { animation-play-state: paused; }
+.plate { transition: rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.route { stroke-dasharray: 1.02; animation: ink-in 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.3s backwards; }
+.bar { transform-origin: bottom; animation: grow-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes grow-up { from { transform: scaleY(0); } }
+@keyframes voice { 50% { scale: 1 0.45; } }
+/* A picture's turn (components/turns.tsx): its story again, part by part. Each part keeps `arrive` first, so it never replays that. */
+@keyframes act { from { opacity: 0; translate: 0 22px; } }
+@keyframes land { from { opacity: 0; scale: 1.9; } 60% { opacity: 1; scale: 0.95; } }
+@keyframes typed { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes turn-plate { 0%, 100% { } 45% { rotate: 9deg; } }
+@keyframes drip {
+  0% { scale: 0.2; translate: -50% 0; }
+  30% { scale: 1; translate: -50% 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  60% { scale: 1; translate: -50% var(--fall); opacity: 1; }
+  66%, 100% { translate: -50% var(--fall); scale: 1.4 0.2; opacity: 0; }
+}
+@keyframes rising { from { translate: 0 42%; } }
+@keyframes route { from { stroke-dashoffset: 1.02; } }
+@keyframes running { to { background-position: 0 1040px; } }
+.drip { transform-origin: top; }
+[data-now] .act { animation-name: arrive, act; animation-duration: 0.55s; }
+[data-now] .land { animation-name: arrive, land; animation-duration: 0.55s, 0.4s; }
+[data-now] .typed { animation-name: arrive, typed; animation-duration: 0.55s, 0.7s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), steps(18); }
+[data-now] .drip { animation: drip 1.4s 3; }
+[data-now] .plate { animation: turn-plate 3.6s cubic-bezier(0.4, 0, 0.2, 1); }
+[data-now] .voice { animation: voice 0.8s ease-in-out 5; }
+[data-now] .route { animation: route 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+[data-now] .rising { animation: rising 1.3s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+[data-now] .pouring { animation: running 2.2s linear 2; }
+@media (hover: hover) {
+  .group\/stage:hover .plate { rotate: 5deg; scale: 1.04; }
+  .group\/stage:hover .voice { animation: voice 0.9s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route, .bar, .group\/stage:hover .voice { animation: none; }
+  .plate { transition: none; }
+  .group\/stage:hover .plate { rotate: none; scale: none; }
+}
+
+/* The closing section (components/close.tsx): a wall that lib/daylight.ts lights. Until it does, a still evening. */
+.wall { background: radial-gradient(70% 60% at 45% 60%, #e8e4dc, #fff); }
+.dark .wall { background: radial-gradient(70% 60% at 45% 60%, #2a2622, #0a0a0a); }
+.room[data-lit] > .wall { background: #fff; }
+.room > canvas { visibility: hidden; }
+.room[data-lit] > canvas { visibility: visible; }
+/* The day, as a ruler with the hours marked. The handle is the sun. */
+.day { appearance: none; background: transparent; cursor: grab; touch-action: pan-y; }
+.day:active { cursor: grabbing; }
+.day::-webkit-slider-runnable-track { height: 26px; }
+.day::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--orb); box-shadow: var(--shine); }
+.day::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--orb); box-shadow: var(--shine); }
+.day { --orb: color-mix(in srgb, #e6ebf5 calc(var(--night, 0) * 100%), #ffd08a); --shine: 0 0 0 5px color-mix(in srgb, var(--orb) 20%, transparent), 0 0 28px 6px color-mix(in srgb, var(--orb) 45%, transparent); }
+html:not(.dark) .day { --orb: color-mix(in srgb, #64749c calc(var(--night, 0) * 100%), #e0861c); }
+/* The footer's large words (components/lit-words.tsx): a wall and white letters under lib/daylight.ts's window light. */
+.lit-words { letter-spacing: -0.045em; }
+.lit-words > .lit { visibility: hidden; }
+.lit-words[data-lit] > .lit { visibility: visible; }
+.lit-words[data-lit] > .plain { opacity: 0.42; }
+
+/* The two payments (components/two-halves.tsx): one ticket with a row of holes, torn in two once most of it is on screen. */
+.ticket { padding-right: 4px; } /* room for the turned half */
+.ticket > :first-child { mask: radial-gradient(circle 6px at 50% 100%, #0000 96%, #000) 50% 0 / 22px 100%; transform-origin: 0 0; }
+.ticket > :last-child { mask: radial-gradient(circle 6px at 50% 0, #0000 96%, #000) 50% 0 / 22px 100%; transform-origin: 0 100%; margin-top: 10px; }
+.ticket > * { transition: transform 0.9s cubic-bezier(0.3, 0, 0.1, 1) 0.2s; }
+.ticket > :last-child { transform: rotate(1deg); }
+.js .ticket:not([data-torn]) > :last-child { transform: translateY(-10px); }
+@media (min-width: 1024px) {
+  .ticket { padding-right: 10px; }
+  .ticket > :first-child { mask: radial-gradient(circle 7px at 100% 50%, #0000 96%, #000) 0 50% / 100% 24px; }
+  .ticket > :last-child { mask: radial-gradient(circle 7px at 0 50%, #0000 96%, #000) 0 50% / 100% 24px; margin: 0 0 0 16px; transform: rotate(1.4deg); }
+  .js .ticket:not([data-torn]) > :last-child { transform: translateX(-16px); }
+}
+@media (prefers-reduced-motion: reduce) { .ticket > * { transition: none; } }

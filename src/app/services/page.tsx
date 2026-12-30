@@ -1,95 +1,82 @@
 import type { Metadata } from "next";
-import { Band, BandHead, CtaBand, H2, MUTED, PageHero } from "@/components/band";
+import { Close } from "@/components/close";
 import { Button } from "@/components/button";
-import { Catalogue } from "@/components/catalogue";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
-import { HowIWork } from "@/components/how-i-work";
-import { IntegrationTabs } from "@/components/integration-tabs";
-import { PlatformTabs } from "@/components/platform-tabs";
+import { OtherWork } from "@/components/other-work";
+import { Pull } from "@/components/pull";
+import { Story } from "@/components/story";
+import { Tools } from "@/components/tools";
+import { WebsiteHero } from "@/components/diner-scenes";
 import { SiteHeader } from "@/components/site-header";
-import { contact, faqs, services, servicesFaq } from "@/content/site";
+import { Faq, Head, PageTop, WRAP } from "@/components/ui";
+import { contact, faqsOn, quoted, services } from "@/content/site";
+import { price } from "@/lib/currency";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
-import { checkoutOn } from "@/lib/stripe";
+import { shownCurrency } from "@/lib/shown-currency";
 
 export const metadata: Metadata = pageMeta({
-  title: "Services and prices: websites, SEO, ads and AI",
-  description: "Websites, local SEO, AEO, Google, Meta and ChatGPT Ads, booking, payments, Shopify and AI for UK local businesses, with prices.",
+  title: "Services and prices: websites, SEO and AI",
+  description: "Websites, AI automation and a monthly retainer for businesses in the US, UK and Canada, with prices in US dollars.",
   path: "/services",
 });
 
-const questions = faqs.filter((f) => servicesFaq(f.q));
-
-// Everything beyond the website itself, for visitors who want the detail before they ask.
-export default function ServicesPage() {
+// The website, shown rather than listed: what it looks like, how people find it, and what it connects to. Then what else is sold.
+export default async function ServicesPage() {
+  const questions = faqsOn("services", await shownCurrency());
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [offersJsonLd("Services", services), faqJsonLd(questions)] }) }} />
       <SiteHeader />
       <main>
-        <Band id="platforms">
-          <PageHero
-            eyebrow="Services"
-            title="Found on Google, Maps and AI assistants"
-            intro="More customers ask ChatGPT or Google's AI before they call. I set up your site and Google profile so they can tell people what you do and where."
-            actions={
-              <>
-                <Button href="/start">Build my website</Button>
-                <Button href={contact.calUrl} variant="secondary">
-                  Book a call
-                </Button>
-                <a href="#services" className="inline-flex h-11 items-center px-2 text-[16px] text-ink underline underline-offset-4 hover:text-muted">
-                  See services and prices
-                </a>
-              </>
-            }
-          />
-          <PlatformTabs />
-        </Band>
-
-        <Band id="services">
-          <BandHead
-            title="Choose your services"
-            intro="Pick a bundle, or tick what you want. Your total adds up as you go. Monthly services have no contract."
-          />
-          <div className="border-t border-ink/5 px-5 py-12 sm:px-8 lg:py-16">
-            {/* Checkout shows once every payment setting is there (lib/stripe.ts), read when the site is built; until then the basket goes to a request. */}
-            <Catalogue checkout={checkoutOn()} />
+        <Floor flush className="pb-24 lg:pb-40">
+          <PageTop center eyebrow="Services" title="Everything a website needs" sub="In one price">
+            <Button href="/start" arrow>
+              Build my website
+            </Button>
+            <Button href={contact.calUrl} variant="secondary">
+              Book a 15-minute call
+            </Button>
+          </PageTop>
+          <p className="rise mx-auto mt-5 w-[calc(100%-2.5rem)] text-center text-[16px] leading-6 text-muted [animation-delay:180ms]">
+            From {price(quoted.website)}. Half now, half when it&apos;s completed.
+          </p>
+          <div className="mx-auto mt-14 w-[calc(100%-2.5rem)] max-w-[1080px] lg:mt-20">
+            <Grow>
+              <WebsiteHero />
+            </Grow>
+            <p className="mt-6 text-[13px] leading-5 text-muted max-sm:mt-12">Example</p>
           </div>
-        </Band>
+        </Floor>
 
-        <Band id="integrations">
-          <BandHead
-            title="Works with the tools you already use"
-            intro="Bookings, orders, storefronts and payments, connected to your new site. Pick your kind of business to see what I set up."
-          />
-          <IntegrationTabs />
-        </Band>
+        <Story />
 
-        <HowIWork />
-
-        <Band className="grid gap-8 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pb-[120px] lg:pt-[160px]">
-          <h2 className={H2}>Questions about services</h2>
-          <div>
-            {questions.map((f) => (
-              <details key={f.q} className="group border-b border-dashed border-ink/15">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px]">
-                  {f.q}
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition group-open:rotate-180">
-                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </summary>
-                <p className={`pb-5 pr-10 ${MUTED}`}>{f.a}</p>
-              </details>
-            ))}
+        <Floor id="every-screen">
+          <div className={WRAP}>
+            <Head center title="Every screen, one design" sub="Pull the edge" />
+            <Grow className="mx-auto mt-10 max-w-[980px] lg:mt-14">
+              <Pull />
+            </Grow>
+            <p className="mt-4 text-center text-[13px] leading-5 text-muted">Example</p>
           </div>
-        </Band>
+        </Floor>
 
-        <CtaBand title="Start your website in two minutes">
-          <Button href={contact.calUrl} variant="secondary">
-            Book a call
-          </Button>
-          <Button href="/start">Build my website</Button>
-        </CtaBand>
+        <Floor id="integrations" tone="paper">
+          <div className={WRAP}>
+            <Head center title="Keep the tools you use" sub="Your site connects to them" />
+            <Tools />
+          </div>
+        </Floor>
+
+        <Floor id="search" tone="set" color="#2a0b1d">
+          <div className={WRAP}>
+            <Head title="Not a website?" sub="I do these too" />
+            <OtherWork />
+          </div>
+        </Floor>
+
+        <Faq items={questions} />
+        <Close />
       </main>
       <Footer />
     </>

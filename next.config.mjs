@@ -1,18 +1,23 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Put each page's title and description in its head for everyone. Next otherwise sends them late, where
+  // some search and AI crawlers don't look.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
-      // The start flow is a modal on the homepage; the query (need, services) carries over.
-      { source: "/start", destination: "/?start=1", permanent: false },
+      // The retainer is now part of the pricing page.
+      { source: "/retainer", destination: "/pricing#retainer", permanent: false },
       // Browsers and crawlers that ask for the old icon path.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
     ];
   },
   async headers() {
     return [
+      // The example sites (public/e) are shown inside this site's own pages, and nowhere else.
+      { source: "/e/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'none'" }, { key: "X-Robots-Tag", value: "noindex" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       {
-        source: "/:path*",
+        source: "/((?!e/).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

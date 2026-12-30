@@ -1,0 +1,32 @@
+/* The dripping faucet at the top of /ai (components/drip.tsx). */
+.drip-top { position: relative; padding-bottom: 88px; overflow: clip; }
+.drip-art { position: relative; margin: 36px 0 0 12vw; }
+.drop { position: absolute; left: 12.5%; top: 0; width: 7%; margin-left: -3.5%; }
+/* The end of the spout, as part of the picture's own height (923 / 1091 of its width). */
+.drop { top: calc(88vw * 0.846 * 0.985); }
+.drip-talk { margin: 84px 20px 0 0; max-width: 330px; margin-left: auto; }
+@media (min-width: 1024px) {
+  .drip-top { min-height: clamp(700px, 92vh, 860px); padding-bottom: 150px; }
+  .drip-art { position: absolute; right: -4px; top: -30px; width: 43vw; max-width: 720px; margin: 0; }
+  .drop { top: calc(min(43vw, 720px) * 0.846 * 0.985); width: 6%; margin-left: -3%; }
+  .drip-talk { position: absolute; left: 27%; bottom: auto; top: calc(min(43vw, 720px) * 0.846 * 1.02); margin: 0; width: 380px; max-width: none; }
+}
+.drop-now { transform-origin: top; }
+@media (prefers-reduced-motion: no-preference) {
+  .drop-now { animation: drop-now 1.5s 3; }
+  .drip-say { animation: arrive 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .drip-say:nth-of-type(2) { animation-delay: 500ms; }
+  .drip-say:nth-of-type(3) { animation-delay: 1300ms; }
+}
+@keyframes drop-now {
+  0% { transform: scale(0.1); }
+  45% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  85% { transform: translateY(46vh); opacity: 1; }
+  86%, 100% { transform: translateY(46vh); opacity: 0; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drop { animation: drop-by cubic-bezier(0.5, 0, 0.9, 0.7) both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  }
+}
+@keyframes drop-by { to { transform: translateY(150vh); } }

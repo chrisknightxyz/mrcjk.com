@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.unstubAllEnvs();
   // These tests also run in the Vercel build, where the real settings are present. Blank them all.
-  for (const k of ["RESEND_API_KEY", "RESEND_FROM", "KV_REST_API_URL", "KV_REST_API_TOKEN", "CRON_SECRET", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "CHECKOUT_ENABLED"]) vi.stubEnv(k, "");
+  for (const k of ["RESEND_API_KEY", "RESEND_FROM", "KV_REST_API_URL", "KV_REST_API_TOKEN", "CRON_SECRET", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "CHECKOUT_ENABLED", "REMINDERS_ENABLED"]) vi.stubEnv(k, "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   f = fakes();
   ip++;
@@ -29,7 +29,8 @@ const post = (path: string, body: unknown, headers = {}) =>
   new Request(`http://localhost${path}`, { method: "POST", headers: { "x-real-ip": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
 
 const ID = "11111111-1111-4111-8111-111111111111";
-const good = { id: ID, draft: true, business: "Test Café", town: "Leeds", name: "Sam O'Neil", email: "sam@example.com", services: ["New website"], notes: [["Start", "Soon"]] };
+const OTHER = "22222222-2222-4222-8222-222222222222";
+const good = { id: ID, business: "Test Café", name: "Sam O'Neil", email: "sam@example.com", picks: ["website"] };
 const enquire = async (body: unknown = good) => (await import("@/app/api/enquiry/route")).POST(post("/api/enquiry", body));
 const cron = async (auth = "Bearer s") => (await import("@/app/api/cron/enquiries/route")).GET(new Request("http://localhost/api/cron/enquiries", { headers: { authorization: auth } }));
 const untold = () => [...(f.state.sets.get("enquiries:untold") ?? [])];
@@ -85,7 +86,7 @@ describe("enquiry", () => {
     expect(toOwner()).toHaveLength(1);
   });
 
-  it.each([["business", ""], ["town", " "], ["name", ""], ["email", "nope"], ["email", "a@b.com,c@d.com"], ["email", "a..b@example.com"], ["email", ".a@example.com"], ["email", "a@b..com"], ["email", "ü@example.com"]])("names the field to fix: %s", async (field, value) => {
+  it.each([["business", ""], ["picks", ["nope"]], ["name", ""], ["email", "nope"], ["email", "a@b.com,c@d.com"], ["email", "a..b@example.com"], ["email", ".a@example.com"], ["email", "a@b..com"], ["email", "ü@example.com"]])("names the field to fix: %s", async (field, value) => {
     setup(EMAIL, STORE);
     const res = await enquire({ ...good, [field]: value });
     expect(res.status).toBe(400);
@@ -100,7 +101,7 @@ describe("enquiry", () => {
 
   it("can't put HTML or extra headers into Chris's email", async () => {
     setup(EMAIL);
-    await enquire({ ...good, business: "A\r\nBcc: x@example.com", notes: [["<img src=x>", "<script>"]] });
+    await enquire({ ...good, business: "A\r\nBcc: x@example.com<img src=x><script>" });
     expect(toOwner()[0].html).not.toMatch(/<img|<script/);
     expect(toOwner()[0].subject).not.toMatch(/[\r\n]/);
   });
@@ -274,17 +275,142 @@ describe("enquiry", () => {
     expect(f.state.emails.filter((e) => e.to.startsWith("vic"))).toHaveLength(2);
   });
 
-  it("keeps rows the form doesn't have out of Chris's email", async () => {
+  it("keeps anything that isn't sold here out of Chris's email", async () => {
     setup(EMAIL);
-    await enquire({ ...good, notes: [["Promised", "£1"]], services: ["Pay me"] });
+    await enquire({ ...good, picks: ["website", "Pay me"], price: 1, notes: [["Promised", "£1"]] });
     expect(toOwner()[0].text).not.toMatch(/£1\b|Pay me/);
   });
 
-  it("carries the bundle and its price", async () => {
+  it("carries the price, the hosting choice and where they came from", async () => {
     setup(EMAIL);
-    await enquire({ ...good, services: ["Website build", "Hosting and care", "Local SEO", "Google Business Profile"], bundle: "get-found" });
-    expect(toOwner()[0].text).toContain("Bundle: Get found");
-    expect(toOwner()[0].text).toContain("from £999 one-off, £449 a month");
+    await enquire({ ...good, picks: ["website", "rush", "hosting"], source: { utm_source: "google", gclid: "abc", page: "/pricing", other: "no" } });
+    const { text } = toOwner()[0];
+    expect(text).toContain("Price: $1,046.50 to start, $747.50 when completed, $99 a month from launch (US dollars)");
+    expect(text).toContain("Hosting: Yes, by you");
+    expect(text).toContain("Came from: utm_source: google, gclid: abc, page: /pricing");
+    ip++;
+    await enquire({ ...good, id: OTHER, selfHost: true });
+    expect(toOwner()[1].text).toContain("Hosting: They'll host it themselves");
+  });
+});
+
+describe("what an order costs", () => {
+  const basket = () => import("@/lib/basket");
+  it.each([
+    [["website"], { today: 747.5, later: 747.5, once: 1495, monthly: 0, atLaunch: 0 }],
+    [["website", "rush"], { today: 1046.5, later: 747.5, once: 1794, monthly: 0, atLaunch: 0 }],
+    [["website", "rush", "hosting"], { today: 1046.5, later: 747.5, once: 1794, monthly: 0, atLaunch: 99 }],
+    [["seo", "profile"], { today: 1430, later: 0, once: 1430, monthly: 0, atLaunch: 0 }],
+    [["retainer"], { today: 2995, later: 0, once: 0, monthly: 2995, atLaunch: 0 }],
+  ])("%j", async (picks, want) => {
+    expect((await basket()).totals(picks as never)).toEqual(want);
+  });
+  it.each([
+    ["seo,website,profile", ["website"]],
+    ["rush,hosting", []],
+    ["retainer,website", ["retainer"]],
+    ["automation", []],
+    ["website,website,nope", ["website"]],
+    [null, []],
+  ])("only as it can be ordered: %s", async (asked, want) => {
+    expect((await basket()).tidy(asked)).toEqual(want);
+  });
+});
+
+describe("leaving before ordering", () => {
+  const lead = async (more = {}) => (await import("@/app/api/lead/route")).POST(post("/api/lead", { id: ID, email: "sam@example.com", picks: ["website"], source: { utm_source: "google" }, ...more }));
+  const HOUR = 60 * 60 * 1000;
+  const later = async (hours: number) => {
+    vi.useFakeTimers({ now: Date.now() + hours * HOUR, toFake: ["Date"] });
+    f.state.data.delete("leads:digest");
+    try {
+      await cron();
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+  const toSam = () => f.state.emails.filter((e) => e.to === "sam@example.com");
+  beforeEach(() => setup(EMAIL, STORE, { CRON_SECRET: "s" }));
+
+  it("tells Chris once, and never the customer while reminders are off", async () => {
+    expect((await lead()).status).toBe(200);
+    await cron();
+    expect(toOwner()).toHaveLength(0);
+    await later(2);
+    await later(24);
+    expect(toOwner().map((e) => e.subject)).toEqual(["1 person left before ordering"]);
+    expect(toOwner()[0].text).toContain("utm_source: google");
+    expect(toSam()).toHaveLength(0);
+  });
+  it("sends one reminder once they're on, and stops when asked", async () => {
+    setup({ REMINDERS_ENABLED: "true" });
+    await lead();
+    await later(24);
+    await later(30);
+    expect(toSam()).toHaveLength(1);
+    expect(toSam()[0].text).toContain("/start?pick=website");
+    expect(toSam()[0].text).toContain(`/stop/${ID}`);
+    const { stopReminders } = await import("@/lib/leads");
+    expect(await stopReminders(ID)).toBe(true);
+  });
+  it("doesn't remind an address that said stop, however it's written", async () => {
+    setup({ REMINDERS_ENABLED: "true" });
+    await lead({ email: "sam.dale@gmail.com" });
+    const { stopReminders } = await import("@/lib/leads");
+    await stopReminders(ID);
+    await lead({ id: OTHER, email: "samdale+2@gmail.com" });
+    await later(24);
+    expect(f.state.emails.filter((e) => e.to.includes("gmail"))).toHaveLength(0);
+  });
+  it("chases nobody who ordered", async () => {
+    setup({ REMINDERS_ENABLED: "true" });
+    await lead();
+    await enquire();
+    await lead();
+    const before = f.state.emails.length;
+    await later(24);
+    expect(f.state.emails).toHaveLength(before);
+  });
+  it("refuses a bad address, and never blocks the order when the store is down", async () => {
+    expect((await lead({ email: "nope" })).status).toBe(400);
+    f.state.storeDown = true;
+    expect((await lead()).status).toBe(202);
+  });
+});
+
+describe("brief", () => {
+  const answers = { business: "Dale & Sons", does: "Plumbing in Austin", goal: "Call me", pages: "Home, Contact" };
+  const send = async (rush: boolean, body: object = answers) => {
+    const { seal } = await import("@/lib/pay-link");
+    return (await import("@/app/api/brief/route")).POST(post("/api/brief", { token: seal({ kind: "brief", id: "cs_1", rush }), answers: body }));
+  };
+  beforeEach(() => setup(EMAIL, STORE, PAY, { CRON_SECRET: "s" }));
+
+  it("starts the 24 hours once, however often it's sent", async () => {
+    const first = await (await send(true)).json();
+    expect(first.due - Date.now()).toBeGreaterThan(23.9 * 60 * 60 * 1000);
+    expect((await (await send(true)).json()).due).toBe(first.due);
+    expect(toOwner().map((e) => e.subject)).toEqual(["Rush brief: Dale & Sons"]);
+    expect(toOwner()[0].text).toContain("a first version of every page by");
+  });
+  it("promises only the homepage without the rush, and names what's missing", async () => {
+    expect((await (await send(false, { ...answers, goal: "Fly" })).json()).field).toBe("goal");
+    expect(await (await send(false)).json()).toEqual({ ok: true, due: null });
+    expect(toOwner()[0].text).toContain("Homepage draft within 24 hours of paying");
+  });
+  it("is kept when email is down, reaches Chris when the store is down, and says so when both are", async () => {
+    f.state.emailDown = true;
+    expect((await send(false)).status).toBe(200);
+    f.state.emailDown = false;
+    await cron();
+    expect(toOwner().filter((e) => e.subject.startsWith("Brief"))).toHaveLength(1);
+    f.state.storeDown = true;
+    expect((await send(true)).status).toBe(200);
+    f.state.emailDown = true;
+    expect((await send(true)).status).toBe(503);
+  });
+  it("needs its private link", async () => {
+    expect((await (await import("@/app/api/brief/route")).POST(post("/api/brief", { token: "x.y", answers }))).status).toBe(400);
   });
 });
 
@@ -314,31 +440,206 @@ describe("health", () => {
 });
 
 describe("checkout", () => {
-  const pay = async (body: unknown) => (await import("@/app/api/checkout/route")).POST(post("/api/checkout", body));
+  const pay = async (picks: unknown, more = {}) => (await import("@/app/api/checkout/route")).POST(post("/api/checkout", { id: ID, email: "sam@example.com", picks, ...more }));
+  const last = () => f.state.checkouts.at(-1)!;
+  beforeEach(() => setup(STORE, PAY));
 
-  it("stays off with only a key", async () => {
-    setup({ STRIPE_SECRET_KEY: "sk_test_x" });
-    expect((await pay({ items: ["AI training"] })).status).toBe(503);
+  it.each([[{ CHECKOUT_ENABLED: "" }], [{ STRIPE_WEBHOOK_SECRET: "" }], [{ KV_REST_API_URL: "" }]])("stays off until every setting is there: %j", async (missing) => {
+    setup(missing);
+    expect((await pay(["website"])).status).toBe(503);
     expect(f.state.checkouts).toHaveLength(0);
   });
-  it("charges the price on the site, whatever the browser says", async () => {
-    setup(PAY);
-    expect((await pay({ items: ["AI training"], amount: 1, price: 1 })).status).toBe(200);
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "69500", "line_items[0][price_data][currency]": "gbp" });
+  it("charges the price on the site in dollars, whatever the browser says", async () => {
+    expect((await pay(["seo"], { amount: 1, price: 1, currency: "gbp" })).status).toBe(200);
+    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "100500", "line_items[0][price_data][currency]": "usd", customer_email: "sam@example.com", "metadata[order]": ID });
   });
-  it("starts a subscription for a monthly service, with its setup fee", async () => {
-    setup(PAY);
-    await pay({ items: ["AI receptionist"] });
-    expect(f.state.checkouts[0]).toMatchObject({ mode: "subscription", "line_items[0][price_data][unit_amount]": "99900", "line_items[1][price_data][recurring][interval]": "month", "line_items[1][price_data][unit_amount]": "14900" });
+  it("takes half of a website and the whole rush, and says what's still to come", async () => {
+    await pay(["website", "rush", "hosting"]);
+    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "74750", "line_items[1][price_data][unit_amount]": "29900", "metadata[total]": "149500", "metadata[second]": "74750", "metadata[at_launch]": "9900", "metadata[brief]": "rush" });
+    expect(last()["line_items[0][price_data][product_data][name]"]).toContain("first half");
+    expect(last()["line_items[2][quantity]"]).toBeUndefined();
+    expect(last()["custom_text[submit][message]"]).toBe("Today is half of the website, with the 24-hour rush in full. The other half, $747.50 USD, is due when it's completed. Hosting is $99 USD a month from launch, until you cancel.");
   });
-  it.each([[{ items: ["Website build"] }], [{ items: [], bundle: "get-found" }], [{ items: ["AI training", "Shopify store"] }]])("sends work that needs agreeing to a request: %j", async (body) => {
-    setup(PAY);
-    expect((await pay(body)).status).toBe(409);
+  it("starts a retainer that renews, and says so", async () => {
+    await pay(["retainer"]);
+    expect(last()).toMatchObject({ mode: "subscription", "line_items[0][price_data][unit_amount]": "299500", "line_items[0][price_data][recurring][interval]": "month", "metadata[retainer]": "yes" });
+    expect(last()["custom_text[submit][message]"]).toContain("every month until you cancel");
+  });
+  it.each([[[]], [["rush"]], [["automation"]], [["Nope"]], [null]])("refuses %j", async (picks) => {
+    expect((await pay(picks)).status).toBe(400);
+  });
+  it("sells one rush a day, and lets the same person come back to theirs", async () => {
+    const first = await (await pay(["website", "rush"])).json();
+    expect(await (await pay(["website", "rush"])).json()).toEqual(first);
+    const second = await pay(["website", "rush"], { id: OTHER });
+    expect(second.status).toBe(409);
+    expect((await second.json()).full).toBe("rush");
+    expect(f.state.checkouts).toHaveLength(1);
+    // Without the rush, the first page is closed and the place is free again.
+    await pay(["website"]);
+    expect([...f.state.sessions.values()].map((x) => x.status)).toEqual(["expired", "open"]);
+    expect((await pay(["website", "rush"], { id: OTHER })).status).toBe(200);
+  });
+  it("sells the last rush once when two people press at the same moment", async () => {
+    const both = await Promise.all([pay(["website", "rush"]), pay(["website", "rush"], { id: OTHER })]);
+    expect(both.map((x) => x.status).sort()).toEqual([200, 409]);
+  });
+  it("takes three retainers at most", async () => {
+    const all = [];
+    for (let i = 1; i <= 4; i++) all.push((await pay(["retainer"], { id: ID.replace(/^1/, String(i + 1)) })).status);
+    expect(all).toEqual([200, 200, 200, 409]);
+  });
+  it("never charges an order twice", async () => {
+    await pay(["website"]);
+    const [id] = f.state.sessions.keys();
+    f.state.sessions.set(id, { ...f.state.sessions.get(id), status: "complete", payment_status: "paid" });
+    expect((await (await pay(["website", "hosting"])).json()).url).toContain(`/thanks?session_id=${id}`);
+    expect(f.state.checkouts).toHaveLength(1);
+  });
+  it.each(["storeDown", "stripeDown"])("takes nothing, and keeps no place, when it can't check: %s", async (down) => {
+    Object.assign(f.state, { [down]: true });
+    expect((await pay(["website", "rush"])).status).toBe(502);
+    Object.assign(f.state, { [down]: false });
+    expect((await pay(["website", "rush"], { id: OTHER })).status).toBe(200);
+  });
+});
+
+describe("payment links", () => {
+  const lib = () => import("@/lib/pay-link");
+  const job = { kind: "quote" as const, id: ID, business: "Dale & Sons", currency: "usd" as const, what: "Website", once: 195001, monthly: 12900, halves: true };
+  const press = async (token: string) => {
+    const res = await (await import("@/app/api/pay/route")).POST(new Request("http://localhost/api/pay", { method: "POST", headers: { "x-real-ip": `10.0.0.${ip}` }, body: new URLSearchParams({ token }) }));
+    expect(res.status).toBe(303);
+    return res.headers.get("location")!;
+  };
+  const made = () => [...f.state.sessions.keys()] as string[];
+  const mark = (id: string, now: object) => f.state.sessions.set(id, { ...f.state.sessions.get(id), ...now });
+  beforeEach(() => setup(EMAIL, STORE, PAY));
+
+  it("splits a price into two halves that add up", async () => {
+    const { parts } = await lib();
+    expect(parts(job).map((p) => [p.part, p.amount])).toEqual([["first", 97501], ["second", 97500], ["monthly", 12900]]);
+    expect(parts({ ...job, halves: false, monthly: 0 }).map((p) => [p.part, p.amount])).toEqual([["full", 195001]]);
+    expect(parts({ ...job, once: 0 }).map((p) => p.part)).toEqual(["monthly"]);
+  });
+  it("takes the rush in full with the first half", async () => {
+    const { parts, payName } = await lib();
+    const [first, second] = parts({ ...job, once: 149500, upfront: 29900 });
+    expect([first.amount, second.amount]).toEqual([104650, 74750]);
+    expect(payName(first)).toBe("Website: first half, with the 24-hour rush");
+  });
+  it.each([["1,950", 195000], ["$1950.50", 195050], ["", 0], ["12.345", null], ["-5", null], ["1e5", null], ["60000", null]])("reads %s", async (text, n) => {
+    expect((await lib()).cents(text)).toBe(n);
+  });
+  it("refuses a link with a changed price, and one kind used as the other", async () => {
+    const { parts, seal, unseal } = await lib();
+    const pay = parts(job)[0];
+    const [, mark] = seal(pay).split(".");
+    const cheap = `${Buffer.from(JSON.stringify({ ...pay, amount: 100 })).toString("base64url")}.${mark}`;
+    expect(unseal("pay", seal(pay))).toEqual(pay);
+    expect(unseal("pay", cheap)).toBeNull();
+    expect(unseal("quote", seal(pay))).toBeNull();
+    expect(unseal("pay", seal(job))).toBeNull();
+    expect(await press(cheap)).toBe("http://localhost/pay/unknown");
     expect(f.state.checkouts).toHaveLength(0);
   });
-  it.each([[{}], [{ items: ["Nope"] }], [{ items: ["Photo and video"] }], ["null"]])("refuses %j", async (body) => {
+  it("charges half in dollars, on one page however often it's pressed, and never twice", async () => {
+    const { parts, seal } = await lib();
+    const token = seal(parts(job)[0]);
+    const [a, b] = await Promise.all([press(token), press(token)]);
+    expect(a).toContain("https://checkout.stripe.com/");
+    expect(b).toBe(a);
+    expect(await press(token)).toBe(a);
+    expect(f.state.checkouts).toHaveLength(1);
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "payment", "adaptive_pricing[enabled]": "false", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "97501", "metadata[basket]": "Website: first half" });
+    mark(made()[0], { status: "complete", payment_status: "paid" });
+    expect(await press(token)).toBe(`http://localhost/pay/${token}`);
+    expect(await press(seal(parts(job)[1]))).toContain("https://checkout.stripe.com/");
+    expect(f.state.checkouts).toHaveLength(2);
+  });
+  it("puts every payment for an order under one Stripe customer", async () => {
+    const { parts, seal, rememberBuyer } = await lib();
+    await press(seal(parts(job)[0]));
+    expect(f.state.checkouts[0]).toMatchObject({ customer_creation: "always", "metadata[order]": ID });
+    await rememberBuyer(ID, "cus_1");
+    await press(seal(parts(job)[1]));
+    await press(seal(parts(job)[2]));
+    for (const c of f.state.checkouts.slice(1)) {
+      expect(c.customer).toBe("cus_1");
+      expect(c.customer_creation).toBeUndefined();
+    }
+  });
+  it("closes the old page when the price changes, and opens a new one after it runs out", async () => {
+    const { parts, seal } = await lib();
+    await press(seal(parts(job)[0]));
+    await press(seal(parts({ ...job, once: 350000 })[0]));
+    expect(f.state.sessions.get(made()[0]).status).toBe("expired");
+    mark(made()[1], { status: "expired" });
+    await press(seal(parts({ ...job, once: 350000 })[0]));
+    expect(f.state.checkouts).toHaveLength(3);
+  });
+  it("starts a monthly service, saying it renews and how to cancel", async () => {
+    const { parts, seal } = await lib();
+    await press(seal(parts(job)[2]));
+    expect(f.state.checkouts[0]).toMatchObject({ mode: "subscription", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][unit_amount]": "12900" });
+    expect(f.state.checkouts[0]["custom_text[submit][message]"]).toBe("$129 USD is taken today, then every month until you cancel. To cancel, email chris@mrcjk.com.");
+  });
+  it.each(["storeDown", "stripeDown"])("takes nothing when it can't check what's paid: %s", async (down) => {
+    const { parts, seal } = await lib();
+    Object.assign(f.state, { [down]: true });
+    expect(await press(seal(parts(job)[0]))).toContain("?problem=1");
+    expect(f.state.checkouts).toHaveLength(0);
+  });
+  it("can be used again after the bank refuses", async () => {
+    const { parts, seal, orderKey } = await lib();
+    const pay = parts(job)[0];
+    await press(seal(pay));
+    mark(made()[0], { status: "complete", payment_status: "unpaid" });
+    const body = JSON.stringify({ id: "evt_f", type: "checkout.session.async_payment_failed", created: 1, livemode: true, data: { object: { ...f.state.sessions.get(made()[0]), metadata: { pay: orderKey(pay), basket: "Website: first half", business: "Dale & Sons" } } } });
+    const at = Math.floor(Date.now() / 1000);
+    const res = await (await import("@/app/api/stripe/webhook/route")).POST(post("/api/stripe/webhook", body, { "stripe-signature": `t=${at},v1=${createHmac("sha256", "whsec_x").update(`${at}.${body}`).digest("hex")}` }));
+    expect(res.status).toBe(200);
+    expect(toOwner()[0].text).toContain("Business: Dale & Sons");
+    expect(await press(seal(pay))).toContain("https://checkout.stripe.com/");
+    expect(f.state.checkouts).toHaveLength(2);
+  });
+  it("gives Chris the link to make them only once payment is on", async () => {
+    await enquire();
+    const [, token] = toOwner()[0].text.match(/\/quote\/(\S+)/)!;
+    expect((await lib()).unseal("quote", token)).toMatchObject({ business: "Test Café", halves: true });
+    setup({ CHECKOUT_ENABLED: "" });
+    await enquire({ ...good, id: OTHER });
+    expect(toOwner()[1].text).not.toContain("/quote/");
+  });
+});
+
+describe("currency", () => {
+  it("is dollars in Chris's email and the payment links, whatever the browser sends", async () => {
+    setup(EMAIL, STORE, PAY);
+    await enquire({ ...good, picks: ["website", "rush"], currency: "gbp" });
+    const { text } = toOwner()[0];
+    expect(text).toContain("(US dollars)");
+    const { unseal } = await import("@/lib/pay-link");
+    expect(unseal("quote", text.match(/\/quote\/(\S+)/)![1])).toMatchObject({ currency: "usd", once: 149500, upfront: 29900 });
+  });
+});
+
+describe("customer login", () => {
+  const url = async () => (await import("@/lib/portal")).loginUrl();
+  it("is Stripe's own page, once it's switched on there", async () => {
     setup(PAY);
-    expect((await pay(body)).status).toBe(400);
+    expect(await url()).toBeNull();
+    vi.resetModules();
+    f.state.portal = "https://billing.stripe.com/p/login/test_x";
+    expect(await url()).toBe("https://billing.stripe.com/p/login/test_x");
+  });
+  it("never sends anyone elsewhere, and copes when Stripe is down", async () => {
+    setup(PAY);
+    f.state.portal = "https://billing.stripe.com.example.com/p/login/x";
+    expect(await url()).toBeNull();
+    vi.resetModules();
+    f.state.stripeDown = true;
+    expect(await url()).toBeNull();
   });
 });
 
@@ -346,18 +647,57 @@ describe("Stripe webhook", () => {
   const event = (type: string, object: object, id = "evt_1", created = 0) => JSON.stringify({ id, type, created, livemode: true, data: { object } });
   const sign = (body: string, secret = "whsec_x", at = Math.floor(Date.now() / 1000)) => `t=${at},v1=${createHmac("sha256", secret).update(`${at}.${body}`).digest("hex")}`;
   const hook = async (body: string, signature = sign(body)) => (await import("@/app/api/stripe/webhook/route")).POST(post("/api/stripe/webhook", body, { "stripe-signature": signature }));
-  const session = { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 69500, currency: "gbp", metadata: { basket: "AI training" }, customer_details: { name: "Sam", email: "sam@example.com" } };
+  const session = { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 69500, currency: "usd", metadata: { basket: "AI training" }, customer_details: { name: "Sam", email: "sam@example.com" } };
   const state = (id = "pi_1") => JSON.parse(f.state.data.get(`order:${id}`) ?? "null")?.state;
 
   beforeEach(() => setup(EMAIL, STORE, PAY));
 
+  it("gives Chris the links for the rest of a website, once it's paid", async () => {
+    const half = { ...session, metadata: { basket: "Website", website: "Website", total: "129900", second: "64950", at_launch: "12900" }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
+    await hook(event("checkout.session.completed", { ...half, payment_status: "unpaid" }));
+    expect(toOwner()[0].text).not.toContain("/pay/");
+    await hook(event("checkout.session.async_payment_succeeded", { ...half, customer: "cus_9" }, "evt_2", 1));
+    expect([...f.state.data.values()]).toContain("cus_9");
+    const { unseal } = await import("@/lib/pay-link");
+    const links = [...toOwner()[1].text.matchAll(/\/pay\/(\S+)/g)].map((m) => unseal("pay", m[1]));
+    expect(links).toMatchObject([
+      { id: "cs_1", business: "Dale & Sons", part: "second", amount: 64950, total: 129900 },
+      { id: "cs_1", part: "monthly", amount: 12900 },
+    ]);
+    expect(links.map((l) => l!.currency)).toEqual(["usd", "usd"]);
+  });
+  it("keeps the rush place for whoever paid, and warns Chris about a second one", async () => {
+    const rush = (id: string, order: string) => ({ ...session, id, payment_intent: `pi_${id}`, metadata: { basket: "Website, 24-hour rush", brief: "rush", order } });
+    await hook(event("checkout.session.completed", rush("cs_a", ID)));
+    expect(toOwner()[0].text).toMatch(/Brief: .*\/brief\//);
+    expect(toOwner()[0].text).not.toContain("Careful");
+    expect(f.state.data.get("place:rush:1")).toBe("cs_a");
+    await hook(event("checkout.session.completed", rush("cs_b", OTHER), "evt_2"));
+    expect(toOwner()[1].text).toContain("Careful: Another rush is already on");
+  });
+  it("frees a retainer's place when it's cancelled", async () => {
+    await hook(event("checkout.session.completed", { ...session, subscription: "sub_1", payment_intent: null, metadata: { basket: "Monthly retainer", retainer: "yes", order: ID } }));
+    expect(f.state.data.get("place:retainer:1")).toBe("sub_1");
+    await hook(event("customer.subscription.deleted", { id: "sub_1", metadata: {} }, "evt_2", 2));
+    expect(f.state.data.has("place:retainer:1")).toBe(false);
+  });
+  it("reminds about a missing brief only once reminders are on, and never after it arrives", async () => {
+    setup({ CRON_SECRET: "s", REMINDERS_ENABLED: "true" });
+    await (await import("@/lib/leads")).saveLead({ id: ID, email: "sam@example.com", picks: ["website"], source: "", at: Date.now() });
+    await hook(event("checkout.session.completed", { ...session, metadata: { basket: "Website", brief: "rush", order: ID } }));
+    vi.useFakeTimers({ now: Date.now() + 3 * 60 * 60 * 1000, toFake: ["Date"] });
+    await cron();
+    await cron();
+    vi.useRealTimers();
+    expect(f.state.emails.filter((e) => e.to === "sam@example.com").map((e) => e.subject)).toEqual(["Your brief is next"]);
+  });
   it("tells Chris about a paid order, once", async () => {
     const body = event("checkout.session.completed", session);
     expect((await hook(body)).status).toBe(200);
     expect((await hook(body)).status).toBe(200);
     expect(toOwner()).toHaveLength(1);
     expect(toOwner()[0].subject).toBe("Paid order");
-    expect(toOwner()[0].text).toContain("£695.00");
+    expect(toOwner()[0].text).toContain("$695 USD");
     expect(state()).toBe("paid");
   });
   it("asks Stripe to try again when Chris can't be told", async () => {
@@ -475,21 +815,6 @@ describe("Stripe webhook", () => {
     await hook(event("customer.subscription.deleted", { id: "sub_1", metadata: { basket: "AI receptionist" } }, "evt_e"));
     expect(toOwner().map((e: { subject: string }) => e.subject)).toEqual(["Monthly payment failed", "Monthly service cancelled"]);
     expect(state("sub_1")).toBe("cancelled");
-  });
-});
-
-describe("phone numbers", () => {
-  it.each([
-    ["GB +44", "07700 900123", "+44 7700 900123"],
-    ["GB +44", "+44 7700 900123", "+44 7700 900123"],
-    ["GB +44", "0044 7700 900123", "+44 7700 900123"],
-    ["GB +44", "+48 512 345 678", "+48 512 345 678"],
-    ["IT +39", "06 1234 5678", "+39 06 1234 5678"],
-    ["GB +44", "447700900123", "+447700900123"],
-    ["Other", "512 345 678", "512 345 678"],
-    ["GB +44", " ", ""],
-  ])("%s %s", async (country, typed, want) => {
-    expect((await import("@/lib/phone")).fullPhone(country, typed)).toBe(want);
   });
 });
 

@@ -1,152 +1,144 @@
+"use client";
+
 import Image from "next/image";
-import { Band, BandHead, Cells, LEAD, MUTED } from "@/components/band";
-import { Button } from "@/components/button";
-import { Reveal } from "@/components/reveal";
-import { caseStudies, clients, contact, portfolio, projects, social } from "@/content/site";
+import { useEffect, useRef, useState } from "react";
+import { Floor, Grow } from "@/components/floor";
+import { HEAD, WRAP } from "@/components/ui";
+import { caseStudies, comingSoon } from "@/content/site";
+import { PlayIcon } from "./play-icon";
+import { Hero, isStill, play, type Site } from "./site-screen";
 
-// The proof, shared by the homepage (the three websites) and /work (everything).
+const FRAME = "relative block w-full overflow-clip shadow-[0_30px_80px_rgb(0_0_0/0.35)]";
 
-export function WorkCards() {
+// A live website's opening screen, whole, on a computer.
+function Computer({ site: c, className = "", sizes = "(min-width: 1024px) 70vw, 95vw" }: { site: Site; className?: string; sizes?: string }) {
   return (
-    <Cells>
-      {caseStudies.map((c, i) => (
-        <Reveal key={c.url} delay={i * 80}>
-          <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block p-3 sm:p-4">
-            <span className="block overflow-hidden rounded-2xl bg-stone p-4 pb-0 ring-[0.5px] ring-ink/10 sm:p-6 sm:pb-0">
-              <span className="theme-light block overflow-hidden rounded-t-xl bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_12px_32px_rgba(30,20,10,0.12)] transition duration-500 group-hover:-translate-y-1">
-                <span className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-line" />
-                  <span className="h-2 w-2 rounded-full bg-line" />
-                  <span className="h-2 w-2 rounded-full bg-line" />
-                  <span className="ml-2 truncate font-mono text-[10px] text-muted">{c.domain}</span>
-                </span>
-                <Image src={c.image} alt={`${c.name} homepage`} width={1440} height={900} sizes="(min-width: 1220px) 313px, (min-width: 768px) calc(33vw - 90px), calc(100vw - 96px)" className="w-full" />
-              </span>
-            </span>
-            <span className="block px-2 pb-4 pt-5">
-              <span className="block break-words text-[20px] leading-[27px] group-hover:underline group-hover:underline-offset-4">{c.name}</span>
-              <span className="mt-2 flex flex-wrap gap-x-2 text-[14px]">
-                <span>{c.sector}</span>
-                {"own" in c && c.own && <span className="text-muted md:max-lg:hidden">My product</span>}
-              </span>
-              <span className={`mt-2 block ${MUTED}`}>{c.summary}</span>
-            </span>
-          </a>
-        </Reveal>
-      ))}
-    </Cells>
+    <span className={`${FRAME} aspect-[16/10] rounded-lg ring-1 ring-black/10 lg:rounded-2xl ${className}`}>
+      <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes={sizes} alt={`${c.name} homepage`} />
+    </span>
   );
 }
 
-// The brands strip, after the logo grid under every elevenlabs.io hero: a label row, then four cells.
-export function LogoStrip({ link = true }: { link?: boolean }) {
+// The same website on a phone.
+function Phone({ site: c, className = "" }: { site: Site; className?: string }) {
   return (
-    <Band>
-      <div className="flex items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <p className="text-[16px]">Before this, I made digital work for</p>
-        {link && (
-          <Button href="/work" variant="secondary" className="max-sm:hidden">
-            See my work
-          </Button>
+    <span className={`${FRAME} rounded-[clamp(18px,3vw,40px)] bg-black p-[clamp(3px,0.4vw,6px)] ring-1 ring-white/30 ${className}`}>
+      <Image src={`/work/${c.shot}-mobile.webp`} alt={`${c.name} on a phone`} width={692} height={1498} sizes="(min-width: 640px) 360px, 70vw" className="block h-auto w-full max-w-none rounded-[clamp(15px,2.6vw,34px)]" />
+    </span>
+  );
+}
+
+// Each website has its own floor, in a color of its own, and its own way of standing on it.
+const look: Record<string, { color?: string; light?: boolean; how: "full" | "left" | "right" | "center" | "phone" }> = {
+  londongrooming: { how: "full" },
+  hackhouse: { color: "#17263a", how: "left" },
+  richardknightuk: { color: "#ece7d6", light: true, how: "right" },
+  theprivateclubs: { color: "#9fc0da", light: true, how: "center" },
+  creatorbrands: { color: "#e07a5f", light: true, how: "phone" },
+};
+
+function Words({ site: c, playing, toggle, center }: { site: Site; playing: boolean; toggle: () => void; center?: boolean }) {
+  return (
+    <div className={center ? "mx-auto text-center" : ""}>
+      <h2 className={`${HEAD} text-balance`}>{c.name}</h2>
+      <p className={`mt-4 max-w-[34ch] text-[17px] leading-7 lg:text-[20px] ${center ? "mx-auto" : ""}`}>
+        {c.line}
+        {c.own && " My own product."}
+      </p>
+      <p className="mt-2 text-[16px] leading-6 text-ink/80">{c.built.join(", ")}</p>
+      <p className={`mt-3 flex items-center gap-2 ${center ? "justify-center" : ""}`}>
+        <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+          {c.domain} <span aria-hidden="true">↗</span>
+        </a>
+        <button type="button" onClick={toggle} aria-label={playing ? `Pause ${c.name}` : `Play ${c.name}`} className="flex h-11 w-11 items-center justify-center motion-reduce:hidden">
+          <PlayIcon playing={playing} />
+        </button>
+      </p>
+    </div>
+  );
+}
+
+function SiteFloor({ site: c }: { site: Site }) {
+  const { color, light, how } = look[c.shot] ?? { how: "center" as const };
+  const box = useRef<HTMLDivElement>(null);
+  const anims = useRef<Animation[]>([]);
+  const [playing, setPlaying] = useState(true);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+  // Its opening screen plays once while it's in view, and rests on a whole picture.
+  useEffect(() => {
+    if (isStill()) return;
+    if (seen && playing && !anims.current.length) anims.current = play(box.current!);
+    anims.current.forEach((a) => (seen && playing ? a.play() : a.pause()));
+  }, [seen, playing]);
+
+  const words = <Words site={c} playing={playing} toggle={() => setPlaying(!playing)} center={how === "center"} />;
+  return (
+    <Floor tone={light ? "paper" : color ? "set" : "night"} color={color} flush>
+      <div ref={box}>
+        {how === "full" && (
+          <>
+            <span className="relative block aspect-[16/10] overflow-clip max-sm:hidden">
+              <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes="100vw" alt={`${c.name} homepage`} eager />
+            </span>
+            <span className="relative block aspect-[692/1498] overflow-clip sm:hidden">
+              <Hero src={`/work/${c.shot}-mobile`} film={c.film} w={692} h={1498} sizes="100vw" alt={`${c.name} on a phone`} />
+            </span>
+            <div className={`${WRAP} pb-24 pt-10 lg:pb-32 lg:pt-14`}>{words}</div>
+          </>
+        )}
+        {how === "left" && (
+          <div className="grid items-center gap-12 pb-24 pt-12 lg:min-h-[min(100svh,1000px)] lg:grid-cols-[1.9fr_1fr] lg:gap-20 lg:py-24">
+            <Grow className="relative pl-5 pr-[17%] sm:pl-10 lg:pl-12 lg:pr-[9%]">
+              <Computer site={c} />
+              <Phone site={c} className="!absolute -bottom-[14%] right-[4%] !w-[24%] lg:right-0 lg:!w-[19%]" />
+            </Grow>
+            <div className="mt-6 px-5 sm:px-10 lg:mt-0 lg:pl-0 lg:pr-12">{words}</div>
+          </div>
+        )}
+        {how === "right" && (
+          <div className={`${WRAP} grid items-center gap-12 pb-24 pt-20 lg:min-h-[min(100svh,1000px)] lg:grid-cols-[1fr_1.7fr] lg:gap-20 lg:py-24`}>
+            {words}
+            <Grow className="max-sm:mx-auto max-sm:w-[68%]">
+              <Computer site={c} className="max-sm:hidden" />
+              <Phone site={c} className="sm:hidden" />
+            </Grow>
+          </div>
+        )}
+        {how === "center" && (
+          <div className="pb-14 pt-20 lg:pb-20 lg:pt-28">
+            <div className={WRAP}>{words}</div>
+            <Grow className="mx-auto mt-10 w-[calc(100%-24px)] max-w-[1500px] lg:mt-14 lg:w-[min(calc(100%-96px),calc((100svh-120px)*1.6))]">
+              <Computer site={c} sizes="100vw" />
+            </Grow>
+          </div>
+        )}
+        {how === "phone" && (
+          <div className={`${WRAP} grid items-center gap-12 pb-24 pt-20 sm:grid-cols-2 lg:min-h-[min(100svh,1000px)] lg:gap-20 lg:py-24`}>
+            <Grow className="mx-auto w-[68%] max-sm:order-2 sm:w-full sm:max-w-[min(360px,calc((100svh-160px)*0.462))]">
+              <Phone site={c} />
+            </Grow>
+            {words}
+          </div>
         )}
       </div>
-      <ul className="grid grid-cols-2 border-t border-ink/5 sm:grid-cols-4 [&>li]:border-ink/5 max-sm:[&>li:nth-child(-n+2)]:border-b max-sm:[&>li:nth-child(odd)]:border-r sm:[&>li:not(:last-child)]:border-r">
-        {clients.map((c) => (
-          <li key={c.name} className="flex h-[112px] items-center justify-center">
-            <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={c.name}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={c.logo}
-                alt={c.name}
-                className={`${c.h} w-auto max-w-[7rem] object-contain opacity-50 grayscale transition-opacity duration-150 hover:opacity-100 hover:grayscale-0 ${c.mono ? "dark:invert" : "dark:opacity-70 dark:brightness-[1.6]"}`}
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Band>
+    </Floor>
   );
 }
 
-export function PressList() {
-  return (
-    <ul className="border-t border-ink/5">
-      {portfolio.map((w) => (
-        <li key={w.url} className="border-b border-ink/5 last:border-0">
-          <a href={w.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 px-5 py-4 transition hover:bg-stone/60 sm:px-8">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-[0.5px] ring-black/10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.logo} alt="" loading="lazy" className={`h-full w-full object-contain ${w.pad ? "p-2" : ""}`} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 block text-[16px]">{w.title}</span>
-              <span className="block text-[14px] text-muted">
-                {w.kind} · {w.source}
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-muted transition group-hover:translate-x-0.5 group-hover:text-ink">
-              ↗
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
+// Every live website, one to a screen, then what's next.
+export function Sites() {
+  return caseStudies.map((c) => <SiteFloor key={c.url} site={c} />);
 }
 
-// The bio's proof rows: each name links to the work or the press about it.
-const about: [string, [string, string][]][] = [
-  ["Brands", clients.map((c) => [c.name, c.url])],
-  ["Press", portfolio.filter((w) => w.kind === "Press").map((w) => [w.source.split(" · ")[0], w.url])],
-  ["Products", projects.map((p) => [p.name, p.url])],
-];
-const linkedin = social.find((s) => s.name === "LinkedIn")?.url;
-
-export function About() {
+export function Next() {
   return (
-    <Band id="about">
-      <BandHead title="Who you'll work with" intro="One person, start to finish. No account managers, no handovers, no outsourcing." />
-      <Cells cols={2} from="lg">
-        <div className="p-3 sm:p-4 lg:h-full">
-          <Image
-            src="/chris-knight-working.jpg"
-            alt="Chris Knight working on a laptop in a café"
-            width={1600}
-            height={1066}
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="aspect-[3/2] w-full rounded-[20px] object-cover object-[62%_40%] ring-[0.5px] ring-ink/10 lg:aspect-auto lg:h-full"
-          />
-        </div>
-        <div className="flex flex-col px-5 py-10 sm:px-8 lg:px-12">
-          <p className={LEAD}>
-            Hi, I&apos;m Chris. I design, build and look after every site myself. I&apos;ve made digital work for Nike,
-            Google, Snapchat and Manchester City, and I build my own products too, like Private Clubs and
-            CreatorBrands. Now I bring that same standard to local businesses, at a fixed price, with your homepage draft in 24 hours.
-          </p>
-          <dl className="mt-8 divide-y divide-ink/5 border-y border-ink/5 text-[15px]">
-            {about.map(([label, items]) => (
-              <div key={label} className="flex gap-4 py-3">
-                <dt className="w-24 shrink-0 text-muted">{label}</dt>
-                <dd className="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
-                  {items.map(([name, url]) => (
-                    <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap hover:text-muted">
-                      {name}
-                    </a>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href={contact.calUrl}>Book a call</Button>
-            {linkedin && (
-              <Button href={linkedin} variant="secondary">
-                LinkedIn
-              </Button>
-            )}
-          </div>
-        </div>
-      </Cells>
-    </Band>
+    <p className="text-[17px] leading-7 text-muted">
+      Coming soon: <span className="text-ink">{comingSoon.join(", ")}</span>
+    </p>
   );
 }
