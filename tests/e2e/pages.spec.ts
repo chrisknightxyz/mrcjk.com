@@ -24,6 +24,8 @@ for (const path of [...PAGES, "/start", "/start?pick=retainer", "/stop/nope", "/
         );
         expect(await cut, `cut-off text at ${width}`).toEqual([]);
         if (width === 768) continue;
+        // The WhatsApp button fades in and out; measure its colors once it has.
+        await page.locator(".whatsapp").evaluateAll((els) => Promise.all(els.flatMap((el) => el.getAnimations()).map((a) => a.finished.catch(() => {}))));
         const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
         expect(violations.map((v) => `${width} ${v.id}: ${v.nodes.slice(0, 4).map((x) => `${x.target} ${x.any[0]?.message ?? ""}`).join(" | ")}`)).toEqual([]);
       }

@@ -95,7 +95,10 @@ export function OneDay({ half }: { half: string }) {
             <iframe ref={frame} src="/e/day.html" title="Example homepage being made" aria-hidden tabIndex={-1} width={w} height={h} className={`pointer-events-none max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`} style={{ transform: `scale(${width / w})` }} />
           )}
         </div>
-        <p className="mt-2 text-right text-[13px] text-muted">Example</p>
+        <p className="mt-2 flex justify-between gap-4 text-[13px] text-muted lg:justify-end">
+          <span className="lg:hidden">Half is {half} for a 5-page site</span>
+          Example
+        </p>
       </div>
     </div>
   );

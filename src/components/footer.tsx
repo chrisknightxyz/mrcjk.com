@@ -68,7 +68,7 @@ export function Footer() {
         </nav>
         <LitWords lines={["Websites that make money"]} className="mt-32 text-[9.42cqw] leading-[1.15] max-sm:hidden lg:mt-52" />
         <LitWords lines={["Websites", "that make", "money"]} className="mt-28 text-[22.5cqw] leading-[0.98] sm:hidden" />
-        <div className="relative mt-24 flex flex-wrap items-center gap-x-6 border-t border-ink/10 py-4 text-[14px] text-muted max-lg:pb-24 lg:mt-44">
+        <div className="relative mt-24 flex flex-wrap items-center gap-x-6 border-t border-ink/10 py-4 text-[14px] text-muted max-lg:pb-24 lg:py-6 lg:mt-44">
           <Wordmark />
           <a href="/login" className={small}>
             Log in
