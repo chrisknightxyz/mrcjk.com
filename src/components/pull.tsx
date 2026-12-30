@@ -8,7 +8,7 @@ import { tidy, useTypedName } from "@/lib/typed-name";
 const COMPUTER = 1200;
 const PHONE = 390;
 const RATIO = 844 / 390;
-const REST = 0.42;
+const REST = 0.5;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function Pull() {
@@ -77,20 +77,20 @@ export function Pull() {
   };
 
   return (
-    <div ref={stage} data-main className="relative h-[420px] select-none lg:h-[500px]">
+    <div ref={stage} data-main className="relative h-[420px] select-none lg:h-[540px]">
       {w > 0 && (
         <>
           <div
             role="img"
-            aria-label="Example flower shop website, at the width you pull it to"
-            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-hidden bg-[#dd8c97] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
+            aria-label="Example payroll website, at the width you pull it to"
+            className="absolute left-0 top-1/2 -translate-y-1/2 overflow-hidden bg-[#0b2f23] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)]"
             style={{ width: shown, height: tall, borderRadius: 10 + 18 * at }}
           >
             {near && (
               <iframe
                 ref={frame}
-                src="/e/flowers.html?pull#home"
-                title="Example flower shop website"
+                src="/e/payroll.html?pull#home"
+                title="Example payroll website"
                 aria-hidden
                 tabIndex={-1}
                 className={`pointer-events-none max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}

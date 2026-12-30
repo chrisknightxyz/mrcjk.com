@@ -1,13 +1,15 @@
 import { Reveal } from "@/components/reveal";
 import { Moving } from "@/components/moving";
 import { Flow } from "@/components/flow";
-import { ExampleShot } from "@/components/example-shot";
+import { PageShot } from "@/components/example-shot";
 import { Pull } from "@/components/pull";
 import { Receptionist } from "@/components/receptionist";
 import { AnswerScene, DesignScene, SearchScene } from "@/components/scenes";
-import { ConnectScene, DraftScene, LaunchScene, RequestScene } from "@/components/step-scenes";
+import { OneDay } from "@/components/one-day";
+import { usd } from "@/lib/basket";
+import { ConnectScene, LaunchScene } from "@/components/step-scenes";
 import { GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
-import { everyWebsite, picturedSteps } from "@/content/site";
+import { everyWebsite, picturedSteps, quoted } from "@/content/site";
 
 const included = [
   { art: <DesignScene />, title: "Design", line: "Up to 5 pages, designed and written for you." },
@@ -27,38 +29,42 @@ const flows = [
     name: "Main street",
     asks: [["Who fixes burst pipes?", "ChatGPT"], ["Plumber near me", "Google"], ["Plumber open now", "Google Maps"], ["Best plumber in Austin", "Gemini"]] as [string, string][],
     outs: [["New call", "8:04 PM"], ["Estimate request", "8:31 PM"], ["Visit booked", "Tomorrow, 9 AM"]] as [string, string][],
-    screen: <ExampleShot name="home-services" sizes="560px" className="object-top" />,
+    screen: <PageShot page="plumbing-home" sizes="560px" />,
   },
   {
     name: "Ecommerce",
     asks: [["Who delivers flowers?", "ChatGPT"], ["Flower delivery Chicago", "Google"], ["Best thank you gift", "Gemini"], ["Florist open now", "Google Maps"]] as [string, string][],
-    outs: [["New order", "Peach vase, $74"], ["New subscriber", "Every 2 weeks"], ["Wedding request", "June, 80 guests"]] as [string, string][],
-    screen: <ExampleShot name="ecommerce" sizes="560px" className="object-top" />,
+    outs: [["New order", "20 tulips, $88"], ["New subscriber", "Every 2 weeks"], ["Wedding request", "June, 80 guests"]] as [string, string][],
+    screen: <PageShot page="flowers-home" sizes="560px" />,
   },
   {
     name: "Startups",
     asks: [["Easiest payroll app?", "ChatGPT"], ["Small team payroll", "Google"], ["Compare payroll tools", "Perplexity"], ["Payroll with Slack", "Google"]] as [string, string][],
     outs: [["Demo booked", "Thursday, 2 PM"], ["New signup", "Team of 12"], ["Investor email", "Reply today"]] as [string, string][],
-    screen: <ExampleShot name="saas" sizes="560px" className="object-top" />,
+    screen: <PageShot page="payroll-home" sizes="560px" />,
   },
 ];
 
-// Four steps, from the first half to launch.
-const stepScenes = [RequestScene, DraftScene, ConnectScene, LaunchScene];
-
+// From the first half to launch: the day the homepage is made, then the two steps after it.
 export function HowItWorks() {
   return (
     <section id="how-it-works" className={`${WRAP} pt-24 lg:pt-36`}>
-      <Head title="Half now, half when it's done" sub="Your homepage in 24 hours" center />
-      <ol className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-        {picturedSteps.map((x, i) => {
-          const Picture = stepScenes[i];
+      <Head title="Half now, half when it's done" sub="Your homepage draft in 24 hours" />
+      <div className="mt-8 lg:mt-14">
+        <OneDay half={usd(quoted.website / 2)} />
+      </div>
+      <ol className="mt-10 grid gap-x-5 gap-y-10 md:grid-cols-2 lg:mt-14">
+        {[ConnectScene, LaunchScene].map((Picture, i) => {
+          const { title, line } = picturedSteps[i];
           return (
-            <Reveal as="li" key={x.title} delay={i * 80}>
-              <Picture />
-              <span className="mt-5 block font-mono text-[13px] text-muted">0{i + 1}</span>
-              <h3 className="mt-1 text-[17px] leading-6">{x.title}</h3>
-              <p className="text-[16px] leading-6 text-muted">{x.line}</p>
+            <Reveal as="li" key={title} delay={i * 80} className="lg:flex lg:items-end lg:gap-7">
+              <div className="lg:w-[300px] lg:shrink-0">
+                <Picture />
+              </div>
+              <div className="max-lg:mt-5">
+                <h3 className="text-[20px] leading-7">{title}</h3>
+                <p className="mt-1 text-[16px] leading-6 text-muted">{line}</p>
+              </div>
             </Reveal>
           );
         })}

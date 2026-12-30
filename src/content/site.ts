@@ -318,8 +318,6 @@ export const refunds = {
 
 // The same steps with a picture each, including the tools that get connected.
 export const picturedSteps = [
-  { title: "Order your website", line: `Pay half to start. ${price(quoted.website / 2)} for a 5-page site` },
-  { title: "See your homepage", line: "Within 24 hours of paying" },
   { title: "Connect your tools", line: "Booking, payments and forms" },
   { title: "Launch", line: "Pay the other half when it's completed" },
 ];

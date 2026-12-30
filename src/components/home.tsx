@@ -4,7 +4,7 @@ import { Clients } from "@/components/clients";
 import { Footer } from "@/components/footer";
 import { OrderBuilder } from "@/components/order-builder";
 import { AiBand, HowItWorks, Included } from "@/components/home-sections";
-import { GetDiscovered } from "@/components/logos";
+import { ExpertWith, GetDiscovered } from "@/components/logos";
 import { NameIt } from "@/components/name-it";
 import { Settle } from "@/components/settle";
 import { SiteStack } from "@/components/site-stack";
@@ -42,6 +42,7 @@ export async function Home() {
               Book a 15-minute call
             </Button>
           </div>
+          <ExpertWith className="rise mt-6 [animation-delay:180ms]" />
         </div>
         <section id="work" aria-label="Websites I've designed" className={`${WRAP} rise [animation-delay:240ms]`}>
           <SiteStack />
