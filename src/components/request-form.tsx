@@ -148,7 +148,7 @@ export function RequestForm({
   if (sent) {
     return (
       <div role="status">
-        <h2 tabIndex={-1} className="break-words font-display text-3xl font-light tracking-[-0.02em] outline-none">
+        <h2 tabIndex={-1} className="break-words text-[30px] leading-[38px] tracking-[-0.014em] outline-none">
           Thanks, {form.name.trim().split(" ")[0]}.
         </h2>
         <p className="mt-3 break-words text-body">
@@ -157,7 +157,7 @@ export function RequestForm({
             : `Your request is with me. I'll email ${form.email} with the price and the next step.`}
         </p>
         {confirmed && <p className="mt-3 text-body">I&apos;ve emailed you a confirmation. If it isn&apos;t there, check your spam folder.</p>}
-        <a href={contact.calUrl} className="mt-6 inline-flex h-11 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80">
+        <a href={contact.calUrl} className="mt-8 flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas hover:bg-ink/80 sm:inline-flex">
           Book a call
         </a>
       </div>
@@ -168,7 +168,7 @@ export function RequestForm({
   return (
     <form ref={el} onSubmit={submit} noValidate>
       <p className="text-[14px] text-muted">Last step</p>
-      <h2 tabIndex={-1} className="mt-3 text-balance font-display text-3xl font-light leading-[1.1] tracking-[-0.03em] outline-none sm:text-4xl">
+      <h2 tabIndex={-1} className="mt-3 text-balance text-[30px] leading-[38px] tracking-[-0.014em] outline-none sm:text-[36px] sm:leading-[45px]">
         Your details
       </h2>
       <p className="mt-3 text-body">
@@ -214,16 +214,16 @@ export function RequestForm({
           Privacy
         </a>
       </p>
-      <div className="mt-6 flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack} disabled={status === "sending"} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[16px] text-body hover:text-ink disabled:opacity-50">
-          ← Back
-        </button>
+      <div className="mt-6 grid gap-3 sm:flex sm:flex-row-reverse sm:items-center sm:justify-between">
         <button
           type="submit"
           aria-disabled={status === "sending"}
-          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80 aria-disabled:opacity-50"
+          className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80 aria-disabled:opacity-50"
         >
           {status === "sending" ? "Sending…" : failed ? "Try again" : "Send my request"}
+        </button>
+        <button type="button" onClick={onBack} disabled={status === "sending"} className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[16px] text-body hover:text-ink disabled:opacity-50">
+          ← Back
         </button>
       </div>
     </form>

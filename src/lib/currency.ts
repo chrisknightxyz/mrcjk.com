@@ -1,4 +1,5 @@
 // Two price lists, both in content/site.ts: pounds for visitors in the UK, dollars for everyone else.
+// (components/currency.tsx also gives pounds to a clock on UK time, for when the country is wrong.)
 // A visitor's own choice (the "currency" cookie) wins over where they are. Whatever a page showed is
 // sent with the order, and the server charges that list's price. An order keeps one currency throughout.
 export type Currency = "usd" | "gbp";

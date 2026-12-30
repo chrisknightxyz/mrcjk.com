@@ -693,6 +693,10 @@ describe("starting country", () => {
   it.each([[["en-US", "en"], "US +1"], [["pt-BR"], "BR +55"], [["zh-Hant-TW"], "TW +886"], [["en"], "US +1"], [["en-ZZ", "fr-FR"], "FR +33"]])("%s", async (languages, want) => {
     expect((await import("@/lib/countries")).likelyCode(languages)).toBe(want);
   });
+  it("is the UK for a visitor shown pounds, unless their language names another country", async () => {
+    const { likelyCode } = await import("@/lib/countries");
+    expect([["en-US"], ["en"], ["en-GB"], ["en-IE"]].map((l) => likelyCode(l, "gbp"))).toEqual(["GB +44", "GB +44", "GB +44", "IE +353"]);
+  });
 });
 
 it("has every picture the site points to", async () => {

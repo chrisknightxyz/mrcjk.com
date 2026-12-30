@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
 import { caseStudies, contact, quoted, quotedIn, services, site } from "@/content/site";
-import { priceLabel, price, usd } from "@/lib/basket";
+import { price, priceIn, usd } from "@/lib/basket";
 import { pageMeta } from "@/lib/meta";
 import { currencyName } from "@/lib/currency";
 import { shownCurrency } from "@/lib/shown-currency";
@@ -61,12 +61,16 @@ export default async function AiPage() {
           <Head title="Start small, or go all in" sub={`Prices in ${currencyName[currency]}`} />
           <ul className="mt-12 border-t border-ink/10 lg:mt-16">
             {list.map((s) => (
-              <li key={s.title} className="grid items-center gap-x-8 gap-y-4 border-b border-ink/10 py-7 grid-cols-[1fr_auto] lg:grid-cols-[1.5fr_1fr_170px]">
+              <li key={s.title} className="grid items-center gap-x-8 gap-y-4 border-b border-ink/10 py-7 grid-cols-[1fr_auto] lg:grid-cols-[1.5fr_1fr_170px] lg:py-8">
                 <div className="max-lg:col-span-2">
                   <h3 className="text-[24px] leading-8 tracking-[-0.01em]">{s.title}</h3>
                   <p className="mt-1 text-[16px] leading-6 text-muted">{s.body}</p>
                 </div>
-                <p className="text-[18px] tabular-nums">{priceLabel(s, currency)}</p>
+                <p className="text-[24px] leading-8 tracking-[-0.01em] tabular-nums">
+                  {s.from && <span className="text-muted">From </span>}
+                  {price((priceIn(s, currency).once ?? priceIn(s, currency).monthly)!, currency)}
+                  <span className="block text-[16px] tracking-normal text-muted">{priceIn(s, currency).once === undefined ? "A month" : priceIn(s, currency).monthly ? `Then ${price(priceIn(s, currency).monthly!, currency)} a month` : "One time"}</span>
+                </p>
                 <OrderButton name={s.title} items={[s.title]} checkout={checkout} className="min-w-[104px] lg:w-full" />
               </li>
             ))}
@@ -82,7 +86,7 @@ export default async function AiPage() {
         {/* Proof: an AI assistant already live on one of my own products. */}
         <section className={`${WRAP} ${GAP}`}>
           <Head title="See it working" sub="An assistant I built for Private Clubs" link={<TextLink href="https://www.theprivateclubs.com">Try it</TextLink>} />
-          <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-5 pb-24 pt-10 sm:px-16 sm:py-20 lg:mt-16">
+          <Reveal className="dark mt-12 overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_60%)] px-4 pb-16 pt-8 sm:px-16 sm:py-20 lg:mt-16">
             <div data-hover>
               <PlayOnHover inView={false} className="relative block aspect-[16/10] w-[88%]">
                 <SiteScreen site={caseStudies.find((c) => c.name === "Private Clubs")!} alt="Private Clubs homepage" sizes="(min-width: 1000px) 920px, 92vw" phoneSizes="(min-width: 640px) 150px, 14vw" />

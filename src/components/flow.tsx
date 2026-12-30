@@ -66,10 +66,17 @@ export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
   const left = ys(s.asks.length, 60, 104);
   const right = ys(s.outs.length, 112, 128);
   const narrow = s.asks.slice(0, 2);
+  const pause = (
+    <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the animation" : "Play the animation"} className="-mr-3 flex h-11 w-11 items-center justify-center text-muted hover:text-ink">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4" fill="currentColor">
+        {playing ? <path d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z" /> : <path d="M5 3.5v9l7.5-4.5z" />}
+      </svg>
+    </button>
+  );
 
   return (
     <div className={playing ? "" : "flow-paused"}>
-      <div className="mb-6 flex min-h-11 items-center justify-between gap-4">
+      <div className={`mb-6 flex min-h-11 items-center justify-between gap-4 ${many ? "" : "max-sm:hidden"}`}>
         {many ? (
           <div role="group" aria-label="Kinds of business" className="-ml-3 flex">
             {sets.map((x, i) => (
@@ -89,11 +96,7 @@ export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
         )}
         <span className="flex items-center gap-1">
           <span className="text-[13px] text-muted max-sm:hidden">Example</span>
-          <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the animation" : "Play the animation"} className="-mr-3 flex h-11 w-11 items-center justify-center text-muted hover:text-ink">
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4" fill="currentColor">
-              {playing ? <path d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z" /> : <path d="M5 3.5v9l7.5-4.5z" />}
-            </svg>
-          </button>
+          {pause}
         </span>
       </div>
 
@@ -135,7 +138,10 @@ export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-center text-[13px] text-muted sm:hidden">Example</p>
+      <div className={`-mt-3 flex min-h-11 items-center text-[13px] text-muted sm:hidden ${many ? "justify-center" : "justify-between"}`}>
+        Example
+        {!many && pause}
+      </div>
     </div>
   );
 }

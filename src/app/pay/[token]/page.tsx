@@ -54,7 +54,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 </>
               ),
               action: (
-                <form action="/api/pay" method="post">
+                <form action="/api/pay" method="post" className="grid">
                   <input type="hidden" name="token" value={token} />
                   <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80">
                     Pay {money(p.amount, p.currency)}

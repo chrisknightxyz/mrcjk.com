@@ -1,13 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useTransition } from "react";
+import { createContext, useContext, useEffect, useTransition } from "react";
 import { COOKIE, type Currency } from "@/lib/currency";
 
 const Shown = createContext<Currency>("usd");
 export const useCurrency = () => useContext(Shown);
 
+const keep = (c: Currency) => (document.cookie = `${COOKIE}=${c}; path=/; max-age=31536000; samesite=lax`);
+
 export function CurrencyProvider({ currency, children }: { currency: Currency; children: React.ReactNode }) {
+  const router = useRouter();
+  // A VPN or a phone network can make a UK visitor look like they're somewhere else. If they haven't chosen
+  // a currency and their clock is on UK time, show pounds.
+  useEffect(() => {
+    if (currency === "gbp" || document.cookie.includes(`${COOKIE}=`) || Intl.DateTimeFormat().resolvedOptions().timeZone !== "Europe/London") return;
+    keep("gbp");
+    router.refresh();
+  }, [currency, router]);
   return <Shown.Provider value={currency}>{children}</Shown.Provider>;
 }
 
@@ -30,7 +40,7 @@ export function CurrencySwitch({ className = "" }: { className?: string }) {
           aria-label={name}
           aria-pressed={c === shown}
           onClick={() => {
-            document.cookie = `${COOKIE}=${c}; path=/; max-age=31536000; samesite=lax`;
+            keep(c);
             start(() => router.refresh());
           }}
           className={`h-11 whitespace-nowrap px-3 transition-colors ${c === shown ? "text-ink underline decoration-ink/40 underline-offset-[6px]" : "text-muted hover:text-ink"}`}

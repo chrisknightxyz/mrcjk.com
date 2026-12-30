@@ -46,10 +46,10 @@ export function OrderStep({
   return (
     <div className="rise">
       <p className="text-[14px] text-muted">Your prices</p>
-      <h2 tabIndex={-1} className="mt-3 text-balance font-display text-3xl font-light leading-[1.1] tracking-[-0.03em] outline-none sm:text-4xl">
+      <h2 tabIndex={-1} className="mt-3 text-balance text-[30px] leading-[38px] tracking-[-0.014em] outline-none sm:text-[36px] sm:leading-[45px]">
         Here&apos;s what I&apos;d start with
       </h2>
-      <p className="mt-3 text-body">Tick what you want. The total changes as you go.</p>
+      <p className="mt-3 text-body">Tick what you want.</p>
 
       <ul className="mt-8 border-t border-ink/10">
         {offered.map((title) => {
@@ -83,7 +83,7 @@ export function OrderStep({
       </ul>
 
       <div aria-live="polite" className="mt-6">
-        <p className="font-display text-[26px] font-light leading-tight tracking-[-0.02em] tabular-nums sm:text-[30px]">
+        <p className="text-[26px] leading-tight tracking-[-0.02em] tabular-nums sm:text-[30px]">
           {!lines.length ? "Nothing ticked yet" : once > 0 ? `${from}${price(once, currency)}${monthly ? `, then ${price(monthly, currency)} a month` : ""}` : `${price(monthly, currency)} a month`}
         </p>
         {bundle && <p className="mt-2 text-[15px] text-body">Priced as the {bundle.name} package, which costs less than the parts.</p>}
@@ -102,20 +102,18 @@ export function OrderStep({
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className={`${pill} !px-4 text-body hover:text-ink`}>
+      <div className="mt-8 grid gap-3 sm:flex sm:flex-row-reverse sm:items-center sm:justify-between">
+        <button type="button" onClick={payNow ? pay : onNext} disabled={status === "opening"} className={`${pill} bg-ink text-canvas hover:bg-ink/80 disabled:opacity-50`}>
+          {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${price(today, currency)}` : lines.length ? "Order" : "Continue"}
+        </button>
+        {payNow && (
+          <button type="button" onClick={onNext} className={`${pill} bg-surface hover:bg-line`}>
+            Send a request
+          </button>
+        )}
+        <button type="button" onClick={onBack} className={`${pill} !px-4 text-body hover:text-ink sm:mr-auto`}>
           ← Back
         </button>
-        <span className="flex flex-wrap gap-3">
-          {payNow && (
-            <button type="button" onClick={onNext} className={`${pill} bg-card shadow-[0_0_0_0.5px_rgb(var(--ink)/0.2)] hover:bg-surface`}>
-              Send a request
-            </button>
-          )}
-          <button type="button" onClick={payNow ? pay : onNext} disabled={status === "opening"} className={`${pill} bg-ink text-canvas hover:bg-ink/80 disabled:opacity-50`}>
-            {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${price(today, currency)}` : lines.length ? "Order" : "Continue"}
-          </button>
-        </span>
       </div>
     </div>
   );

@@ -9,9 +9,9 @@ import { PlayIcon } from "./site-stack";
 export function WorkTile({ site: c, moving = true }: { site: Site; moving?: boolean }) {
   return (
     <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block">
-      <span className="dark relative block aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_65%)]">
-        <PlayOnHover inView={moving} className="absolute left-[7%] top-[20%] block aspect-[16/10] w-[76%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
-          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 480px, 72vw" phoneSizes="(min-width: 640px) 90px, 14vw" />
+      <span className="dark relative block aspect-[4/3] md:aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_65%)]">
+        <PlayOnHover inView={moving} className="absolute left-[4%] top-[13%] block aspect-[16/10] w-[82%] md:left-[7%] md:top-[20%] md:w-[76%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
+          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 480px, 75vw" phoneSizes="(min-width: 640px) 90px, 14vw" />
         </PlayOnHover>
       </span>
       <span className="mt-6 block text-[20px] leading-7">{c.name}</span>
@@ -52,7 +52,7 @@ export function WorkGrid() {
         {type === "All" &&
           comingSoon.map((name) => (
             <li key={name} className="rise">
-              <span className="flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-xl border border-ink/10 text-[30px] tracking-[-0.014em]">
+              <span className="flex aspect-[2/1] flex-col md:aspect-[5/4] items-center justify-center gap-2 rounded-xl border border-ink/10 text-[30px] tracking-[-0.014em]">
                 {name}
                 <span className="font-mono text-[13px] tracking-normal text-muted">Coming soon</span>
               </span>

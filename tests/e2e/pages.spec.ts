@@ -5,7 +5,7 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/option-3", "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
@@ -177,7 +177,21 @@ test("on a phone the top bar is the wordmark and the menu, and the main buttons 
   }
 });
 
-test("the homepage kept to compare stays out of search", async ({ request }) => {
-  expect(await (await request.get("/option-3")).text()).toContain('name="robots" content="noindex, nofollow"');
-  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("option-3");
+test("the form's buttons go one per row on a phone, main one first", async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 760 });
+  await page.goto("/start?services=AI%20plan");
+  await page.getByRole("button", { name: "Home services" }).click();
+  await page.getByRole("button", { name: "Just exploring" }).click();
+  await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
+  const [main, back] = await Promise.all(["Send my request", "← Back"].map((name) => page.getByRole("button", { name }).boundingBox()));
+  expect(back!.y).toBeGreaterThanOrEqual(main!.y + main!.height);
+  expect([back!.x, back!.width]).toEqual([main!.x, main!.width]);
+});
+
+test("every page has its title and description in its head", async ({ request }) => {
+  for (const path of PAGES) {
+    const head = (await (await request.get(path, { headers: { "user-agent": "GPTBot" } })).text()).split("</head>")[0];
+    expect(head, path).toContain("<title>");
+    expect(head, path).toContain('name="description"');
+  }
 });

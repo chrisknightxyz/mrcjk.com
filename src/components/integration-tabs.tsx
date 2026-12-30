@@ -9,14 +9,14 @@ function ToolTile({ tool }: { tool: Tool }) {
       href={tool.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-stone/70"
+      className="group -ml-2 flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-stone/70"
     >
       <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-[0.5px] ring-black/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={tool.logo} alt="" className="h-full w-full object-contain" loading="lazy" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[15px]">{tool.name}</span>
-      <span aria-hidden="true" className="text-muted opacity-0 transition group-hover:opacity-100">
+      <span className="min-w-0 flex-1 text-[15px]">{tool.name}</span>
+      <span aria-hidden="true" className="text-muted opacity-0 transition max-sm:hidden group-hover:opacity-100">
         ↗
       </span>
     </a>
@@ -26,8 +26,6 @@ function ToolTile({ tool }: { tool: Tool }) {
 // The booking and ordering tools each kind of business already uses, then the payment providers.
 export function IntegrationTabs() {
   const [active, setActive] = useState(0);
-  const [all, setAll] = useState(false);
-  const [allPay, setAllPay] = useState(false);
   const group = bookingTools[active];
 
   return (
@@ -39,10 +37,7 @@ export function IntegrationTabs() {
             key={g.sector}
             role="tab"
             aria-selected={i === active}
-            onClick={() => {
-              setActive(i);
-              setAll(false);
-            }}
+            onClick={() => setActive(i)}
             className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] transition ${
               i === active ? "bg-card text-ink shadow-[0_0_0_0.5px_rgb(var(--ink)/0.15),0_1px_2px_rgb(var(--ink)/0.06)]" : "text-muted hover:text-ink"
             }`}
@@ -52,37 +47,23 @@ export function IntegrationTabs() {
         ))}
       </div>
       </div>
-      <ul key={active} className={`rise grid grid-cols-1 gap-x-6 gap-y-1 pb-10 pt-6 sm:grid-cols-2 ${group.tools.length % 4 === 1 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-        {group.tools.map((tool, i) => (
-          <li key={tool.name} className={!all && i >= 6 ? "max-sm:hidden" : ""}>
+      <ul key={active} className={`rise grid grid-cols-2 gap-x-3 gap-y-1 sm:gap-x-6 pb-10 pt-6 ${group.tools.length % 4 === 1 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+        {group.tools.map((tool) => (
+          <li key={tool.name}>
             <ToolTile tool={tool} />
           </li>
         ))}
-        {!all && group.tools.length > 6 && (
-          <li className="sm:hidden">
-            <button type="button" onClick={() => setAll(true)} className="h-11 w-full rounded-2xl bg-stone text-[15px] text-body">
-              Show all {group.tools.length}
-            </button>
-          </li>
-        )}
       </ul>
 
       <div className="border-t border-ink/10 pt-8">
         <h3 className="text-[17px]">Payments</h3>
         <p className="mt-1 text-[15px] text-muted">On your site, in person and by link.</p>
-        <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-5">
-          {paymentTools.map((tool, i) => (
-            <li key={tool.name} className={!allPay && i >= 6 ? "max-sm:hidden" : ""}>
+        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-1 sm:gap-x-6 lg:grid-cols-5">
+          {paymentTools.map((tool) => (
+            <li key={tool.name}>
               <ToolTile tool={tool} />
             </li>
           ))}
-          {!allPay && (
-            <li className="sm:hidden">
-              <button type="button" onClick={() => setAllPay(true)} className="h-11 w-full rounded-2xl bg-stone text-[15px] text-body">
-                Show all {paymentTools.length}
-              </button>
-            </li>
-          )}
         </ul>
       </div>
     </div>

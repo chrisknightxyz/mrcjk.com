@@ -285,7 +285,7 @@ export const bundles: Bundle[] = [
 // The short menu most people order from. Each row stands for services above, so its price always matches.
 export const menu: { title: string; line: string; items: string[]; bundle?: string }[] = [
   { title: "Website", line: "Up to 5 pages, designed and written. SEO and AEO included.", items: ["Website build", "Hosting and maintenance"], bundle: "website" },
-  { title: "SEO and AEO", line: "Get the site you have found on Google and ChatGPT.", items: ["AEO and SEO setup"] },
+  { title: "SEO and AEO", line: "Get your site found on Google and ChatGPT.", items: ["AEO and SEO setup"] },
   { title: "Google Business Profile", line: "Show up on Google Maps, with photos, hours and reviews.", items: ["Google Business Profile setup"] },
   { title: "AI plan", line: "Where AI will save you time, and what to do first.", items: ["AI plan"] },
   { title: "AI automation", line: "One job done for you: estimates, invoices or follow-ups.", items: ["One automation"] },

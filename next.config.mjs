@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Put each page's title and description in its head for everyone. Next otherwise sends them late, where
+  // some search and AI crawlers don't look.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
       // The start flow is a modal on the homepage; the query (need, services) carries over.

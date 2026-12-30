@@ -7,6 +7,7 @@ import { EMPTY, RequestForm, type Details } from "@/components/request-form";
 import { OrderStep } from "@/components/order-step";
 import { bundles, questionsIn, type Question as Asked } from "@/content/site";
 import { likelyCode } from "@/lib/countries";
+import type { Currency } from "@/lib/currency";
 import { bundleFor, suggest, unpriced } from "@/lib/order";
 
 type Answers = Record<string, string[]>;
@@ -17,12 +18,12 @@ type Kept = { answers: Answers; details: Details; order: Order | null };
 // What's been answered and typed is kept in this tab until the request is sent, so going back,
 // closing the dialog or refreshing the page loses nothing.
 const KEEP = "start-flow";
-function kept(): Kept {
+function kept(currency: Currency): Kept {
   try {
     const k = JSON.parse(sessionStorage.getItem(KEEP) ?? "null");
     if (k) return { answers: k.answers ?? {}, details: { ...EMPTY, ...k.details }, order: Array.isArray(k.order?.titles) ? k.order : null };
   } catch {}
-  return { answers: {}, details: { ...EMPTY, code: likelyCode(navigator.languages) }, order: null };
+  return { answers: {}, details: { ...EMPTY, code: likelyCode(navigator.languages, currency) }, order: null };
 }
 const forget = () => {
   try {
@@ -53,7 +54,7 @@ export function StartFlow({
   // Someone coming from the basket has already said what they want, so what and how much are skipped.
   const asked = services.length ? questions.filter((q) => q.id !== "needs" && q.id !== "budget") : questions;
   const [step, setStep] = useState(0);
-  const [start] = useState(kept);
+  const [start] = useState(() => kept(currency));
   const [answers, setAnswers] = useState<Answers>(() => ({
     ...start.answers,
     needs: need && questions[0].options.includes(need) ? [need] : (start.answers.needs ?? ["New website"]),
@@ -182,7 +183,7 @@ function Question({
       <p className="text-[14px] text-muted">
         Question {index + 1} of {total}
       </p>
-      <h2 tabIndex={-1} className="mt-3 text-balance font-display text-3xl font-light leading-[1.1] tracking-[-0.03em] outline-none sm:text-4xl">
+      <h2 tabIndex={-1} className="mt-3 text-balance text-[30px] leading-[38px] tracking-[-0.014em] outline-none sm:text-[36px] sm:leading-[45px]">
         {question.title}
       </h2>
       {question.hint && <p className="mt-3 text-body">{question.hint}</p>}
@@ -217,22 +218,20 @@ function Question({
         })}
       </div>
 
-      <div className="mt-10 flex items-center justify-between">
-        {onBack ? (
-          <button type="button" onClick={onBack} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[16px] text-body hover:text-ink">
-            ← Back
-          </button>
-        ) : (
-          <span />
-        )}
+      <div className="mt-10 grid gap-3 sm:flex sm:flex-row-reverse sm:items-center sm:justify-between">
         {canContinue && (
           <button
             type="button"
             onClick={onNext}
             disabled={!selected.length}
-            className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80 disabled:cursor-not-allowed disabled:opacity-30"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-[16px] text-canvas transition hover:bg-ink/80 disabled:cursor-not-allowed disabled:opacity-30"
           >
             Continue
+          </button>
+        )}
+        {onBack && (
+          <button type="button" onClick={onBack} className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[16px] text-body hover:text-ink sm:mr-auto">
+            ← Back
           </button>
         )}
       </div>

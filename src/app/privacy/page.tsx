@@ -30,7 +30,7 @@ const sections: [string, string[]][] = [
   ...(statsOn
     ? ([["Counting visits", ["I count page views, and how many people open or send the request form, open the calendar, or start or finish buying, with Vercel Web Analytics, a service from Vercel. It uses no cookies and doesn't identify you. You can say no here, and your browser remembers it."]]] as [string, string[]][])
     : []),
-  ["Cookies", ["This site sets no tracking or advertising cookies. Your own browser remembers your light or dark choice, whether you picked dollars or pounds, and your basket, and keeps what you type in the request form until you send it or close the tab. The booking calendar comes from Cal.com and opens only when you ask for it."]],
+  ["Cookies", ["This site sets no tracking or advertising cookies. Your own browser remembers your light or dark choice, whether you see dollars or pounds, and your basket, and keeps what you type in the request form until you send it or close the tab. The booking calendar comes from Cal.com and opens only when you ask for it."]],
 ];
 
 export default function PrivacyPage() {
@@ -41,12 +41,12 @@ export default function PrivacyPage() {
         <div className={`${WRAP} pb-24 pt-12 lg:pb-36 lg:pt-20`}>
           <div className="max-w-[720px]">
             <h1 className="text-[36px] leading-[42px] tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">Privacy</h1>
-            <p className="mt-3 text-[15px] text-muted">Last updated 29 December 2026</p>
+            <p className="mt-3 text-[15px] text-muted">Last updated 30 December 2026</p>
             {sections.map(([title, lines]) => (
-              <section key={title} className="mt-14">
+              <section key={title} className="mt-11">
                 <h2 className="text-[24px] leading-8">{title}</h2>
                 {lines.map((l) => (
-                  <p key={l} className="mt-3 text-[17px] leading-[30px] text-ink">
+                  <p key={l} className="mt-3 text-[16px] leading-7 text-body">
                     {l}
                   </p>
                 ))}

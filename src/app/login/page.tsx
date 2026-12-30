@@ -21,7 +21,7 @@ export default async function LoginPage() {
         <PageTop eyebrow="Your account" title="Log in isn't open yet" sub="Email me and I'll sort it out">
           <Button href={`mailto:${site.email}`}>Email me</Button>
         </PageTop>
-        <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>I can send an invoice, change your card or cancel a monthly service. Write to {site.email}.</p>
+        <p className={`${WRAP} mt-10 text-[16px] leading-6 text-muted`}>Invoices, a new card, or cancelling a monthly service: {site.email}</p>
       </main>
       <Footer />
     </>

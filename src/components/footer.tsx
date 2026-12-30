@@ -6,7 +6,7 @@ import { contact, mailto, projects, site, social } from "@/content/site";
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   const external = href.startsWith("http");
   return (
-    <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })} className="text-ink transition hover:text-muted">
+    <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })} className="inline-flex min-h-11 items-center text-ink transition sm:min-h-6 hover:text-muted">
       {children}
     </a>
   );
@@ -50,7 +50,7 @@ export function Footer() {
           {columns.map((c) => (
             <div key={c.title}>
               <p className="text-[14px] text-muted">{c.title}</p>
-              <ul className="mt-3 space-y-2 text-[16px]">
+              <ul className="mt-1 text-[16px] sm:mt-3 sm:space-y-2">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <FooterLink href={l.href}>{l.label}</FooterLink>

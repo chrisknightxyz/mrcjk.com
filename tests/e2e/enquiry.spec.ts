@@ -462,3 +462,20 @@ test("visitors in the UK see pounds, and their own choice wins", async ({ reques
   expect(await h1({ "x-vercel-ip-country": "FR" })).toBe("$1,495");
   expect(await h1({ "x-vercel-ip-country": "GB", cookie: "currency=usd" })).toBe("$1,495");
 });
+
+test("a clock on UK time gets pounds when the country looks wrong, unless dollars were picked", async ({ browser }) => {
+  const page = await (await browser.newContext({ timezoneId: "Europe/London", locale: "en-US", extraHTTPHeaders: { "x-vercel-ip-country": "US" } })).newPage();
+  const h1 = page.getByRole("heading", { level: 1 });
+  await page.goto("/pricing");
+  await expect(h1).toContainText("£1,035");
+  // Their phone number starts on the UK too, though the phone is set to US English.
+  await page.goto("/start?services=AI%20plan");
+  await page.getByRole("button", { name: "Home services" }).click();
+  await page.getByRole("button", { name: "Just exploring" }).click();
+  await expect(page.getByLabel("Country code")).toHaveValue("GB +44");
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "$ USD, US dollars" }).first().click();
+  await expect(h1).toContainText("$1,495");
+  await page.reload();
+  await expect(h1).toContainText("$1,495");
+});

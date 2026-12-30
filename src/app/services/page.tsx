@@ -42,7 +42,7 @@ export default async function ServicesPage() {
         </div>
 
         <section id="services" className={`${WRAP} ${GAP}`}>
-          <Head title="Need more than one?" sub="Tick what you want, see the total" />
+          <Head title="Need more than one?" sub="Tick them, see the total" />
           <div className="mt-12 lg:mt-16">
             <Catalogue checkout={checkout} />
           </div>

@@ -46,14 +46,14 @@ export function SectorTabs() {
           </button>
         ))}
       </div>
-      <div className="dark relative h-[460px] overflow-hidden rounded-xl bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--surface)),rgb(var(--stone))_60%)] text-ink sm:h-[560px]">
+      <div className="dark relative overflow-hidden rounded-xl max-sm:pb-5 bg-[radial-gradient(110%_100%_at_80%_0%,rgb(var(--surface)),rgb(var(--stone))_60%)] text-ink sm:h-[560px]">
         <div className="relative z-10 flex items-start justify-between gap-4 p-5 sm:p-8">
           <p className="w-fit rounded-2xl rounded-bl-md bg-ink/10 px-4 py-2.5 text-[16px] leading-6 backdrop-blur">{s.ask}</p>
           <span className="rounded-full bg-canvas/60 px-3 py-1 text-[13px] text-body">Example</span>
         </div>
-        <div className="absolute inset-x-0 bottom-0 top-[112px] [perspective:1400px] sm:top-[128px]">
+        <div className="sm:absolute sm:inset-x-0 sm:bottom-0 sm:top-[128px] sm:[perspective:1400px]">
           <div key={active} className="rise h-full">
-            <div className="absolute left-[8%] top-0 h-[560px] w-[620px] origin-top-left overflow-hidden rounded-[22px] border-l-2 border-t-2 border-white/60 bg-canvas shadow-[-30px_40px_90px_#000] [transform:rotateY(-14deg)_rotateX(6deg)] sm:w-[820px]">
+            <div className="overflow-hidden bg-canvas max-sm:mx-5 max-sm:rounded-xl max-sm:border max-sm:border-ink/15 max-sm:pb-4 sm:absolute sm:left-[8%] sm:top-0 sm:h-[560px] sm:w-[820px] sm:origin-top-left sm:rounded-[22px] sm:border-l-2 sm:border-t-2 sm:border-white/60 sm:shadow-[-30px_40px_90px_#000] sm:[transform:rotateY(-14deg)_rotateX(6deg)]">
               <div className="flex items-center gap-6 px-6 py-5 text-[13px] sm:px-8">
                 <span className="mr-auto whitespace-nowrap text-[16px]">{s.biz}</span>
                 {s.tiles.map((t) => (
@@ -62,17 +62,17 @@ export function SectorTabs() {
                   </span>
                 ))}
               </div>
-              <div className={`mx-4 rounded-xl px-6 pb-9 pt-16 sm:mx-6 sm:px-9 sm:pt-24 ${tones[active % tones.length]}`}>
+              <div className={`mx-4 rounded-xl px-5 pb-7 pt-12 sm:mx-6 sm:px-9 sm:pt-24 ${tones[active % tones.length]}`}>
                 <p className="text-[13px] text-white/80">{s.tag}</p>
                 <p className="mt-2 max-w-[230px] text-balance text-[28px] leading-[32px] tracking-[-0.02em] sm:max-w-[400px] sm:text-[42px] sm:leading-[46px]">{s.title}</p>
-                <p className="mt-6 flex gap-2 text-[13px] font-medium">
+                <p className="mt-6 flex flex-wrap gap-2 text-[13px] font-medium">
                   <span className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-canvas">{s.ctas[0]}</span>
                   <span className="whitespace-nowrap rounded-full bg-ink/15 px-4 py-2">{s.ctas[1]}</span>
                 </p>
               </div>
-              <div className="mx-4 mt-3 grid grid-cols-3 gap-3 text-[14px] sm:mx-6">
+              <div className="mx-4 mt-3 grid grid-cols-3 gap-2 text-[13px] sm:mx-6 sm:gap-3 sm:text-[14px]">
                 {s.tiles.map((t) => (
-                  <p key={t} className="h-40 rounded-xl bg-ink/5 p-4">
+                  <p key={t} className="h-20 rounded-xl bg-ink/5 p-3 sm:h-40 sm:p-4">
                     {t}
                   </p>
                 ))}
