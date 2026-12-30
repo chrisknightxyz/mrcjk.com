@@ -55,9 +55,9 @@ export default async function RetainerPage() {
 
         <section className={`${WRAP} ${GAP}`}>
           <Head title="Ask for anything" sub="One request at a time" />
-          <ul className="mt-12 grid border-l border-t border-ink/10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          <ul className="mt-12 grid grid-cols-2 border-l border-t border-ink/10 lg:mt-16 lg:grid-cols-3">
             {retainerWork.map((w) => (
-              <li key={w} className="border-b border-r border-ink/10 p-6 text-[20px] leading-7">
+              <li key={w} className="border-b border-r border-ink/10 p-4 text-[16px] leading-6 last:max-lg:col-span-2 sm:p-6 sm:text-[20px] sm:leading-7">
                 {w}
               </li>
             ))}

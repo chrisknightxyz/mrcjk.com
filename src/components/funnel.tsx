@@ -257,7 +257,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         )}
       </div>
 
-      <section aria-label="Your order" className="dark rounded-xl bg-stone p-6 text-ink sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <section data-main aria-label="Your order" className="dark rounded-xl bg-stone p-6 text-ink sm:p-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 className="font-mono text-[13px] text-muted">Your order</h2>
         <ul className="mt-5 space-y-2.5 text-[16px] leading-6">
           {lines(order.picks).map((l) => (
