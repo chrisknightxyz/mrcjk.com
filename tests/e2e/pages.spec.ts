@@ -6,7 +6,7 @@ const PAGES = ["/", "/services", "/ai", "/retainer", "/work", "/pricing", "/priv
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/option-b", "/start", "/start?pick=retainer", "/stop/nope", "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/start", "/start?pick=retainer", "/stop/nope", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];

@@ -284,7 +284,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
 test("a visitor in the UK sees US dollars on every page", async ({ browser }) => {
   const page = await (await browser.newContext({ timezoneId: "Europe/London", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
   await page.route(/cal\.com|vercel/, (r) => r.abort());
-  for (const path of ["/", "/option-b", "/pricing", "/services", "/ai", "/retainer", "/start"]) {
+  for (const path of ["/", "/pricing", "/services", "/ai", "/retainer", "/start"]) {
     await page.goto(path);
     await expect(page.locator("main")).toContainText("$");
     expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);

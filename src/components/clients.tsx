@@ -6,7 +6,7 @@ export function Clients({ className = "" }: { className?: string }) {
   return (
     <section className={`${WRAP} ${className} grid items-center gap-10 border-y border-ink/10 py-14 lg:grid-cols-2 lg:py-20`}>
       <p className="text-[24px] leading-[32px] tracking-[-0.01em] sm:text-[30px] sm:leading-[38px]">
-        Before this, <span className="block text-muted">I made digital work for</span>
+        I&apos;ve made work for the world&apos;s biggest brands. <span className="block text-muted">Now it&apos;s your turn.</span>
       </p>
       <ul className="flex flex-wrap items-center justify-between gap-6">
         {clients.map((c) => (

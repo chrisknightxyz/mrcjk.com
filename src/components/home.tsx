@@ -14,8 +14,7 @@ import { shownCurrency } from "@/lib/shown-currency";
 import { checkoutOn } from "@/lib/stripe";
 
 // Opens with the work; then the menu, ready to order, how it works, and what a website does.
-// `full` adds the promises, a line for each website and kind of business, pictured steps and what comes with every website.
-export async function Home({ full = false }: { full?: boolean }) {
+export async function Home() {
   const currency = await shownCurrency();
   return (
     <>
@@ -26,8 +25,7 @@ export async function Home({ full = false }: { full?: boolean }) {
             <GetDiscovered />{" "}
             <span className="mt-3 block text-balance text-[38px] leading-[43px] tracking-[-0.02em] sm:mt-4 sm:text-[60px] sm:leading-[66px]">Websites that make you money</span>
           </h1>
-          {full && (
-            <ul className="rise mx-auto mt-5 flex max-w-[640px] flex-wrap justify-center gap-x-5 gap-y-1 text-[16px] leading-6 text-body [animation-delay:60ms]">
+          <ul className="rise mx-auto mt-5 flex max-w-[640px] flex-wrap justify-center gap-x-5 gap-y-1 text-[16px] leading-6 text-body [animation-delay:60ms]">
               {promises.map((p) => (
                 <li key={p} className="flex gap-2">
                   <Tick />
@@ -35,7 +33,6 @@ export async function Home({ full = false }: { full?: boolean }) {
                 </li>
               ))}
             </ul>
-          )}
           <div className="rise mx-auto mt-7 grid max-w-[300px] gap-3 [animation-delay:120ms] sm:mt-8">
             <Button href="/start" arrow>
               Build my website
@@ -46,7 +43,7 @@ export async function Home({ full = false }: { full?: boolean }) {
           </div>
         </div>
         <section id="work" aria-label="Websites I've designed" className={`${WRAP} rise [animation-delay:240ms]`}>
-          <SiteStack lines={full} />
+          <SiteStack />
         </section>
 
         <section id="pricing" className={`${WRAP} pt-20 lg:pt-36`}>
@@ -56,16 +53,16 @@ export async function Home({ full = false }: { full?: boolean }) {
           </div>
         </section>
 
-        <HowItWorks pictures={full} />
+        <HowItWorks />
         <section id="businesses" className={`${WRAP} ${GAP}`}>
           <Head title="Built for your business" sub="Pick yours to see an example" />
           <div className="mt-8 lg:mt-14">
-            <SectorTabs lines={full} />
+            <SectorTabs />
           </div>
         </section>
         <Clients className="mt-24 lg:mt-44" />
         <About className={GAP} />
-        <Included checklist={full} />
+        <Included />
         <AiBand />
         <Faq items={faqsIn(currency).filter((f) => !servicesFaq(f.q))} />
         <Close photo />

@@ -225,8 +225,23 @@ summary::-webkit-details-marker {
 .ask { animation: ask 9s ease-out infinite; }
 .think { animation: think 9s linear infinite; }
 .say { animation: say 9s ease-out infinite; }
-:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say) { animation-play-state: paused; }
-[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say) { animation-play-state: running; }
+/* An example website scrolls down, resting at each part; the booking or sale arrives while it rests. */
+@keyframes scroll-page {
+  0%, 16% { transform: none; }
+  24%, 38% { transform: translateY(calc((100cqh - 100%) * 0.36)); }
+  46%, 60% { transform: translateY(calc((100cqh - 100%) * 0.7)); }
+  68%, 90% { transform: translateY(calc(100cqh - 100%)); }
+  98%, 100% { transform: none; }
+}
+@keyframes win {
+  0%, 6% { opacity: 0; translate: 0 14px; }
+  10%, 96% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+.scroll-page { animation: scroll-page 18s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.win { animation: win 18s ease-out infinite; }
+:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: paused; }
+[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: running; }
 
 /* Without JavaScript nothing can unfold, so the service groups stay open. */
 html:not(.js) .fold {
