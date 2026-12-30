@@ -1,40 +1,36 @@
 import { CloseDay } from "@/components/close-day";
-import { About } from "@/components/about";
 import { Button } from "@/components/button";
-import { Clients } from "@/components/clients";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
-import { OrderBuilder } from "@/components/order-builder";
-import { AiBand, HowItWorks, Included } from "@/components/home-sections";
-import { ExpertWith, GetDiscovered } from "@/components/logos";
+import { Found } from "@/components/found";
+import { AiBand } from "@/components/home-sections";
+import { GetDiscovered } from "@/components/logos";
+import { Maker } from "@/components/maker";
 import { NameIt } from "@/components/name-it";
-import { SiteStack } from "@/components/site-stack";
+import { Opening } from "@/components/opening";
 import { SiteHeader } from "@/components/site-header";
-import { Faq, GAP, Head, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsOn, promises } from "@/content/site";
+import { Faq, HEAD, TextLink, WRAP } from "@/components/ui";
+import { contact, faqsOn, promises, quoted } from "@/content/site";
+import { usd } from "@/lib/basket";
 import { shownCurrency } from "@/lib/shown-currency";
-import { checkoutOn } from "@/lib/stripe";
 
-// Opens with the work; then the menu, ready to order, how it works, and what a website does.
+// Nine sections, each with its own background, one point and one action. They start with the work and end with the order.
 export async function Home() {
   const currency = await shownCurrency();
   return (
     <>
       <SiteHeader />
       <main className="overflow-x-clip">
-        <div className={`${WRAP} pt-7 text-center lg:pt-16`}>
+        {/* One opening: the promise, then real websites that hold while the page scrolls. */}
+        <div className={`${WRAP} relative z-10 pb-9 pt-7 text-center lg:pb-12 lg:pt-10`}>
           <h1 className="rise">
             <GetDiscovered />{" "}
-            <span className="mt-3 block text-balance text-[38px] leading-[43px] tracking-[-0.02em] sm:mt-4 sm:text-[60px] sm:leading-[66px]">Websites that make you money</span>
+            <span className="mt-3 block text-balance text-[44px] leading-[46px] tracking-[-0.03em] sm:text-[60px] sm:leading-[64px] lg:text-[72px] lg:leading-[76px]">Websites that make you money</span>
           </h1>
-          <ul className="rise mx-auto mt-5 flex max-w-[640px] flex-wrap justify-center gap-x-5 gap-y-1 text-[16px] leading-6 text-body [animation-delay:60ms]">
-              {promises.map((p) => (
-                <li key={p} className="flex gap-2">
-                  <Tick />
-                  {p}
-                </li>
-              ))}
-            </ul>
-          <div className="rise mx-auto mt-7 grid max-w-[300px] gap-3 [animation-delay:120ms] sm:mt-8">
+          <p className="rise mt-4 text-[17px] leading-6 text-body [animation-delay:60ms] lg:text-[20px] lg:leading-7">
+            {promises[0]}. From {usd(quoted.website)}.
+          </p>
+          <div className="rise mx-auto mt-6 grid max-w-[300px] gap-3 [animation-delay:120ms]">
             <Button href="/start" arrow>
               Build my website
             </Button>
@@ -42,31 +38,36 @@ export async function Home() {
               Book a 15-minute call
             </Button>
           </div>
-          <ExpertWith className="rise mt-6 [animation-delay:180ms]" />
         </div>
-        <section id="work" aria-label="Websites I've designed" className={`${WRAP} rise [animation-delay:240ms]`}>
-          <SiteStack />
-        </section>
-
-        <section id="pricing" className={`${WRAP} pt-20 lg:pt-36`}>
-          <Head title="Pick what you need" sub="See the price as you go" link={<TextLink href="/pricing">What you get</TextLink>} />
-          <div className="mt-8 lg:mt-14">
-            <OrderBuilder checkout={checkoutOn()} />
+        <Opening />
+        <NameIt />
+        <Floor tone="paper" id="found" className="lg:[&>.floor-pad]:pb-24 lg:[&>.floor-pad]:pt-20">
+          <div className={WRAP}>
+            <h2 className={HEAD}>Searches in, customers out</h2>
+            <p className="mt-3 text-[17px] leading-6 text-muted lg:text-[20px] lg:leading-7">AEO and SEO websites for the US, UK and Canada</p>
+            <Grow className="fit mt-6 lg:mt-8">
+              <Found />
+            </Grow>
           </div>
-        </section>
-
-        <HowItWorks />
-        <section id="businesses" className={`${WRAP} ${GAP}`}>
-          <Head title="Put your name on it" sub="See it before you order" link={<TextLink href="/start?pick=website">Build yours</TextLink>} />
-          <div className="mt-8 lg:mt-14">
-            <NameIt />
-          </div>
-        </section>
-        <Clients className="mt-24 lg:mt-44" />
-        <About className={GAP} />
-        <Included />
+        </Floor>
         <AiBand />
-        <Faq items={faqsOn("home", currency)} />
+        <Maker />
+        <Floor tone="paper" id="pricing">
+          <div className={`${WRAP} text-center`}>
+            <h2>
+              <span className="block text-[20px] leading-7 text-muted lg:text-[24px] lg:leading-8">Your website, from</span>{" "}
+              <span className="block text-[clamp(88px,23vw,280px)] leading-[1.05] tracking-[-0.06em] tabular-nums">{usd(quoted.website)}</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-[34ch] text-balance text-[20px] leading-7 lg:text-[24px] lg:leading-8">Up to 5 pages, designed and written for you. Half to start, half when it&apos;s completed.</p>
+            <div className="mx-auto mt-8 grid max-w-[300px] justify-items-center gap-3">
+              <Button href="/start?pick=website" arrow className="w-full">
+                Build my website
+              </Button>
+              <TextLink href="/pricing#pricing-menu">See every service and price</TextLink>
+            </div>
+          </div>
+        </Floor>
+        <Faq items={faqsOn("home", currency).slice(0, 3)} />
         <CloseDay />
       </main>
       <Footer />

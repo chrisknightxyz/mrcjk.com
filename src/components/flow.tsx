@@ -22,8 +22,8 @@ export function Lines({ paths, delay }: { paths: string[]; delay: number }) {
 function Card({ top, bottom, delay, className, style }: { top: string; bottom: string; delay: number; className: string; style?: React.CSSProperties }) {
   return (
     <div className={`rise absolute rounded-lg border border-ink/10 bg-stone px-3.5 py-2.5 ${className}`} style={{ ...style, animationDelay: `${delay}ms` }}>
-      <p className="whitespace-nowrap text-[14px] leading-5 max-sm:text-[13px]">{top}</p>
-      <p className="font-mono text-[12px] leading-4 text-muted">{bottom}</p>
+      <p className="whitespace-nowrap text-[16px] leading-6 max-sm:text-[13px]">{top}</p>
+      <p className="font-mono text-[13px] leading-5 max-sm:text-[12px] text-muted">{bottom}</p>
     </div>
   );
 }
@@ -47,8 +47,9 @@ export function Pause({ playing, onChange, what = "the animation" }: { playing: 
 }
 
 // `settled` opens on the finished picture, with only the pulses moving.
-export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string; settled?: boolean }) {
-  const [active, setActive] = useState(0);
+// `first` is the set it opens on.
+export function Flow({ sets, label, settled, first = 0 }: { sets: FlowSet[]; label: string; settled?: boolean; first?: number }) {
+  const [active, setActive] = useState(first);
   const [playing, setPlaying] = useState(false);
   const many = sets.length > 1;
 
@@ -99,7 +100,7 @@ export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string;
           <div className="stage relative hidden h-[560px] w-[1280px] sm:block" style={{ "--w": 1280 } as React.CSSProperties}>
             <svg viewBox="0 0 1280 560" className="absolute inset-0 h-full w-full">
               <Lines delay={300} paths={left.map((y) => `M236 ${y + 28}C300 ${y + 28} 290 280 360 280`)} />
-              <Lines delay={1500} paths={right.map((y) => `M920 280C990 280 980 ${y + 28} 1044 ${y + 28}`)} />
+              <Lines delay={700} paths={right.map((y) => `M920 280C990 280 980 ${y + 28} 1044 ${y + 28}`)} />
             </svg>
             {s.asks.map(([q, where], i) => (
               <Card key={q} top={q} bottom={where} delay={i * 90} className="left-0 w-[236px]" style={{ top: left[i] }} />
@@ -108,14 +109,14 @@ export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string;
               <Screen>{s.screen}</Screen>
             </div>
             {s.outs.map(([what, note], i) => (
-              <Card key={what} top={what} bottom={note} delay={2100 + i * 140} className="right-0 w-[236px]" style={{ top: right[i] }} />
+              <Card key={what} top={what} bottom={note} delay={1000 + i * 120} className="right-0 w-[236px]" style={{ top: right[i] }} />
             ))}
           </div>
 
           <div className="stage relative h-[596px] w-[350px] sm:hidden" style={{ "--w": 350 } as React.CSSProperties}>
             <svg viewBox="0 0 350 596" className="absolute inset-0 h-full w-full">
               <Lines delay={300} paths={["M83 66C83 100 175 82 175 116", "M267 66C267 100 175 82 175 116"]} />
-              <Lines delay={1500} paths={["M175 440C175 480 83 460 83 496", "M175 440C175 480 267 460 267 496"]} />
+              <Lines delay={700} paths={["M175 440C175 480 83 460 83 496", "M175 440C175 480 267 460 267 496"]} />
             </svg>
             {narrow.map(([q, where], i) => (
               <Card key={q} top={q} bottom={where} delay={i * 90} className="top-0 w-[167px]" style={{ left: i * 183 }} />
@@ -126,7 +127,7 @@ export function Flow({ sets, label, settled }: { sets: FlowSet[]; label: string;
               </div>
             </div>
             {s.outs.slice(0, 2).map(([what, note], i) => (
-              <Card key={what} top={what} bottom={note} delay={2100 + i * 140} className="top-[496px] w-[167px]" style={{ left: i * 183 }} />
+              <Card key={what} top={what} bottom={note} delay={1000 + i * 120} className="top-[496px] w-[167px]" style={{ left: i * 183 }} />
             ))}
           </div>
         </div>

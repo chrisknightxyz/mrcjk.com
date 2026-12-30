@@ -108,9 +108,9 @@ test("the moving picture stays inside the page and its words inside their cards"
   }
 });
 
-test("the order builder adds up, and the stack of websites can be stepped through", async ({ page }) => {
+test("the order builder adds up", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pricing");
   const order = page.getByRole("region", { name: "Your order" });
   await expect(order.getByText("From $1,495")).toBeVisible();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
@@ -126,15 +126,32 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await expect(order.getByText("$425")).toBeVisible();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
   await expect(order.getByText("From $1,794")).toBeVisible();
+});
 
-  await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
-  await page.getByRole("button", { name: "HackHouse" }).click();
-  await expect(page.getByRole("link", { name: "HackHouse homepage" })).toBeVisible();
+test("the opening's websites hold and change with the scroll, and their buttons go to each", async ({ browser }) => {
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion })).newPage();
+    await page.goto("/");
+    const site = (name: string) => page.getByRole("link", { name: `${name} homepage` });
+    await expect(site("The London Grooming Company")).toBeVisible();
+    await page.locator("#work").getByRole("button", { name: "Private Clubs" }).click();
+    await expect(site("Private Clubs")).toBeInViewport({ ratio: 1 });
+    await expect(site("HackHouse")).toBeHidden();
+  }
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
+  await page.goto("/");
+  const stage = page.locator(".opening-stage");
+  const at = (f: number) => page.locator("#work").evaluate((el, f) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 64 + (el.clientHeight - el.firstElementChild!.clientHeight) * f, behavior: "instant" }), f);
+  await at(0.05);
+  await expect(stage.getByRole("button", { pressed: true })).toHaveAccessibleName("The London Grooming Company");
+  await at(0.95);
+  await expect(stage.getByRole("button", { pressed: true })).toHaveAccessibleName("CreatorBrands");
+  expect(Math.round((await stage.boundingBox())!.y)).toBe(64);
 });
 
 test("the total counts to its new amount, and lands on it", async ({ browser }) => {
   const page = await (await browser.newContext({ reducedMotion: "no-preference" })).newPage();
-  await page.goto("/");
+  await page.goto("/pricing");
   const order = page.getByRole("region", { name: "Your order" });
   const total = order.getByText(/^From \$/);
   await total.evaluate((el) => {
@@ -151,7 +168,7 @@ test("the total counts to its new amount, and lands on it", async ({ browser }) 
   await expect(order.locator("[aria-busy]")).toHaveCount(0);
 });
 
-test("on a phone the stack is swiped and the running total follows the list", async ({ browser }) => {
+test("on a phone the websites are swiped and the running total follows the list", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" })).newPage();
   await page.goto("/");
   const swipe = (from: number, to: number) =>
@@ -171,6 +188,7 @@ test("on a phone the stack is swiped and the running total follows the list", as
   await swipe(100, 300);
   await expect(page.getByRole("link", { name: "The London Grooming Company homepage" })).toBeVisible();
 
+  await page.goto("/pricing");
   const total = page.locator('a[href="#order"]');
   await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
@@ -189,17 +207,13 @@ test("on a phone the stack is swiped and the running total follows the list", as
   await expect(total).toBeHidden();
 });
 
-test("the front website plays its opening screen, follows the mouse, and stays still for reduced motion", async ({ browser }) => {
+test("the front website plays its opening screen and stays still for reduced motion", async ({ browser }) => {
   const shot = (page: import("@playwright/test").Page, i: number) => page.locator("#work [data-back]").nth(i).evaluate((el) => Number(getComputedStyle(el).opacity));
 
   const moving = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })).newPage();
   await moving.goto("/");
   await moving.locator("#work").scrollIntoViewIfNeeded();
-  const front = moving.locator("#work a").first();
-  await front.hover({ position: { x: 940, y: 300 } });
-  await expect.poll(() => shot(moving, 3)).toBe(1);
-  await front.hover({ position: { x: 20, y: 300 } });
-  await expect.poll(() => shot(moving, 1)).toBe(0);
+  await expect.poll(() => shot(moving, 1), { timeout: 8000 }).toBeGreaterThan(0.9);
 
   const still = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
   await still.goto("/");
@@ -231,8 +245,9 @@ test("a typed business name lands on the website, the phone, the search result a
         const kept = name.slice(0, 40);
         await part.getByRole("textbox").fill(name);
         await part.locator("[role=img]").last().scrollIntoViewIfNeeded();
-        await expect(part.getByText(kept, { exact: true })).toBeVisible();
-        await expect(part.getByText(`| ${kept}`)).toBeVisible();
+        const found = page.locator("#found");
+        await expect(found.getByText(kept, { exact: true }).locator("visible=true")).toHaveCount(1);
+        await expect(found.getByText(`| ${kept}`).locator("visible=true")).toHaveCount(1);
         for (const i of [0, 1]) {
           const site = part.frameLocator("iframe").nth(i);
           await expect(site.locator("[data-name]").first()).toHaveText(kept);
@@ -249,7 +264,7 @@ test("a typed business name lands on the website, the phone, the search result a
 test("the example website lays itself out for a phone when its edge is pulled, by hand and by keyboard", async ({ browser }) => {
   for (const width of [1280, 320]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
-    await page.goto("/");
+    await page.goto("/pricing");
     const edge = page.getByRole("slider", { name: /^Pull/ });
     await edge.scrollIntoViewIfNeeded();
     const site = page.frameLocator('iframe[src*="&pull"]').locator("html");
@@ -272,7 +287,7 @@ test("the example website lays itself out for a phone when its edge is pulled, b
   }
 });
 
-test("picking a business never moves the page, and the page you can pull becomes that business", async ({ page }) => {
+test("picking a business never moves the page", async ({ page }) => {
   await page.goto("/");
   const picks = page.locator("#businesses");
   await picks.getByRole("textbox").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -285,8 +300,26 @@ test("picking a business never moves the page, and the page you can pull becomes
     await page.waitForTimeout(700); // long enough for the new pages to load
     expect(await page.evaluate(() => scrollY)).toBe(before);
   }
-  await page.getByRole("slider", { name: /^Pull/ }).scrollIntoViewIfNeeded();
-  await expect(page.locator('iframe[src*="&pull"]')).toHaveAttribute("src", /flowers/);
+});
+
+test("the typed name stays on screen while the phone's picture covers the computer's", async ({ browser }) => {
+  for (const [width, height] of [[1440, 800], [1024, 768], [820, 1180], [390, 760]]) {
+    const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" })).newPage();
+    await page.goto("/");
+    const part = page.locator("#businesses");
+    const field = part.getByRole("textbox");
+    const [computer, phone] = [part.getByRole("img", { name: /on a computer/ }), part.getByRole("img", { name: /on a phone/ })];
+    const to = (y: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+    const top = await part.evaluate((e) => e.getBoundingClientRect().top + scrollY - 64);
+    await to(top);
+    const first = (await field.boundingBox())!;
+    const tall = (await computer.boundingBox())!.height;
+    await to(top + tall);
+    expect(Math.round((await field.boundingBox())!.y), `${width}`).toBe(Math.round(first.y));
+    expect(Math.round((await phone.boundingBox())!.y), `${width}`).toBe(64);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.close();
+  }
 });
 
 test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {

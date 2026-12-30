@@ -1,64 +1,144 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { Floor, Grow } from "@/components/floor";
+import { HEAD, WRAP } from "@/components/ui";
 import { caseStudies, comingSoon } from "@/content/site";
-import { PlayOnHover, SiteScreen, type Site } from "./site-screen";
-import { PlayIcon } from "./site-stack";
+import { PlayIcon } from "./play-icon";
+import { Hero, isStill, play, type Site } from "./site-screen";
 
-// A live website on a dark tile: hover plays its opening screen, and on a phone it plays while it's in view.
-export function WorkTile({ site: c, moving = true }: { site: Site; moving?: boolean }) {
+const FRAME = "relative block w-full overflow-clip shadow-[0_30px_80px_rgb(0_0_0/0.35)]";
+
+// A live website's opening screen, whole, on a computer.
+function Computer({ site: c, className = "", sizes = "(min-width: 1024px) 70vw, 95vw" }: { site: Site; className?: string; sizes?: string }) {
   return (
-    <a href={c.url} target="_blank" rel="noopener noreferrer" className="group block">
-      <span className="dark relative block aspect-[4/3] md:aspect-[5/4] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_80%_0%,rgb(var(--line)),rgb(var(--stone))_65%)]">
-        <PlayOnHover inView={moving} className="absolute left-[4%] top-[13%] block aspect-[16/10] w-[82%] md:left-[7%] md:top-[20%] md:w-[76%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none">
-          <SiteScreen site={c} alt={`${c.name} homepage`} sizes="(min-width: 768px) 480px, 75vw" phoneSizes="(min-width: 640px) 90px, 14vw" />
-        </PlayOnHover>
-      </span>
-      <span className="mt-6 block text-[20px] leading-7">{c.name}</span>
-      <span className="mt-1 block text-[16px] leading-6 text-muted">
-        {c.sector}
-        {c.own && ", my product"}
-      </span>
-    </a>
+    <span className={`${FRAME} aspect-[16/10] rounded-lg ring-1 ring-black/10 lg:rounded-2xl ${className}`}>
+      <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes={sizes} alt={`${c.name} homepage`} />
+    </span>
   );
 }
 
-// Every live website, filtered by kind of business.
-export function WorkGrid() {
-  const types = ["All", ...Array.from(new Set(caseStudies.map((c) => c.type)))];
-  const [type, setType] = useState("All");
-  const [moving, setMoving] = useState(true);
-  const shown = caseStudies.filter((c) => type === "All" || c.type === type);
+// The same website on a phone.
+function Phone({ site: c, className = "" }: { site: Site; className?: string }) {
   return (
-    <>
-      <div role="group" aria-label="Kind of business" className="-mx-3 flex flex-wrap">
-        {types.map((t) => (
-          <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)} className={`h-11 px-3 text-[16px] transition ${t === type ? "text-ink" : "text-muted hover:text-ink"}`}>
-            {t}
-          </button>
-        ))}
-        {/* Touch screens only: there the sites move on their own. */}
-        <button type="button" onClick={() => setMoving(!moving)} aria-label={moving ? "Pause the pictures" : "Play the pictures"} className="ml-auto hidden h-11 w-11 items-center justify-center text-muted hover:text-ink motion-reduce:!hidden [@media(hover:none)]:flex">
-          <PlayIcon playing={moving} />
+    <span className={`${FRAME} rounded-[clamp(18px,3vw,40px)] bg-black p-[clamp(3px,0.4vw,6px)] ring-1 ring-white/30 ${className}`}>
+      <Image src={`/work/${c.shot}-mobile.webp`} alt={`${c.name} on a phone`} width={692} height={1498} sizes="(min-width: 640px) 360px, 70vw" className="block h-auto w-full max-w-none rounded-[clamp(15px,2.6vw,34px)]" />
+    </span>
+  );
+}
+
+// Each website has its own floor, in a color of its own, and its own way of standing on it.
+const look: Record<string, { color?: string; light?: boolean; how: "full" | "left" | "right" | "center" | "phone" }> = {
+  londongrooming: { how: "full" },
+  hackhouse: { color: "#17263a", how: "left" },
+  richardknightuk: { color: "#ece7d6", light: true, how: "right" },
+  theprivateclubs: { color: "#9fc0da", light: true, how: "center" },
+  creatorbrands: { color: "#e07a5f", light: true, how: "phone" },
+};
+
+function Words({ site: c, playing, toggle, center }: { site: Site; playing: boolean; toggle: () => void; center?: boolean }) {
+  return (
+    <div className={center ? "mx-auto text-center" : ""}>
+      <h2 className={`${HEAD} text-balance`}>{c.name}</h2>
+      <p className={`mt-4 max-w-[34ch] text-[17px] leading-7 lg:text-[20px] ${center ? "mx-auto" : ""}`}>
+        {c.line}
+        {c.own && " My own product."}
+      </p>
+      <p className="mt-2 text-[16px] leading-6 text-ink/80">{c.built.join(", ")}</p>
+      <p className={`mt-3 flex items-center gap-2 ${center ? "justify-center" : ""}`}>
+        <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+          {c.domain} <span aria-hidden="true">↗</span>
+        </a>
+        <button type="button" onClick={toggle} aria-label={playing ? `Pause ${c.name}` : `Play ${c.name}`} className="flex h-11 w-11 items-center justify-center motion-reduce:hidden">
+          <PlayIcon playing={playing} />
         </button>
+      </p>
+    </div>
+  );
+}
+
+function SiteFloor({ site: c }: { site: Site }) {
+  const { color, light, how } = look[c.shot] ?? { how: "center" as const };
+  const box = useRef<HTMLDivElement>(null);
+  const anims = useRef<Animation[]>([]);
+  const [playing, setPlaying] = useState(true);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+  // Its opening screen plays once while it's in view, and rests on a whole picture.
+  useEffect(() => {
+    if (isStill()) return;
+    if (seen && playing && !anims.current.length) anims.current = play(box.current!);
+    anims.current.forEach((a) => (seen && playing ? a.play() : a.pause()));
+  }, [seen, playing]);
+
+  const words = <Words site={c} playing={playing} toggle={() => setPlaying(!playing)} center={how === "center"} />;
+  return (
+    <Floor tone={light ? "paper" : color ? "set" : "night"} color={color} flush>
+      <div ref={box}>
+        {how === "full" && (
+          <>
+            <span className="relative block aspect-[16/10] overflow-clip max-sm:hidden">
+              <Hero src={`/work/${c.shot}`} film={c.film} drift={c.drift} w={1920} h={1200} sizes="100vw" alt={`${c.name} homepage`} eager />
+            </span>
+            <span className="relative block aspect-[692/1498] overflow-clip sm:hidden">
+              <Hero src={`/work/${c.shot}-mobile`} film={c.film} w={692} h={1498} sizes="100vw" alt={`${c.name} on a phone`} />
+            </span>
+            <div className={`${WRAP} pb-24 pt-10 lg:pb-32 lg:pt-14`}>{words}</div>
+          </>
+        )}
+        {how === "left" && (
+          <div className="grid items-center gap-12 pb-24 pt-12 lg:min-h-[min(100svh,1000px)] lg:grid-cols-[1.9fr_1fr] lg:gap-20 lg:py-24">
+            <Grow className="relative pl-5 pr-[17%] sm:pl-10 lg:pl-12 lg:pr-[9%]">
+              <Computer site={c} />
+              <Phone site={c} className="!absolute -bottom-[14%] right-[4%] !w-[24%] lg:right-0 lg:!w-[19%]" />
+            </Grow>
+            <div className="mt-6 px-5 sm:px-10 lg:mt-0 lg:pl-0 lg:pr-12">{words}</div>
+          </div>
+        )}
+        {how === "right" && (
+          <div className={`${WRAP} grid items-center gap-12 pb-24 pt-20 lg:min-h-[min(100svh,1000px)] lg:grid-cols-[1fr_1.7fr] lg:gap-20 lg:py-24`}>
+            {words}
+            <Grow className="max-sm:mx-auto max-sm:w-[68%]">
+              <Computer site={c} className="max-sm:hidden" />
+              <Phone site={c} className="sm:hidden" />
+            </Grow>
+          </div>
+        )}
+        {how === "center" && (
+          <div className="pb-14 pt-20 lg:pb-20 lg:pt-28">
+            <div className={WRAP}>{words}</div>
+            <Grow className="mx-auto mt-10 w-[calc(100%-24px)] max-w-[1500px] lg:mt-14 lg:w-[min(calc(100%-96px),calc((100svh-120px)*1.6))]">
+              <Computer site={c} sizes="100vw" />
+            </Grow>
+          </div>
+        )}
+        {how === "phone" && (
+          <div className={`${WRAP} grid items-center gap-12 pb-24 pt-20 sm:grid-cols-2 lg:min-h-[min(100svh,1000px)] lg:gap-20 lg:py-24`}>
+            <Grow className="mx-auto w-[68%] max-sm:order-2 sm:w-full sm:max-w-[min(360px,calc((100svh-160px)*0.462))]">
+              <Phone site={c} />
+            </Grow>
+            {words}
+          </div>
+        )}
       </div>
-      <ul className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-y-20">
-        {shown.map((c) => (
-          <li key={c.url} className="rise">
-            <WorkTile site={c} moving={moving} />
-            <p className="mt-2 text-[16px] text-muted">{c.built.join(" · ")}</p>
-          </li>
-        ))}
-        {type === "All" &&
-          comingSoon.map((name) => (
-            <li key={name} className="rise">
-              <span className="flex aspect-[2/1] flex-col md:aspect-[5/4] items-center justify-center gap-2 rounded-xl border border-ink/10 text-[30px] tracking-[-0.014em]">
-                {name}
-                <span className="font-mono text-[13px] tracking-normal text-muted">Coming soon</span>
-              </span>
-            </li>
-          ))}
-      </ul>
-    </>
+    </Floor>
+  );
+}
+
+// Every live website, one to a screen, then what's next.
+export function Sites() {
+  return caseStudies.map((c) => <SiteFloor key={c.url} site={c} />);
+}
+
+export function Next() {
+  return (
+    <p className="text-[17px] leading-7 text-muted">
+      Coming soon: <span className="text-ink">{comingSoon.join(", ")}</span>
+    </p>
   );
 }

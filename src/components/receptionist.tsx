@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Tick } from "@/components/ui";
 
@@ -43,11 +42,8 @@ export function Receptionist() {
   }, []);
 
   return (
-    <div ref={box} data-main className="grid overflow-clip rounded-xl bg-[#063b39] text-white md:grid-cols-2 lg:grid-cols-[4fr_5fr_4fr]">
-      <div className="relative h-[290px] bg-[#1fb3a6] max-lg:md:col-span-2 lg:h-auto">
-        <Image src="/shots/dental.cbd798.webp" alt="" fill sizes="(min-width: 1024px) 560px, 92vw" className="object-cover max-lg:object-[50%_30%]" />
-      </div>
-      <div className="flex flex-col p-5 lg:p-8">
+    <div ref={box} data-main className="grid text-white md:grid-cols-2 lg:gap-4">
+      <div className="flex flex-col bg-[#063b39] px-5 py-8 md:p-8 lg:rounded-2xl">
         <div role="group" aria-label="Ask the receptionist" className="grid gap-2">
           {talks.map((x, i) => (
             <button
@@ -72,7 +68,7 @@ export function Receptionist() {
           </p>
         </div>
       </div>
-      <div className="bg-[#e6f7f4] p-5 text-[#063b39] lg:p-8">
+      <div className="bg-[#e6f7f4] px-5 pb-16 pt-8 text-[#063b39] md:p-8 lg:rounded-2xl">
         <p className="flex justify-between text-[17px] leading-6">
           Thursday
           <span className="text-[13px]">Example</span>
@@ -82,7 +78,7 @@ export function Receptionist() {
             const mine = booked && time === t.book;
             const who = mine ? t.who : booked && time === t.free ? "" : was;
             return (
-              <li key={time} className="flex h-11 items-center gap-4 border-t border-[#063b39]/15 text-[14px] leading-5 lg:h-12 lg:text-[16px]">
+              <li key={time} className="flex h-11 items-center gap-4 border-t border-[#063b39]/15 text-[14px] leading-5 lg:h-12 xl:text-[16px]">
                 <span className="w-[72px] shrink-0 whitespace-nowrap">{time}</span>
                 <span className={`flex h-8 flex-1 items-center rounded-lg px-3 ${booked ? "transition duration-300" : ""} ${mine ? "bg-[#ff7a59] text-[#2b0b02]" : who ? "bg-[#063b39]/10" : ""}`}>{who || "Open"}</span>
               </li>

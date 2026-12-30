@@ -1,0 +1,26 @@
+/* The opening's websites (components/opening.tsx). The stage holds under the top bar while the page scrolls by, and the
+   next website comes up over the last. Without room or motion it is one still stage with buttons. */
+.opening { --n: 5; --stage: calc(100svh - 64px); position: relative; padding-bottom: 28px; }
+@media (min-aspect-ratio: 1/1) { .opening { --stage: min(100svh - 64px, (100vw - 40px) * 0.5 + 200px); } }
+@media (min-width: 1024px) { .opening { padding-bottom: 44px; } }
+.opening-stage { position: relative; height: var(--stage); min-height: 460px; overflow: clip; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .opening { height: calc(var(--stage) + (var(--n) - 1) * 32svh + 20svh + 44px); }
+  .opening-stage { position: sticky; top: 64px; }
+}
+/* A computer screen, whole, as large as the room above its name allows. */
+.opening-screens { --h: calc(var(--stage) - 160px); position: absolute; inset: 16px 0 auto; margin-inline: auto; width: min(100vw - 40px, var(--h) * 1.6, 1500px); aspect-ratio: 16 / 10; }
+@media not all and (min-aspect-ratio: 1/1) { .opening-screens { width: min(100vw - 88px, (var(--stage) - 132px) * 0.462); aspect-ratio: 692 / 1498; } }
+@media (min-aspect-ratio: 1/1) { .opening-screens { width: min((100vw - 40px) * 0.8, var(--h) * 1.6, 1500px); } }
+.opening-screens > a { position: absolute; inset: 0; transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s, visibility 0s; }
+.opening-screens > [data-at="next"] { transform: translateY(112%); visibility: hidden; transition-delay: 0s, 0s, 0.8s; }
+.opening-screens > [data-at="past"] { transform: scale(0.9) translateY(-3%); opacity: 0; visibility: hidden; transition-delay: 0s, 0.25s, 1.05s; }
+.opening-glow { position: absolute; inset: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; opacity: 0; transition: opacity 1s; }
+.opening-glow[data-on] { opacity: 0.42; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .opening-grow { transform-origin: 50% 0; animation: opening-grow linear both; animation-timeline: scroll(); animation-range: 0 380px; }
+  }
+}
+@keyframes opening-grow { from { transform: scale(0.84); } }
+@media (prefers-reduced-motion: reduce) { .opening-screens > a, .opening-glow { transition: none; } }

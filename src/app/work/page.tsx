@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { Close } from "@/components/close";
-import { About } from "@/components/about";
-import { Clients } from "@/components/clients";
-import { Floor, Grow } from "@/components/floor";
+import { Floor } from "@/components/floor";
 import { Footer } from "@/components/footer";
-import { SectorTabs } from "@/components/sector-tabs";
+import { Brands } from "@/components/maker";
 import { SiteHeader } from "@/components/site-header";
 import { Head, PageTop, WRAP } from "@/components/ui";
-import { WorkGrid } from "@/components/work";
+import { Next, Sites } from "@/components/work";
 import { portfolio } from "@/content/site";
 import { pageMeta } from "@/lib/meta";
 
@@ -23,16 +21,13 @@ export default function WorkPage() {
     <>
       <SiteHeader />
       <main>
-        <Floor flush className="pb-24 lg:pb-40">
-        <PageTop eyebrow="Work" title="Websites I've designed" sub="Open one and look around" />
-        <section className={`${WRAP} pt-10 lg:pt-14`}>
-          <WorkGrid />
-        </section>
-        </Floor>
+        <div className="pb-16 lg:pb-24">
+          <PageTop eyebrow="Work" title="Websites I've designed" sub="Open one and look around" />
+        </div>
+        <Sites />
 
         <Floor tone="paper">
-          <Clients className="!border-0 !py-0" />
-          <div className={`${WRAP} mt-20 lg:mt-28`}>
+          <div className={WRAP}>
           <Head title="Earlier work" sub="Startups, apps and global brands" />
           <ul className="mt-12 border-t border-ink/10">
             {portfolio.map((w) => (
@@ -50,21 +45,13 @@ export default function WorkPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-10">
+            <Next />
+          </div>
+          <Brands className="mt-20 lg:mt-28" />
           </div>
         </Floor>
 
-        <Floor id="examples">
-          <div className={WRAP}>
-          <Head title="Yours could be next" sub="Examples by kind of business" />
-          <Grow className="mt-10 lg:mt-14">
-            <SectorTabs />
-          </Grow>
-          </div>
-        </Floor>
-
-        <Floor tone="paper">
-          <About />
-        </Floor>
         <Close />
       </main>
       <Footer />

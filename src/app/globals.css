@@ -300,6 +300,11 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
   .stage { zoom: tan(atan2(100vw - 40px, var(--w) * 1px)); }
 }
 
+/* Inside .fit it also fits the window's height, so it is whole on screen with its headline. */
+@media (min-width: 640px) {
+  .fit .stage { margin-inline: auto; zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px)), tan(atan2(max(100svh - 350px, 420px), 560px))); }
+}
+
 /* The retainer's month (components/retainer-month.tsx): the bouquet travels, and each new picture opens from behind it. */
 @keyframes bloom {
   from { clip-path: circle(0% at var(--from)); }

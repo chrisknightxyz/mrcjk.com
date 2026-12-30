@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 // Near-black canvas, white ink and greys, hairlines and pill buttons; light mode swaps them. Colours are CSS
 // variables (globals.css) so light and dark mode swap in one place.
@@ -37,5 +38,11 @@ export default {
       },
     },
   },
-  plugins: [],
+  // The opening's websites (components/opening.tsx): a computer on a screen that is wider than tall, a phone on one that is taller.
+  plugins: [
+    plugin(({ addVariant }) => {
+      addVariant("broad", "@media (min-aspect-ratio: 1/1)");
+      addVariant("tall", "@media not all and (min-aspect-ratio: 1/1)");
+    }),
+  ],
 } satisfies Config;

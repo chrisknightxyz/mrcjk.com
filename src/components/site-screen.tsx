@@ -9,7 +9,7 @@ export type Site = (typeof caseStudies)[number];
 export const HERO_MS = 8000;
 
 // One screen of a live website: what moves is at the back; its words, bar and buttons sit still on top, so nothing is ever cut off.
-function Hero({ src, film, drift, w, h, sizes, alt, eager }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean }) {
+export function Hero({ src, film, drift, w, h, sizes, alt, eager }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean }) {
   const pic = { width: w, height: h, sizes, className: "absolute inset-0 h-full w-full max-w-none object-cover" };
   const backs = film ? Array.from({ length: film }, (_, i) => `${src}-back${i + 1}.webp`) : [`${src}-back.webp`];
   return (
@@ -67,13 +67,6 @@ export function play(el: Element): Animation[] {
 }
 
 export const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// Leans a screen towards the pointer. Clears when the pointer leaves.
-export const lean = (el: HTMLElement, x?: number, y?: number) => {
-  if (x === undefined || y === undefined) return void (el.style.transform = "");
-  const r = el.getBoundingClientRect();
-  el.style.transform = `perspective(1400px) rotateX(${(0.5 - (y - r.top) / r.height) * 5}deg) rotateY(${((x - r.left) / r.width - 0.5) * 7}deg)`;
-};
 
 // Hover or focus plays the site's opening screen; leaving winds it back. On touch screens it plays while it's in view.
 export function PlayOnHover({ children, className, inView = true }: { children: ReactNode; className: string; inView?: boolean }) {

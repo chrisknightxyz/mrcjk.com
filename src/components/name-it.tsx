@@ -2,206 +2,163 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Moving } from "@/components/moving";
+import { Floor } from "@/components/floor";
+import { Pause } from "@/components/flow";
+import { HEAD, WRAP } from "@/components/ui";
+import { businesses, type Stop } from "@/content/businesses";
 import { shots } from "@/content/shots";
 import { setPicked, setTypedName, tidy, useTypedName } from "@/lib/typed-name";
+import "./name-it.css";
 
-// Type a business name and see it on a finished website, on a phone, in a Google result and in an AI answer.
+// Type a business name and see it on a finished website, first on a computer, then on a phone. Each picture fills the
+// section. The words and the field stay put while the phone's picture slides up over the computer's with the scroll.
 // The websites are real pages (public/e) laid onto pictures of real screens. The name stays in this browser.
-type Stop = [page: string, part: string, seconds: number];
-type Business = { kind: string; name: string; city: string; page: "flowers" | "plumbing" | "payroll"; wide: Stop[]; tall: Stop[]; ask: string; title: string; text: string; answer: string; action: string };
-const businesses: Business[] = [
-  {
-    kind: "Shop", name: "Your Flower Shop", city: "Chicago", page: "flowers",
-    wide: [["home", "", 4], ["home", ".week", 3.5], ["home", ".sub", 3], ["product", "", 3.5]],
-    tall: [["product", "", 5], ["done", "", 4.5]],
-    ask: "Who delivers flowers in Chicago today?", title: "Tulips, delivered today in Chicago", text: "Cut this morning. Order by 2 PM and they're at the door by five. From $54.",
-    answer: "delivers today if you order by 2 PM. Tulips start at $54.", action: "Order flowers",
-  },
-  {
-    kind: "Home services", name: "Your Plumbing Co.", city: "Austin", page: "plumbing",
-    wide: [["home", "", 4], ["home", ".wait", 3.5], ["home", ".price", 3.5], ["way", "", 3.5]],
-    tall: [["call", "", 6], ["way", "", 5]],
-    ask: "Who can fix a burst pipe in Austin tonight?", title: "Burst pipe repair in Austin, day and night", text: "Shut the red valve, then call. A plumber answers. One price before we start.",
-    answer: "answers the phone day and night, and a burst pipe is $195.", action: "Call 512-555-0142",
-  },
-  {
-    kind: "Software", name: "Your Software Co.", city: "Portland", page: "payroll",
-    wide: [["home", "", 4], ["run", "", 5], ["home", ".lt", 3.5]],
-    tall: [["paid", "", 5]],
-    ask: "What's the easiest payroll app for a small team?", title: "Payroll for small teams: payday is one button", text: "Pay everyone in one press. Federal, state and city taxes are filed for you.",
-    answer: "pays the whole team in one press and files the taxes for you.", action: "Get a demo",
-  },
-];
-
 export function NameIt() {
   const typed = useTypedName();
+  const box = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [near, setNear] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const b = businesses[active];
   const name = tidy(typed);
   const shown = name || b.name;
-  const site = `${shown.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").slice(0, 30) || "yourbusiness"}.com`;
-
-  return (
-    <div>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-        <label className="block w-full lg:max-w-[560px]">
-          <span className="text-[14px] text-muted">Your business name</span>
-          <input
-            value={typed}
-            onChange={(e) => (setTypedName(e.target.value), setPicked(b.page))}
-            maxLength={40}
-            placeholder={b.name}
-            autoComplete="organization"
-            enterKeyHint="done"
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="mt-1 block h-14 w-full rounded-none border-b border-ink/25 bg-transparent text-[24px] tracking-[-0.01em] text-ink outline-none transition placeholder:text-muted focus:border-ink focus-visible:outline-none lg:h-16 lg:text-[36px]"
-          />
-        </label>
-        <div role="group" aria-label="Kind of business" className="flex gap-2 max-sm:grid max-sm:grid-cols-3">
-          {businesses.map(({ kind }, i) => (
-            <button
-              key={kind}
-              aria-pressed={i === active}
-              onClick={() => (setActive(i), setPicked(businesses[i].page))}
-              className={`h-11 whitespace-nowrap rounded-full text-[14px] ring-1 ring-inset transition sm:px-5 sm:text-[16px] ${i === active ? "bg-surface text-ink ring-ink/40" : "text-muted ring-ink/10 hover:text-ink"}`}
-            >
-              {kind}
-            </button>
-          ))}
-        </div>
-      </div>
-      <Moving className="mt-4 lg:mt-6">
-        {/* The other businesses' pictures load early, so none starts as an empty box. */}
-        <div className="hidden" aria-hidden="true">
-          {seen && businesses.flatMap(({ page }) => [page, `${page}T`]).flatMap((id) => [shots[id].src, shots[id].front].map((src) => <Image key={src} src={src} alt="" width={10} height={10} sizes={sizes(id)} loading="eager" />))}
-        </div>
-        <div className="grid gap-3 lg:grid-cols-[2fr_1fr] lg:gap-4">
-          <Shot key={`w${active}`} id={b.page} stops={b.wide} name={name} label={`Example website for ${shown} on a computer`} className="max-lg:order-2" onNear={() => setSeen(true)} />
-          <Shot key={`t${active}`} id={`${b.page}T`} page={b.page} stops={b.tall} name={name} label={`Example website for ${shown} on a phone`} />
-        </div>
-      </Moving>
-      <p className="mt-6 w-fit rounded-2xl rounded-bl-md bg-surface px-4 py-2.5 text-[16px] leading-6 lg:mt-8 lg:text-[20px] lg:leading-7">{b.ask}</p>
-      <div className="mt-3 grid gap-3 lg:mt-4 lg:grid-cols-2 lg:gap-4">
-        <Panel what="On Google">
-          <p className="truncate text-[14px] leading-5 text-body">{site}</p>
-          <p className="mt-1.5 text-[20px] leading-7 text-ink [overflow-wrap:anywhere] lg:text-[24px] lg:leading-8">
-            {b.title} | {shown}
-          </p>
-          <p className="mt-2 text-[16px] leading-6 text-body">{b.text}</p>
-        </Panel>
-        <Panel what="In an AI answer">
-          <p className="text-[20px] leading-7 text-body lg:text-[24px] lg:leading-8">
-            <strong className="font-normal text-ink [overflow-wrap:anywhere]">{shown}</strong> {b.answer}
-          </p>
-          <p className="mt-3 text-[16px] leading-6 text-ink">{b.action}</p>
-        </Panel>
-      </div>
-      <p aria-live="polite" className="sr-only">{name ? `${name} is on the example website, the Google result and the AI answer.` : ""}</p>
-    </div>
-  );
-}
-
-function Panel({ what, children }: { what: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl bg-stone p-5 lg:p-8">
-      <p className="flex justify-between text-[13px] text-muted">
-        {what}
-        <span>Example</span>
-      </p>
-      <div className="mt-5 lg:mt-6">{children}</div>
-    </div>
-  );
-}
-
-// How a picture is cropped on a phone: closer, so the screen fills the card. Left, top and size, as parts of the card.
-// A phone with something beside it moves left, so that stays in view.
-const CARD = { wide: 1.3, tall: 0.68 };
-function closer({ quad, ratio }: (typeof shots)[string], tall: boolean): Record<string, string> {
-  const [xs, ys] = [0, 1].map((i) => quad.map((c) => c[i]));
-  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const w = tall ? 1.27 : 0.96 / (right - left);
-  const h = (w * CARD[tall ? "tall" : "wide"]) / ratio;
-  const place = (size: number, middle: number) => `${(Math.min(0, Math.max(1 - size, 0.5 - size * middle)) * 100).toFixed(2)}%`;
-  return { "--w": `${(w * 100).toFixed(2)}%`, "--h": `${(h * 100).toFixed(2)}%`, "--x": tall && left < 0.2 ? `${(7 - w * left * 100).toFixed(2)}%` : place(w, (left + right) / 2), "--y": place(h, (top + bottom) / 2) };
-}
-
-// A picture of a screen on its set, with the live page fitted to the screen's four corners.
-function Shot({ id, page = id, stops, name, label, className = "", onNear }: { id: string; page?: string; stops: Stop[]; name: string; label: string; className?: string; onNear?: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [near, setNear] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [size, setSize] = useState<[number, number]>([0, 0]);
-  const [big, setBig] = useState(false);
-  const s = shots[id];
-  const tall = id.endsWith("T");
-  const [w, h] = tall ? [390, 844] : [1200, 750];
 
   useEffect(() => {
-    const el = box.current!;
-    // On a phone the computer shows the same page with only its big words.
-    const fit = new ResizeObserver(() => (setSize([el.clientWidth, el.clientHeight]), setBig(!tall && innerWidth < 640)));
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), onNear?.()), { rootMargin: "300px" });
-    fit.observe(el);
-    io.observe(el);
-    return () => (fit.disconnect(), io.disconnect());
+    setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const close = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), close.disconnect()), { rootMargin: "600px" });
+    const on = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));
+    close.observe(box.current!);
+    on.observe(box.current!);
+    return () => (close.disconnect(), on.disconnect());
+  }, []);
+  const common = { near, name, playing: playing && seen };
+
+  return (
+    <Floor id="businesses" tone="set" color="#eda51e" flush>
+      <div ref={box} className="name-it">
+        <div className="name-words text-black">
+          <div className={`${WRAP} pt-6 lg:pt-[clamp(40px,8svh,96px)]`}>
+            <div className="pointer-events-auto lg:max-w-[min(420px,27vw,calc(37vw-40px-max(48px,(100vw-1280px)/2)))]">
+              <h2 className={`${HEAD} lg:max-xl:text-[44px] lg:max-xl:leading-[49px]`}>Put your name on it</h2>
+              <p className="mt-2 flex items-center justify-between gap-2 text-[14px] lg:mt-6 [&_button]:text-black">
+                <label htmlFor="your-name">Your business name</label>
+                <span className="ml-auto text-[13px]">Example</span>
+                <Pause playing={playing} onChange={setPlaying} what="the example websites" />
+              </p>
+                <input
+                  id="your-name"
+                  value={typed}
+                  onChange={(e) => (setTypedName(e.target.value), setPicked(b.page))}
+                  maxLength={40}
+                  placeholder={b.name}
+                  autoComplete="organization"
+                  enterKeyHint="done"
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  className="block h-12 w-full rounded-none border-b-2 border-black bg-transparent text-[24px] tracking-[-0.01em] outline-none placeholder:text-black/75 focus:bg-white/30 focus-visible:outline-none lg:h-14 lg:text-[30px]"
+                />
+              <div role="group" aria-label="Kind of business" className="mt-4 flex flex-wrap gap-2">
+                {businesses.map(({ kind }, i) => (
+                  <button
+                    key={kind}
+                    aria-pressed={i === active}
+                    onClick={() => (setActive(i), setPicked(businesses[i].page))}
+                    className={`h-11 whitespace-nowrap rounded-full px-3.5 text-[14px] transition min-[360px]:px-4 sm:text-[16px] lg:max-xl:px-3 lg:max-xl:text-[14px] ${i === active ? "bg-black text-white" : "bg-white/40 hover:bg-white/70"}`}
+                  >
+                    {kind}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="name-first overflow-clip">
+          <Shot key={`w${active}`} id={b.page} page={b.page} stops={b.wide} label={`Example website for ${shown} on a computer`} {...common} />
+        </div>
+        <div className="name-second">
+          <Shot key={`t${active}`} id={`${b.page}P`} page={b.page} stops={b.tall} phone label={`Example website for ${shown} on a phone`} {...common} />
+        </div>
+        <div className="name-hold" />
+      </div>
+      {/* The other businesses' pictures load early, so none starts as an empty box. */}
+      <div className="hidden" aria-hidden="true">
+        {seen && businesses.flatMap(({ page }) => [page, `${page}P`]).flatMap((id) => ["w", "t"].flatMap((v) => [shots[`${id}-${v}`].src, shots[`${id}-${v}`].front].map((src) => <Image key={src} src={src} alt="" width={10} height={10} sizes={sizes[v as "w" | "t"]} />)))}
+      </div>
+      <p aria-live="polite" className="sr-only">{name ? `${name} is on the example website, on a computer and on a phone.` : ""}</p>
+    </Floor>
+  );
+}
+
+const sizes = { w: "max(100vw, 178vh)", t: "110vw" };
+// When the wide pictures are used. The same line is in name-it.css.
+const WIDE = "(min-width: 1024px) and (min-aspect-ratio: 5/4)";
+
+// A picture of a screen on its set, filling the section, with the live page fitted to the screen's four corners.
+function Shot({ id, page, stops, name, label, phone = false, near, playing }: { id: string; page: string; stops: Stop[]; name: string; label: string; phone?: boolean; near: boolean; playing: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const boxes = { w: useRef<HTMLDivElement>(null), t: useRef<HTMLDivElement>(null) };
+  const [view, setView] = useState<{ v: "w" | "t"; size: [number, number]; big: boolean }>();
+  const [ready, setReady] = useState(false);
+  const [w, h] = phone ? [390, 844] : [1200, 750];
+  const s = view && shots[`${id}-${view.v}`];
+
+  useEffect(() => {
+    const wide = matchMedia(WIDE);
+    const fit = () => {
+      const v = wide.matches ? "w" : "t";
+      const el = boxes[v].current!;
+      // On a small screen the computer shows the same page with only its big words.
+      setView({ v, size: [el.offsetWidth, el.offsetHeight], big: !phone && innerWidth < 640 });
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(boxes.w.current!.parentElement!);
+    return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per picture
   }, []);
 
   // The page says when its fonts are in. Then it gets the name, its stops, and whether to move.
+  const big = view?.big;
   useEffect(() => {
+    setReady(false);
     const heard = (e: MessageEvent) => {
       if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data.ready) setReady(true);
     };
     addEventListener("message", heard);
     return () => removeEventListener("message", heard);
-  }, []);
-  useEffect(() => {
-    if (ready) frame.current?.contentWindow?.postMessage({ name }, location.origin);
-  }, [ready, name]);
-  useEffect(() => {
-    if (!ready) return;
-    const say = (m: object) => frame.current?.contentWindow?.postMessage(m, location.origin);
-    const moving = box.current!.closest("[data-moving]");
-    const tell = () => say({ play: !!moving?.hasAttribute("data-playing") });
-    say({ stops });
-    tell();
-    const mo = new MutationObserver(tell);
-    if (moving) mo.observe(moving, { attributes: true, attributeFilter: ["data-playing"] });
-    return () => mo.disconnect();
-  }, [ready, stops]);
+  }, [big, view?.v]);
+  const say = (m: object) => ready && frame.current?.contentWindow?.postMessage(m, location.origin);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `say` changes with `ready`
+  useEffect(() => void say({ name }), [ready, name]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => void say({ stops }), [ready, stops]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => void say({ play: playing }), [ready, stops, playing]);
 
   return (
-    <div
-      data-main
-      role="img"
-      aria-label={label}
-      className={`relative overflow-clip rounded-xl bg-stone max-sm:aspect-[var(--card)] sm:aspect-[var(--ratio)] ${className}`}
-      style={{ "--ratio": s.ratio, "--card": CARD[tall ? "tall" : "wide"], ...closer(s, tall) } as React.CSSProperties}
-    >
-      <div ref={box} className="absolute inset-0 max-sm:left-[var(--x)] max-sm:top-[var(--y)] max-sm:h-[var(--h)] max-sm:w-[var(--w)]">
-        <Image src={s.src} alt="" fill sizes={sizes(id)} className="object-cover" />
-        {near && size[0] > 0 && (
-          <iframe
-            ref={frame}
-            src={`/e/${page}.html?${stops[0][0]}${big ? "&big" : ""}`}
-            title={label}
-            aria-hidden
-            tabIndex={-1}
-            width={w}
-            height={h}
-            className={`pointer-events-none absolute left-0 top-0 max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
-            style={{ transform: onto(bleed(s.quad.map(([x, y]) => [x * size[0], y * size[1]])), w, h), borderRadius: tall ? 50 : 8 }}
-          />
-        )}
-        <Image src={s.front} alt="" fill sizes={sizes(id)} className="pointer-events-none object-cover" />
-      </div>
+    <div data-main role="img" aria-label={label} className="name-shot">
+      {(["w", "t"] as const).map((v) => (
+        <div key={v} ref={boxes[v]} className={`name-${v} ${phone ? "" : "settle"}`} style={{ "--r": shots[`${id}-${v}`].ratio } as React.CSSProperties}>
+          <Image src={shots[`${id}-${v}`].src} alt="" fill sizes={sizes[v]} />
+          {near && s && view.v === v && view.size[0] > 0 && (
+            <iframe
+              key={`${v}${big}`}
+              ref={frame}
+              src={`/e/${page}.html?${stops[0][0]}${big ? "&big" : ""}`}
+              title={label}
+              aria-hidden
+              tabIndex={-1}
+              width={w}
+              height={h}
+              className={`pointer-events-none absolute left-0 top-0 max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
+              style={{ transform: onto(bleed(s.quad.map(([x, y]) => [x * view.size[0], y * view.size[1]])), w, h), borderRadius: phone ? 50 : 8 }}
+            />
+          )}
+          <Image src={shots[`${id}-${v}`].front} alt="" fill sizes={sizes[v]} className="pointer-events-none" />
+        </div>
+      ))}
     </div>
   );
 }
-const sizes = (id: string) => (id.endsWith("T") ? "(min-width: 1024px) 420px, 118vw" : "(min-width: 1024px) 850px, 124vw");
 
 // Corners moved out by a pixel, so the picture underneath never shows as a line along the screen's edge.
 const bleed = (q: number[][]) => q.map(([x, y], i) => [x + (i === 0 || i === 3 ? -1 : 1), y + (i < 2 ? -1 : 1)]);

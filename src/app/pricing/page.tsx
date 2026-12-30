@@ -5,10 +5,10 @@ import { Book } from "@/components/book";
 import { Button } from "@/components/button";
 import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
+import { OrderBuilder } from "@/components/order-builder";
 import { PayLine } from "@/components/pay-line";
 import { Retainer } from "@/components/retainer";
 import { Pull } from "@/components/pull";
-import { ServiceRows } from "@/components/service-rows";
 import { SiteHeader } from "@/components/site-header";
 import { TwoHalves } from "@/components/two-halves";
 import { Faq, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
@@ -17,6 +17,7 @@ import { priceLabel, startLink, usd } from "@/lib/basket";
 import { currencyName, price } from "@/lib/currency";
 import { faqJsonLd, offersJsonLd, pageMeta } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
+import { checkoutOn } from "@/lib/stripe";
 
 export const metadata: Metadata = pageMeta({
   title: "Website pricing for the US, UK and Canada",
@@ -124,10 +125,13 @@ export default async function PricingPage() {
 
         <Retainer />
 
-        <Floor id="single" tone="paper">
+        {/* The whole menu as one order: every service, its logos, and one running total. */}
+        <Floor id="pricing-menu" tone="paper">
           <div className={WRAP}>
-          <Head title="Need something else?" sub="Order just that" link={<TextLink href="/services">Every service</TextLink>} />
-          <ServiceRows ids={["seo", "profile", "automation"]} />
+            <Head title="Pick what you need" sub="See the total" link={<TextLink href="/services">Every service</TextLink>} />
+            <div className="mt-10 lg:mt-14">
+              <OrderBuilder checkout={checkoutOn()} />
+            </div>
           </div>
         </Floor>
 
