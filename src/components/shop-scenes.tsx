@@ -6,7 +6,8 @@ import { discoveredBy, type LogoId } from "@/content/site";
 
 // One month on the retainer, for one example flower shop: what it asked for, and what it got.
 // Every picture is drawn on a 640px square and scaled as one piece, so no text in it may be under 21px.
-// The same bouquet stands in all nine. `at` is its left, top, size and turn; `behind` and `front` are what's either side of it.
+// The same bouquet, or one rose, is in all nine. `at` is the bouquet's left, top, size and turn; `rose` is the rose's left, top and width;
+// `behind` and `front` are what's either side of them.
 
 const serif = Gloock({ subsets: ["latin"], weight: "400", preload: false });
 const WINE = "#4a0d23";
@@ -14,29 +15,28 @@ const WINE = "#4a0d23";
 export function Bouquet({ sizes }: { sizes: string }) {
   return <Image src="/examples/bouquet.webp" alt="" width={940} height={1097} sizes={sizes} className="h-auto w-full max-w-none" />;
 }
-const Rose = ({ sizes }: { sizes: string }) => <Image src="/examples/rose.webp" alt="" width={900} height={703} sizes={sizes} className="h-auto w-full max-w-none" />;
+const Rose = ({ sizes }: { sizes: string }) => <Image src="/examples/peach-rose.webp" alt="" width={1000} height={1032} sizes={sizes} className="h-auto w-full max-w-none" />;
 
-// What travels between the pictures: the bouquet standing on something, or one of its own roses up close.
-// The rose sits exactly where it grows in the bouquet, so moving to it is moving in.
+// What travels between the pictures: the bouquet standing on something, or a single rose. The bouquet shrinks into the
+// rose, or grows out of it, and both stay solid all the way.
 export function Carried({ job, sizes }: { job: Job; sizes: string }) {
   const [x, y, size, turn] = job.at;
+  const r = job.rose;
   return (
-    <div className="carry absolute left-0 top-0 z-[5] w-[470px] origin-top-left" style={{ transform: `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size})` }}>
-      <div className="fade" style={{ opacity: job.rose ? 0 : 1 }}>
+    <>
+      <div data-gone={r && ""} className="carry absolute left-0 top-0 z-[5] w-[470px] origin-top-left" style={{ transform: r ? `translate(${r[0] + r[2] / 2 - 12}px, ${r[1] + r[2] / 2 - 14}px) scale(0.05)` : `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size})` }}>
         <span className="absolute left-[150px] top-[508px] h-[52px] w-[230px] rounded-[50%] bg-[rgb(30_4_12/0.55)] blur-[12px]" />
         <span className="absolute left-[186px] top-[528px] h-[20px] w-[130px] rounded-[50%] bg-[rgb(20_2_8/0.6)] blur-[4px]" />
         <div className="relative">
           <Bouquet sizes={sizes} />
         </div>
       </div>
-      <div className="fade absolute left-[125px] top-[171px] w-[129px] drop-shadow-[4px_9px_7px_rgb(40_5_18/0.4)]" style={{ opacity: job.rose ? 1 : 0 }}>
+      <div data-gone={r ? undefined : ""} className="carry absolute left-0 top-0 z-[6] w-[400px] origin-top-left drop-shadow-[10px_24px_18px_rgb(40_5_18/0.4)]" style={{ transform: r ? `translate(${r[0]}px, ${r[1]}px) scale(${r[2] / 400})` : `translate(${x + 122 * size}px, ${y + 160 * size}px) rotate(-70deg) scale(${size * 0.24})` }}>
         <Rose sizes={sizes} />
       </div>
-    </div>
+    </>
   );
 }
-// Puts the rose at a place in the picture, this wide.
-const rose = (x: number, y: number, width: number): [number, number, number, number] => [x - (125 * width) / 129, y - (171 * width) / 129, width / 129, 0];
 // What the vase stands on.
 const Table = ({ y, tone }: { y: number; tone: string }) => <div className="absolute inset-x-0 bottom-0 border-t border-white/15" style={{ top: y, background: tone }} />;
 
@@ -65,7 +65,7 @@ const Wordmark = ({ className = "" }: { className?: string }) => (
   </p>
 );
 
-export type Job = { ask: string; what: string; got: string; day: number; logos: LogoId[]; ground: string; at: [number, number, number, number]; rose?: boolean; behind?: React.ReactNode; front: React.ReactNode };
+export type Job = { ask: string; what: string; got: string; day: number; logos: LogoId[]; ground: string; at: [number, number, number, number]; rose?: [number, number, number]; behind?: React.ReactNode; front: React.ReactNode };
 
 export const jobs: Job[] = [
   {
@@ -109,8 +109,8 @@ export const jobs: Job[] = [
     day: 4,
     logos: ["nextjs", "vercel"],
     ground: `linear-gradient(150deg, #fffaf5, #f6e2d9)`,
-    rose: true,
-    at: rose(258, 262, 380),
+    at: [0, 0, 1, 0],
+    rose: [330, 270, 288],
     front: (
       <div className="text-[#4a0d23]">
         <In className="inset-x-9 top-8 flex items-center justify-between">
@@ -146,7 +146,7 @@ export const jobs: Job[] = [
     day: 7,
     logos: ["shopify", "stripe"],
     ground: "radial-gradient(80% 80% at 40% 20%, #ffd3bd, #f0a184 75%)",
-    at: [146, 66, 0.8, 0],
+    at: [208, 104, 0.71, 0],
     behind: <Table y={462} tone="linear-gradient(180deg, #ffc4a8, #e98f70)" />,
     front: (
       <div className="text-[#4a0d23]">
@@ -179,7 +179,7 @@ export const jobs: Job[] = [
     day: 8,
     logos: ["shopify", "googlemaps"],
     ground: "radial-gradient(80% 80% at 70% 10%, #f17a5d, #cf4631 75%)",
-    at: [6, 178, 0.73, 0],
+    at: [4, 214, 0.66, 0],
     behind: <Table y={532} tone="linear-gradient(180deg, #e2563f, #a92f1d)" />,
     front: (
       <div className="text-white">
@@ -265,8 +265,8 @@ export const jobs: Job[] = [
     day: 13,
     logos: ["google", "chatgpt", "claude", "gemini", "perplexity"],
     ground: "radial-gradient(90% 80% at 75% 10%, #2c5140, #14281f 60%, #0a1510)",
-    rose: true,
-    at: rose(312, 262, 316),
+    at: [0, 0, 1, 0],
+    rose: [316, 256, 300],
     front: (
       <div className="text-[#f3efe6]">
         <In className="right-9 top-9 rounded-[30px] rounded-br-[8px] bg-[#f3efe6] px-7 py-5 text-[25px] leading-8 text-[#14281f]">Who does wedding flowers in Chicago?</In>
@@ -293,8 +293,8 @@ export const jobs: Job[] = [
     day: 15,
     logos: ["figma", "instagram"],
     ground: "radial-gradient(80% 80% at 30% 10%, #ffd27a, #f0a932 80%)",
-    rose: true,
-    at: rose(208, 296, 170),
+    at: [0, 0, 1, 0],
+    rose: [213, 316, 150],
     front: (
       <div className="text-[#4a0d23]">
         <In className="inset-x-9 top-8 flex justify-between text-[24px] leading-8">
@@ -306,7 +306,7 @@ export const jobs: Job[] = [
         </In>
         <In i={2} className="left-9 top-[272px]">
           <Serif className="whitespace-nowrap text-[188px] leading-[180px]">
-            m<span className="inline-block w-[166px]" />
+            m<span className="inline-block w-[148px]" />
             m.
           </Serif>
         </In>
@@ -329,8 +329,8 @@ export const jobs: Job[] = [
       <>
         <div className="absolute left-9 top-9 h-[562px] w-[322px] overflow-hidden rounded-[36px] bg-[linear-gradient(160deg,#ffd9c6,#f0a184)] shadow-[-1px_-1px_0_rgb(255_255_255/0.7),0_40px_70px_-14px_#000]" />
         <div className="absolute right-9 top-[150px] h-[300px] w-[222px] overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#ffd98f,#f0a932)] shadow-[-1px_-1px_0_rgb(255_255_255/0.7),0_40px_70px_-14px_#000]">
-          <div className="absolute left-[16px] top-[122px] w-[196px]">
-            <Rose sizes="260px" />
+          <div className="absolute left-[33px] top-[122px] w-[156px]">
+            <Rose sizes="220px" />
           </div>
         </div>
       </>

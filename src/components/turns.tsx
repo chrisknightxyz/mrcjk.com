@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause } from "@/components/flow";
 
-const SECONDS = 3.2;
+const SECONDS = 4.6;
 
-// Lets the finished pictures inside it (stage.tsx) move one at a time while they're on screen: a drop falls, a plate turns.
-// Every picture is complete before, during and after its turn.
+// Lets the finished pictures inside it (stage.tsx) tell their story one at a time while they're on screen: a question is typed,
+// the answer comes, the job is paid. Every picture is complete before and after its turn, and as soon as it's paused.
 export function Turns({ note = "", what, className = "", children }: { note?: string; what: string; className?: string; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -29,8 +29,10 @@ export function Turns({ note = "", what, className = "", children }: { note?: st
         return all[n].setAttribute("data-now", "");
       }
     };
+    const first = setTimeout(turn, 1200);
     const t = setInterval(turn, SECONDS * 1000);
     return () => {
+      clearTimeout(first);
       clearInterval(t);
       clear();
     };

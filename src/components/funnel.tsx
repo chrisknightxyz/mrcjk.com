@@ -186,7 +186,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               </a>
             </p>
           </form>
-          <ol aria-label="What happens next" className="mt-14 hidden max-w-md border-t border-ink/10 lg:block">
+          <ol aria-label="What happens next" className="mt-10 max-w-md border-t border-ink/10 lg:mt-14">
             {next.map(([title, line], i) => (
               <li key={title} className="flex gap-5 border-b border-ink/10 py-4 text-[16px] leading-6">
                 <span className="font-mono text-[13px] text-muted">{i + 2}</span>

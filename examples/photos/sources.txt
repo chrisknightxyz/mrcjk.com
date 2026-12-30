@@ -41,3 +41,6 @@ gym-2 https://images.unsplash.com/photo-1722925541142-5db2668ca492
 gym-3 https://images.unsplash.com/photo-1599901860904-17e6ed7083a0
 gym-4 https://images.unsplash.com/photo-1760031670160-4da44e9596d0
 faucet https://images.unsplash.com/photo-1761353854551-361b1c804849
+tap https://images.unsplash.com/photo-1569791829436-264a1d10bff2
+rose https://images.unsplash.com/photo-1654361334578-a98d0096f0da
+egg https://images.unsplash.com/photo-1691480184494-d9f822edd4d1

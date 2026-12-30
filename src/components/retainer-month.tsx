@@ -56,9 +56,9 @@ export function RetainerMonth() {
   };
 
   const job = jobs[active];
-  // A new picture opens from where the bouquet was standing.
-  const [x, y, size] = jobs[last ?? active].at;
-  const bloom = `${((x + 190 * size) / 640) * 100}% ${((y + 220 * size) / 640) * 100}%`;
+  // A new picture opens from where the bouquet, or the rose, was.
+  const { at: [x, y, size], rose } = jobs[last ?? active];
+  const bloom = rose ? `${rose[0] + rose[2] / 2}px ${rose[1] + rose[2] / 2}px` : `${x + 190 * size}px ${y + 220 * size}px`;
 
   return (
     <div ref={box} className="mt-10 lg:mt-14">
@@ -83,7 +83,7 @@ export function RetainerMonth() {
               {job.behind}
             </div>
             <Carried job={job} sizes="(min-width: 1024px) 600px, 90vw" />
-            <div key={`front-${active}`} className="absolute inset-0 z-10">
+            <div key={`front-${active}`} className="absolute inset-0 z-10" style={{ "--late": last === null ? "0ms" : "420ms" } as React.CSSProperties}>
               {job.front}
             </div>
           </div>

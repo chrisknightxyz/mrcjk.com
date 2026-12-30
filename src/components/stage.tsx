@@ -15,9 +15,10 @@ export function Stage({ plain, label, height = 640, ground, className = "", chil
   );
 }
 
-// One part of a picture, arriving in turn.
-export const In = ({ i = 0, className = "", children, style }: { i?: number; className?: string; children?: React.ReactNode; style?: React.CSSProperties }) => (
-  <div className={`arrive absolute ${className}`} style={{ ...style, animationDelay: `${160 + i * 90}ms` }}>
+// One part of a picture, arriving in turn. `at` is when it happens again, in seconds, each time the picture tells its story
+// (turns.tsx): it appears, or lands like a stamp, or is typed.
+export const In = ({ i = 0, at, how = "act", className = "", children, style }: { i?: number; at?: number; how?: "act" | "land" | "typed"; className?: string; children?: React.ReactNode; style?: React.CSSProperties }) => (
+  <div className={`arrive absolute ${at === undefined ? "" : how} ${className}`} style={{ ...style, animationDelay: `calc(var(--late, 0ms) + ${160 + i * 90}ms), ${at ?? 0}s` }}>
     {children}
   </div>
 );
