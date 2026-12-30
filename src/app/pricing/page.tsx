@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Button } from "@/components/button";
 import { Footer } from "@/components/footer";
 import { PayLine } from "@/components/pay-line";
@@ -40,31 +41,39 @@ export default async function PricingPage() {
 
         <section id="pricing" className={`${WRAP} ${GAP}`}>
           <Head title="What you get" sub={`Prices in ${currencyName[currency]}`} />
-          <div className="mt-12 grid gap-1 lg:mt-16 lg:grid-cols-2">
-            <div className="dark glint relative grid gap-8 rounded-xl bg-stone p-6 text-ink sm:p-8">
-              <div>
-                <h3 className="text-[24px] leading-8">Website</h3>
-                <p className="mt-6 text-[36px] leading-[45px] tracking-[-0.02em]">
-                  <span className="text-muted">From</span> {price(quoted.website)}
-                </p>
-                <p className="text-[16px] text-muted">{price(quoted.website / 2)} to start</p>
-              </div>
-              <ul className="grid gap-3 text-[16px] leading-6 sm:grid-cols-2">
-                {websiteIncludes.map((f) => (
-                  <li key={f} className="flex gap-3">
-                    <Tick />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <div>
-                <Button href={startLink("website")} className="w-full">
-                  Build my website
-                </Button>
-                <p className="mt-3 text-[14px] leading-5 text-muted">{refunds.website}</p>
+          <div className="mt-12 grid gap-1 lg:mt-16">
+            <div className="dark glint relative grid items-center gap-8 rounded-xl bg-stone p-6 text-ink sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+              <figure data-main>
+                <div className="relative aspect-[16/11] overflow-hidden rounded-lg ring-1 ring-ink/15">
+                  <Image src="/examples/home-services.webp" alt="Example website for a plumbing company" width={1800} height={3000} sizes="(min-width: 1024px) 640px, 90vw" className="absolute left-0 top-0 h-auto w-full max-w-none" />
+                </div>
+                <figcaption className="mt-2 text-[13px] leading-5 text-muted">Example</figcaption>
+              </figure>
+              <div className="grid gap-8">
+                <div>
+                  <h3 className="text-[24px] leading-8">Website</h3>
+                  <p className="mt-6 text-[36px] leading-[45px] tracking-[-0.02em]">
+                    <span className="text-muted">From</span> {price(quoted.website)}
+                  </p>
+                  <p className="text-[16px] text-muted">{price(quoted.website / 2)} to start</p>
+                </div>
+                <ul className="grid gap-3 text-[16px] leading-6 sm:grid-cols-2">
+                  {websiteIncludes.map((f) => (
+                    <li key={f} className="flex gap-3">
+                      <Tick />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <div>
+                  <Button href={startLink("website")} className="w-full">
+                    Build my website
+                  </Button>
+                  <p className="mt-3 text-[14px] leading-5 text-muted">{refunds.website}</p>
+                </div>
               </div>
             </div>
-            <div className="grid gap-1">
+            <div className="grid gap-1 lg:grid-cols-2">
               {services
                 .filter((s) => s.add)
                 .map((s) => (
@@ -79,7 +88,7 @@ export default async function PricingPage() {
                     <p className="mt-2 text-[16px] leading-6 text-muted">
                       {s.line} {s.id === "rush" ? refunds.rush : "Or host it yourself. Cancel anytime."}
                     </p>
-                    <Button href={startLink("website", s.id)} variant="secondary" className="mt-6 self-start lg:mt-auto">
+                    <Button href={startLink("website", s.id)} variant="secondary" className="mt-6 self-start">
                       {s.id === "rush" ? "Add the rush" : "Add hosting"}
                     </Button>
                   </div>
