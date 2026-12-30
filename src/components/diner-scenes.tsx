@@ -83,12 +83,12 @@ function SeoArt() {
           <path d="m15.5 15.5 5 5" />
         </svg>
         <span className="relative block h-9 flex-1">
-          <In at={0.2} how="typed" className="inset-0 whitespace-nowrap">
+          <In at={0} how="typed" className="inset-0 whitespace-nowrap">
             eggs and coffee near me
           </In>
         </span>
       </In>
-      <In i={1} at={1.6} className={`inset-x-8 top-[126px] rounded-[30px] bg-white px-8 pb-7 pt-6 text-[#1f1f1f] ${LIT}`}>
+      <In i={1} at={0.45} className={`inset-x-8 top-[126px] rounded-[30px] bg-white px-8 pb-7 pt-6 text-[#1f1f1f] ${LIT}`}>
         <Big className="text-[56px] leading-[64px] text-[#c81e27]">Your Diner</Big>
         <p className="mt-2 text-[26px] leading-9">Eggs any way, all day, and coffee on the table. Four minutes from you, with a table at 10:30.</p>
         <p className="mt-2 text-[24px] leading-8 text-[#1a56c4]">Menu, hours and booking</p>
@@ -119,7 +119,7 @@ function ProfileArt() {
         <path d="M148 112 224 344 448 263" fill="none" stroke="#1a66e0" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="route" />
         <circle cx="148" cy="112" r="17" fill="#1a66e0" stroke="#fff" strokeWidth="6" />
       </svg>
-      <In i={2} at={1.7} how="land" className="left-[345px] top-[14px]">
+      <In i={2} at={0.35} how="land" className="left-[345px] top-[14px]">
         <div className="relative h-[206px] w-[206px]">
           <span className="absolute left-[62px] top-[150px] h-[82px] w-[82px] rotate-45 bg-[#c81e27]" />
           <span className="absolute inset-0 rounded-full bg-[#c81e27] shadow-[-1px_-1px_0_rgb(255_255_255/0.7),0_30px_40px_-10px_rgb(0_0_0/0.5)]" />
@@ -128,7 +128,7 @@ function ProfileArt() {
           </span>
         </div>
       </In>
-      <In i={3} at={2.3} className={`inset-x-8 bottom-8 rounded-[30px] bg-white p-8 text-[#1f1f1f] ${LIT}`}>
+      <In i={3} className={`inset-x-8 bottom-8 rounded-[30px] bg-white p-8 text-[#1f1f1f] ${LIT}`}>
         <div className="flex items-start justify-between">
           <Big className="text-[44px] leading-[48px] text-[#c81e27]">Your Diner</Big>
           <Marks ids={["googlemaps"]} className="h-12 w-12" />
@@ -160,10 +160,10 @@ function AutomationArt() {
         ))}
       </In>
       <div className="text-[29px] leading-9 text-[#3d0a0c]">
-        <In i={2} at={0.5} className="left-9 top-[392px] rounded-[32px] rounded-bl-[10px] bg-white px-8 py-5">
+        <In i={2} at={0.2} className="left-9 top-[392px] rounded-[32px] rounded-bl-[10px] bg-white px-8 py-5">
           Table for six on Sunday?
         </In>
-        <In i={3} at={1.8} className="bottom-9 right-9 flex items-center gap-5 rounded-[32px] rounded-br-[10px] bg-[#ffd98a] py-5 pl-6 pr-8">
+        <In i={3} at={1.1} className="bottom-9 right-9 flex items-center gap-5 rounded-[32px] rounded-br-[10px] bg-[#ffd98a] py-5 pl-6 pr-8">
           <Marks ids={["googlecalendar"]} className="h-11 w-11" />
           Booked for 10 AM
         </In>
