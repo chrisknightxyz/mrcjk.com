@@ -78,13 +78,13 @@ const asked = location.search.slice(1).split("&");
 document.body.classList.toggle("big", asked.includes("big"));
 show($("main").some((m) => m.id === asked[0]) ? asked[0] : "home");
 document.fonts.ready.then(() => { fit(); if (parent !== window) parent.postMessage({ ready: true }, location.origin); });
-// Being pulled wider and narrower: above a phone's width, the whole layout shrinks with the window.
+// Being pulled wider and narrower: above a phone's width (560), the whole layout shrinks with the window.
 const pulled = asked.includes("pull");
 function resized() {
   // On a phone the opening section fills the screen, so no heading is cut at the bottom.
-  if (pulled) $(".hero").forEach((el) => (el.style.height = innerWidth > 700 ? "" : "100vh"));
-  if (asked.includes("big")) document.body.classList.toggle("big", innerWidth > 700);
-  if (pulled) document.documentElement.style.zoom = innerWidth > 700 ? innerWidth / 1200 : 1;
+  if (pulled) $(".hero").forEach((el) => (el.style.height = innerWidth > 560 ? "" : "100vh"));
+  if (asked.includes("big")) document.body.classList.toggle("big", innerWidth > 560);
+  if (pulled) document.documentElement.style.zoom = innerWidth > 560 ? innerWidth / 1200 : 1;
   fit();
 }
 resized();

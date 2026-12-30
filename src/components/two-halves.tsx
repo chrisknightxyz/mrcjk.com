@@ -1,17 +1,27 @@
+"use client";
+
 import Image from "next/image";
-import { Reveal } from "@/components/reveal";
+import { useEffect, useRef } from "react";
 
 // The two payments as one ticket that tears in two: the first half buys the draft, still in clay, the second the finished website.
+// It waits until most of it is on screen, so the tear is seen.
 export function TwoHalves({ half }: { half: string }) {
+  const ticket = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ticket.current!;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (io.disconnect(), el.setAttribute("data-torn", "")), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const parts = [
-    { src: "/e/flowers/clay.webp", when: "To start, up to 5 pages", line: "Your homepage draft in 24 hours" },
-    { src: "/e/flowers/hero.webp", when: "When it's completed", line: "Your website goes live" },
+    { src: "/shots/ticket-clay.webp", when: "To start, up to 5 pages", line: "Your homepage draft in 24 hours" },
+    { src: "/shots/ticket.webp", when: "When it's completed", line: "Your website goes live" },
   ];
   return (
-    <Reveal className="ticket grid lg:grid-cols-2">
-      {parts.map(({ src, when, line }, i) => (
-        <div key={when} className="relative h-[210px] overflow-clip rounded-xl bg-[#eda0b2] text-[#33061a] lg:h-[380px]">
-          <Image src={src} alt="" fill sizes="(min-width: 1024px) 640px, 92vw" className={`object-cover max-lg:object-[50%_38%] ${i ? "" : "brightness-[1.12]"}`} />
+    <div ref={ticket} className="ticket grid lg:grid-cols-2">
+      {parts.map(({ src, when, line }) => (
+        <div key={when} className="relative h-[210px] overflow-clip rounded-xl bg-[#c79be0] text-[#26062e] lg:h-[380px]">
+          <Image src={src} alt="" fill sizes="(min-width: 1024px) 640px, 92vw" className="object-cover object-bottom" />
           <div className="absolute inset-0 flex flex-col p-6 lg:p-10">
             <p className="text-[36px] leading-[40px] tracking-[-0.02em] lg:text-[48px] lg:leading-[52px]">{half}</p>
             <p className="mt-1 text-[17px] leading-6 lg:text-[20px] lg:leading-7">{when}</p>
@@ -19,6 +29,6 @@ export function TwoHalves({ half }: { half: string }) {
           </div>
         </div>
       ))}
-    </Reveal>
+    </div>
   );
 }

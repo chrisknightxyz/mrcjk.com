@@ -9,7 +9,7 @@ const COMPUTER = 1200;
 const PHONE = 390;
 const RATIO = 844 / 390;
 const REST = 0.4;
-const TURN = (1200 - 700) / (1200 - 390); // narrower than this, the page has its phone layout
+const TURN = (1200 - 560) / (1200 - 390); // narrower than this, the page has its phone layout and the window a phone's height
 const colors = { flowers: "#dd8c97", plumbing: "#1747c4", payroll: "#0b2f23" };
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -20,6 +20,7 @@ export function Pull() {
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [at, setAt] = useState(0); // 0 is a computer, 1 is a phone
+  const [stand, setStand] = useState(0); // 0 lies down like a computer, 1 stands up like a phone
   const taken = useRef(false);
   const name = tidy(useTypedName());
   const site = usePicked() ?? "payroll";
@@ -74,9 +75,26 @@ export function Pull() {
   const scale = shown / page;
   // Each part of the page is 1200 by 750, so the window ends where a part ends: one of them, or two when there's little room.
   const parts = w < 480 ? 2 : 1;
-  const wide = (a: number) => parts * 0.625 * (widest + (phoneW - widest) * a);
-  const tall = at < TURN ? wide(at) : wide(TURN) + (phoneW * RATIO - wide(TURN)) * ((at - TURN) / (1 - TURN));
+  const flat = parts * 0.625 * shown;
+  const phone = at >= TURN;
+  const tall = flat + (phoneW * RATIO - flat) * stand;
   const kind = page > 960 ? "Computer" : page > 560 ? "Tablet" : "Phone";
+
+  // The window stands up when the page gets its phone layout, and lies down again when it's pulled back.
+  const now = useRef(0);
+  useEffect(() => {
+    const to = phone ? 1 : 0;
+    const from = now.current;
+    const put = (v: number) => setStand((now.current = v));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return put(to);
+    const started = performance.now();
+    let raf = requestAnimationFrame(function step(time) {
+      const t = Math.min(1, Math.max(0, time - started) / 320);
+      put(from + (to - from) * (1 - (1 - t) ** 3));
+      if (t < 1) raf = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [phone]);
 
   const take = (value: number) => {
     taken.current = true;
@@ -102,7 +120,7 @@ export function Pull() {
                 aria-hidden
                 tabIndex={-1}
                 className={`pointer-events-none max-w-none origin-top-left border-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
-                style={{ width: page, height: tall / scale, transform: `scale(${scale})` }}
+                style={{ width: page, height: Math.max(tall, phone ? phoneW * RATIO : 0) / scale, transform: `scale(${scale})` }}
               />
             )}
           </div>
