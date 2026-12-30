@@ -5,7 +5,7 @@ const PAGES = ["/", "/services", "/ai", "/work", "/pricing", "/privacy"];
 
 test.beforeEach(({ page }) => page.route(/cal\.com|_vercel/, (r) => r.abort()));
 
-for (const path of [...PAGES, "/thanks", "/nope"]) {
+for (const path of [...PAGES, "/option-b", "/thanks", "/nope"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`${path} in ${theme}: fits, loads cleanly and is accessible`, async ({ page }) => {
       const errors: string[] = [];
@@ -107,9 +107,10 @@ test("the order builder adds up, and the stack of websites can be stepped throug
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const order = page.getByRole("region", { name: "Your order" });
-  await expect(order.getByText("From $747.50")).toHaveCount(2);
+  await expect(order.getByText("From $1,495")).toBeVisible();
+  await expect(order.getByText("+ $135 a month")).toBeVisible();
   await page.getByRole("button", { name: /^Google Business Profile/ }).click();
-  await expect(order.getByText("From $1,172.50")).toBeVisible();
+  await expect(order.getByText("From $1,920")).toBeVisible();
   await expect(page.getByRole("button", { name: /^SEO and AEO/ })).toBeDisabled();
   await page.getByRole("button", { name: /^Website/ }).click();
   await expect(order.getByText("$425")).toBeVisible();
@@ -143,7 +144,7 @@ test("on a phone the stack is swiped and the running total follows the list", as
   const total = page.locator('a[href="#order"]');
   await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: /^Google Business Profile/ }).click();
-  await expect(total).toContainText("From $1,172.50");
+  await expect(total).toContainText("From $1,920");
   await expect(total).toBeInViewport();
 });
 

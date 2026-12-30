@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/button";
-import { CurrencySwitch } from "@/components/currency";
 import { Flow } from "@/components/flow";
 import { Footer } from "@/components/footer";
 import { OrderButton } from "@/components/order-button";
@@ -9,8 +8,8 @@ import { CallScreen, Drawing } from "@/components/scenes";
 import { SiteHeader } from "@/components/site-header";
 import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Close, GAP, Head, PageTop, Steps, TextLink, WRAP } from "@/components/ui";
-import { caseStudies, contact, quoted, quotedIn, services, site } from "@/content/site";
-import { price, priceIn, usd } from "@/lib/basket";
+import { caseStudies, contact, quoted, services, site } from "@/content/site";
+import { price, usd } from "@/lib/basket";
 import { pageMeta } from "@/lib/meta";
 import { currencyName } from "@/lib/currency";
 import { shownCurrency } from "@/lib/shown-currency";
@@ -51,7 +50,7 @@ export default async function AiPage() {
           <Button href={contact.calUrl} arrow>
             Book a 15-minute call
           </Button>
-          <p className="text-[16px] text-muted">Start with a plan, {price(quotedIn(currency).aiPlan, currency)}</p>
+          <p className="text-[16px] text-muted">Start with a plan, {price(quoted.aiPlan)}</p>
         </PageTop>
         <div className={`${WRAP} rise mt-10 [animation-delay:240ms]`}>
           <Flow sets={flow} label="calls, texts and questions go to an AI assistant, which books appointments, sends estimates and tells you" />
@@ -68,14 +67,13 @@ export default async function AiPage() {
                 </div>
                 <p className="text-[24px] leading-8 tracking-[-0.01em] tabular-nums">
                   {s.from && <span className="text-muted">From </span>}
-                  {price((priceIn(s, currency).once ?? priceIn(s, currency).monthly)!, currency)}
-                  <span className="block text-[16px] tracking-normal text-muted">{priceIn(s, currency).once === undefined ? "A month" : priceIn(s, currency).monthly ? `Then ${price(priceIn(s, currency).monthly!, currency)} a month` : "One time"}</span>
+                  {price((s.once ?? s.monthly)!)}
+                  <span className="block text-[16px] tracking-normal text-muted">{s.once === undefined ? "A month" : s.monthly ? `Then ${price(s.monthly!)} a month` : "One time"}</span>
                 </p>
                 <OrderButton name={s.title} items={[s.title]} checkout={checkout} className="min-w-[104px] lg:w-full" />
               </li>
             ))}
           </ul>
-          <CurrencySwitch className="-ml-3 mt-3" />
         </section>
 
         <section className={`${WRAP} ${GAP}`}>

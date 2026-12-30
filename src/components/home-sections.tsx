@@ -1,9 +1,10 @@
 import { Reveal } from "@/components/reveal";
+import { Moving } from "@/components/moving";
 import { Flow } from "@/components/flow";
 import { AnswerScene, DesignScene, Drawing, SearchScene, SiteScreen } from "@/components/scenes";
-import { GAP, Head, Steps, TextLink, WRAP } from "@/components/ui";
-import { stepsIn } from "@/content/site";
-import type { Currency } from "@/lib/currency";
+import { ConnectScene, DraftScene, LaunchScene, RequestScene } from "@/components/step-scenes";
+import { GAP, Head, Steps, TextLink, Tick, WRAP } from "@/components/ui";
+import { everyWebsite, picturedSteps, steps } from "@/content/site";
 
 const included = [
   { art: <DesignScene />, title: "Design", line: "Up to 5 pages, designed and written for you." },
@@ -40,24 +41,43 @@ const flows = [
 ];
 
 // Three steps, from the first half to launch.
-export function HowItWorks({ currency }: { currency: Currency }) {
+const stepScenes = [RequestScene, DraftScene, ConnectScene, LaunchScene];
+
+export function HowItWorks({ pictures = false }: { pictures?: boolean }) {
   return (
     <section id="how-it-works" className={`${WRAP} pt-24 lg:pt-36`}>
       <Head title="Half now, half when it's done" sub="Your homepage in 24 hours" center />
-      <Steps items={stepsIn(currency).map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
+      {pictures ? (
+        <ol className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+          {picturedSteps.map((x, i) => {
+            const Picture = stepScenes[i];
+            return (
+              <Reveal as="li" key={x.title} delay={i * 80}>
+                <Picture />
+                <span className="mt-5 block font-mono text-[13px] text-muted">0{i + 1}</span>
+                <h3 className="mt-1 text-[18px] leading-6">{x.title}</h3>
+                <p className="text-[16px] leading-6 text-muted">{x.line}</p>
+              </Reveal>
+            );
+          })}
+        </ol>
+      ) : (
+      <Steps items={steps.map((s) => ({ ...s, art: <Drawing name={s.art} className="mx-auto h-20 text-ink md:h-28" /> }))} />
+      )}
     </section>
   );
 }
 
 // What a website does, as a moving picture, and what comes with it.
-export function Included() {
+export function Included({ checklist = false }: { checklist?: boolean }) {
   return (
     <section className={`${WRAP} ${GAP}`}>
-      <Head title="Searches in, customers out" sub="All included in your website" />
+      <Head title="Searches in, customers out" sub="AEO and SEO websites for the US, UK and Canada" />
       <div className="mt-12 lg:mt-16">
         <Flow sets={flows} label="what customers ask Google and AI assistants leads to your website, and your website to calls, bookings and orders" />
       </div>
-      <ul className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3 lg:mt-16">
+      <Moving className="mt-10 lg:mt-16">
+      <ul className="grid gap-x-8 gap-y-14 md:grid-cols-3">
         {included.map((x, i) => (
           <Reveal as="li" key={x.title} delay={i * 80}>
             {x.art}
@@ -66,6 +86,20 @@ export function Included() {
           </Reveal>
         ))}
       </ul>
+      </Moving>
+      {checklist && (
+        <Reveal className="mt-14 border-t border-ink/10 pt-8 lg:mt-20">
+          <h3 className="text-[20px] leading-7">Every website includes</h3>
+          <ul className="mt-5 grid gap-x-8 gap-y-3 text-[16px] leading-6 text-body sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-between">
+            {everyWebsite.map((x) => (
+              <li key={x} className="flex gap-2.5">
+                <Tick />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      )}
     </section>
   );
 }

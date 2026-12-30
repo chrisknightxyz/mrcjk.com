@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { useCurrency } from "@/components/currency";
 import { isEmail } from "@/lib/is-email";
 import { countries, flag } from "@/lib/countries";
 import { fullPhone } from "@/lib/phone";
@@ -61,7 +60,6 @@ export function RequestForm({
   onSent: () => void;
   onSending: (on: boolean) => void;
 }) {
-  const currency = useCurrency();
   const [status, setStatus] = useState<"idle" | "sending" | "failed" | "busy">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmed, setConfirmed] = useState(false);
@@ -112,7 +110,7 @@ export function RequestForm({
     onSending(true);
     setStatus("sending");
     setErrors({});
-    const what = JSON.stringify({ ...form, phone, services, bundle, draft, notes, currency, leaveBlank });
+    const what = JSON.stringify({ ...form, phone, services, bundle, draft, notes, leaveBlank });
     const before = last.current ?? lastSent();
     last.current = before.what === what ? before : { id: newId(), what };
     keepLast(last.current);
@@ -179,7 +177,7 @@ export function RequestForm({
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label="Business name" name="business" maxLength={120} value={form.business} onChange={set("business")} error={errors.business} autoComplete="organization" required />
-        <Field label={currency === "gbp" ? "Town or city" : "City and state"} name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="off" required={draft} />
+        <Field label={form.code === "GB +44" ? "Town or city" : "City and state"} name="town" maxLength={80} value={form.town} onChange={set("town")} error={errors.town} autoComplete="off" required={draft} />
         <Field label="Your name" name="name" maxLength={100} value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
         <Field label="Email" name="email" maxLength={200} type="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" autoCapitalize="none" spellCheck={false} required />
         <PhoneField code={form.code} onCode={(code) => onDetails({ ...form, code })} value={form.phone} onChange={set("phone")} />

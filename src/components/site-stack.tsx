@@ -8,7 +8,7 @@ const n = caseStudies.length;
 
 // Live websites as a stack of screens. The front one plays its opening screen, lifts away, and the next comes forward.
 // A mouse moves it by hand, from left to right. A finger drags the screen aside.
-export function SiteStack() {
+export function SiteStack({ lines = false }: { lines?: boolean }) {
   const [active, setActive] = useState(0);
   const [out, setOut] = useState(0); // Which way the last one left: -1 left, 1 right, 0 down.
   const [playing, setPlaying] = useState(false);
@@ -159,7 +159,18 @@ export function SiteStack() {
       <div className="flex min-h-[43vw] flex-col pr-[27%] pt-5 sm:min-h-0 sm:pr-0 sm:pt-6 lg:pt-10">
         <p className="text-[20px] leading-7 md:hidden">
           {now.name}
-          <span className="block text-[16px] leading-6 text-muted">{now.sector}</span>
+          {lines ? (
+            // All in one place, so the page doesn't move when the words change length.
+            <span className="grid text-[16px] leading-6 text-muted">
+              {caseStudies.map((c, i) => (
+                <span key={c.url} className={`[grid-area:1/1] ${i === active ? "" : "invisible"}`}>
+                  {c.line}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="block text-[16px] leading-6 text-muted">{now.sector}</span>
+          )}
         </p>
         <div className="mt-auto flex items-center gap-3 md:mt-0 md:items-start md:gap-4">
           <ul className="grid flex-1 grid-cols-5 gap-2 sm:gap-4">
@@ -170,7 +181,7 @@ export function SiteStack() {
                     <span ref={(el) => void (bars.current[i] = el)} className={`absolute inset-0 origin-left bg-ink ${i === active ? "" : "invisible"}`} />
                   </span>
                   <span className="text-[16px] leading-6 max-md:sr-only md:mt-4 md:block">{c.name}</span>
-                  <span className="hidden text-[15px] leading-6 text-muted lg:block">{c.sector}</span>
+                  <span className="hidden text-[15px] leading-6 text-muted lg:block">{lines ? c.line : c.sector}</span>
                 </button>
               </li>
             ))}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { site } from "@/content/site";
-import { asCurrency } from "@/lib/currency";
+import { CURRENCY as currency } from "@/lib/currency";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
 import { money } from "@/lib/money";
 import { linksOn, rememberBuyer, reopen, seal, type Pay } from "@/lib/pay-link";
@@ -66,7 +66,6 @@ async function subscriptionOf(payment: string): Promise<string | null | undefine
 function stillDue(o: Obj, business: string): Row[] {
   const [total, second, atLaunch] = ["total", "second", "at_launch"].map((k) => Number(o.metadata?.[k]) || 0);
   if (!second) return [];
-  const currency = asCurrency(o.currency);
   const pay = { kind: "pay" as const, id: String(o.id), business, currency, what: String(o.metadata.website) };
   const send = (p: Pay) => (linksOn() ? `${site.url}/pay/${seal(p)}` : "Payment links need the store set up, so ask for this in Stripe");
   return [

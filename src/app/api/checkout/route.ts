@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { site, slug } from "@/content/site";
 import { basketLines, basketTotals, findBundle, findService } from "@/lib/basket";
-import { asCurrency } from "@/lib/currency";
+import { CURRENCY as currency } from "@/lib/currency";
 import { money } from "@/lib/money";
 import { renews } from "@/lib/pay-link";
 import { overLimit, visitor } from "@/lib/limit";
@@ -13,7 +13,7 @@ import { checkoutOn, startsWithRequest, stripe } from "@/lib/stripe";
 // offers a request instead.
 
 export async function POST(req: Request) {
-  let body: { items?: unknown; bundle?: unknown; currency?: unknown };
+  let body: { items?: unknown; bundle?: unknown };
   try {
     const raw = await req.text();
     if (raw.length > 20_000) return NextResponse.json({ error: "Too long" }, { status: 413 });
@@ -24,9 +24,7 @@ export async function POST(req: Request) {
   const items = Array.isArray(body.items) ? body.items.filter((t): t is string => typeof t === "string").slice(0, 40) : [];
   const bundle = typeof body.bundle === "string" ? body.bundle : null;
   // Only what's due today: half of a website, and no hosting before launch.
-  // The currency they were shown. The amounts are ours, whichever it is.
-  const currency = asCurrency(body.currency);
-  const all = basketLines(items, bundle, currency);
+  const all = basketLines(items, bundle);
   const lines = all.filter((l) => l.due > 0);
   if (!lines.length) return NextResponse.json({ error: "Nothing to pay for" }, { status: 400 });
 

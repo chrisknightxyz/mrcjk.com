@@ -1,5 +1,5 @@
 import { bundles, services, type Bundle, type Service } from "@/content/site";
-import { price, type Currency } from "@/lib/currency";
+import { price } from "@/lib/currency";
 
 // What a basket costs, worked out the same way on the page and in /api/checkout, from the prices in
 // content/site.ts. A bundle covers the services it includes; anything else is charged on its own.
@@ -10,9 +10,6 @@ export type Line = { name: string; amount: number; due: number; monthly: boolean
 
 export const findService = (title: string): Service | undefined => services.find((s) => s.title === title);
 export const findBundle = (id: string | null | undefined): Bundle | undefined => bundles.find((b) => b.id === id);
-
-// What a service or package costs in a currency. Without a price in that currency it can't be bought in it.
-export const priceIn = (x: Service | Bundle, currency: Currency): { once?: number; monthly?: number } => (currency === "gbp" ? (x.gbp ?? {}) : { once: x.once, monthly: x.monthly });
 
 // A bundle's setup is a starting price when it includes something that has one.
 export const bundleFrom = (b: Bundle) => b.includes.some((t) => findService(t)?.from);
@@ -33,12 +30,12 @@ export const buyable = (title: string) => {
   return !!s && !s.call && (s.once !== undefined || s.monthly !== undefined);
 };
 
-export function basketLines(titles: string[], bundleId?: string | null, currency: Currency = "usd"): Line[] {
+export function basketLines(titles: string[], bundleId?: string | null): Line[] {
   const bundle = findBundle(bundleId);
   const lines: Line[] = [];
   const website = hasHalf([...titles, ...(bundle?.includes ?? [])]);
   if (bundle && !bundle.call) {
-    const { once = 0, monthly = 0 } = priceIn(bundle, currency);
+    const { once = 0, monthly = 0 } = bundle;
     if (once) lines.push({ name: `${bundle.name} package`, amount: once, due: hasHalf(bundle.includes) ? once / 2 : once, monthly: false, from: bundleFrom(bundle) });
     if (monthly) lines.push({ name: `${bundle.name} package`, amount: monthly, due: hasHalf(bundle.includes) ? 0 : monthly, monthly: true });
   }
@@ -48,7 +45,7 @@ export function basketLines(titles: string[], bundleId?: string | null, currency
   for (const title of Array.from(new Set(titles))) {
     if (covered.has(title) || !buyable(title)) continue;
     const s = findService(title)!;
-    const { once, monthly } = priceIn(s, currency);
+    const { once, monthly } = s;
     // A service with both prices has a setup fee and a monthly fee.
     if (once !== undefined) lines.push({ name: monthly !== undefined ? `${s.title} setup` : s.title, amount: once, due: s.half ? once / 2 : once, monthly: false, from: s.from });
     if (monthly !== undefined) lines.push({ name: s.title, amount: monthly, due: website && title === HOSTING ? 0 : monthly, monthly: true });
@@ -69,10 +66,10 @@ export const usd = (n: number) => price(n);
 export const onceFrom = (lines: Line[]) => lines.some((l) => l.from);
 
 // A service's price as one short label, e.g. "$500, then $199 a month" or "From $950".
-export function priceLabel(s: Service, currency: Currency = "usd") {
+export function priceLabel(s: Service) {
   if (s.call) return s.call;
-  const p = priceIn(s, currency);
-  const once = p.once !== undefined ? `${s.from ? "From " : ""}${price(p.once, currency)}` : "";
-  const monthly = p.monthly !== undefined ? `${price(p.monthly, currency)} a month` : "";
+  const p = s;
+  const once = p.once !== undefined ? `${s.from ? "From " : ""}${price(p.once)}` : "";
+  const monthly = p.monthly !== undefined ? `${price(p.monthly)} a month` : "";
   return [once, monthly].filter(Boolean).join(", then ");
 }

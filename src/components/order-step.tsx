@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useCurrency } from "@/components/currency";
-import { quotedIn } from "@/content/site";
+import { quoted } from "@/content/site";
 import { basketLines, basketTotals, findService, onceFrom, priceLabel, startsWithRequest, price } from "@/lib/basket";
 import { currencyName } from "@/lib/currency";
 import { budgetLimit, bundleFor } from "@/lib/order";
@@ -29,17 +29,17 @@ export function OrderStep({
 }) {
   const currency = useCurrency();
   const [status, setStatus] = useState<"idle" | "opening" | "error">("idle");
-  const bundle = bundleFor(chosen, currency);
-  const lines = basketLines(chosen, bundle?.id, currency);
+  const bundle = bundleFor(chosen);
+  const lines = basketLines(chosen, bundle?.id);
   const { once, monthly, today, monthlyNow } = basketTotals(lines);
   const from = onceFrom(lines) ? "From " : "";
-  const limit = budgetLimit(budget, currency);
+  const limit = budgetLimit(budget);
   const payNow = checkout && chosen.length > 0 && !startsWithRequest(chosen, bundle?.id);
   const website = chosen.includes("Website build");
 
   async function pay() {
     setStatus("opening");
-    if (!(await openCheckout(chosen, bundle?.id ?? null, currency))) setStatus("error");
+    if (!(await openCheckout(chosen, bundle?.id ?? null))) setStatus("error");
   }
 
   const pill = "inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-[16px] transition";
@@ -73,7 +73,7 @@ export function OrderStep({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
                   <span className="text-[16px]">{s.title}</span>
-                  <span className="text-[15px] tabular-nums">{priceLabel(s, currency)}</span>
+                  <span className="text-[15px] tabular-nums">{priceLabel(s)}</span>
                   <span className="w-full text-[14px] text-muted">{s.body}</span>
                 </span>
               </button>
@@ -84,15 +84,15 @@ export function OrderStep({
 
       <div aria-live="polite" className="mt-6">
         <p className="text-[26px] leading-tight tracking-[-0.02em] tabular-nums sm:text-[30px]">
-          {!lines.length ? "Nothing ticked yet" : once > 0 ? `${from}${price(once, currency)}${monthly ? `, then ${price(monthly, currency)} a month` : ""}` : `${price(monthly, currency)} a month`}
+          {!lines.length ? "Nothing ticked yet" : once > 0 ? `${from}${price(once)}${monthly ? `, then ${price(monthly)} a month` : ""}` : `${price(monthly)} a month`}
         </p>
         {bundle && <p className="mt-2 text-[15px] text-body">Priced as the {bundle.name} package, which costs less than the parts.</p>}
-        {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {price(limit, currency)} you had in mind. Untick anything that can wait.</p>}
+        {limit && once > limit && <p className="mt-2 text-[15px] text-body">That&apos;s over the {price(limit)} you had in mind. Untick anything that can wait.</p>}
         <p className="mt-2 text-[14px] text-muted">
           {payNow
-            ? `${price(today, currency)} today${website ? ", the first half. The rest when it's completed, and monthly from launch" : monthlyNow ? ", including your first month. Monthly services renew until you cancel" : ""}. Prices in ${currencyName[currency]}.`
+            ? `${price(today)} today${website ? ", the first half. The rest when it's completed, and monthly from launch" : monthlyNow ? ", including your first month. Monthly services renew until you cancel" : ""}. Prices in ${currencyName[currency]}.`
             : website
-              ? `Prices in ${currencyName[currency]}. For your website, ${price(quotedIn(currency).website / 2, currency)} to start and the rest when it's completed.`
+              ? `Prices in ${currencyName[currency]}. For your website, ${price(quoted.website / 2)} to start and the rest when it's completed.`
               : `Prices in ${currencyName[currency]}.`}
         </p>
       </div>
@@ -104,7 +104,7 @@ export function OrderStep({
 
       <div className="mt-8 grid gap-3 sm:flex sm:flex-row-reverse sm:items-center sm:justify-between">
         <button type="button" onClick={payNow ? pay : onNext} disabled={status === "opening"} className={`${pill} bg-ink text-canvas hover:bg-ink/80 disabled:opacity-50`}>
-          {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${price(today, currency)}` : lines.length ? "Order" : "Continue"}
+          {status === "opening" ? "Opening checkout…" : payNow ? `Pay ${price(today)}` : lines.length ? "Order" : "Continue"}
         </button>
         {payNow && (
           <button type="button" onClick={onNext} className={`${pill} bg-surface hover:bg-line`}>

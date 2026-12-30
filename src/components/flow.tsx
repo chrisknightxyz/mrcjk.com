@@ -48,6 +48,16 @@ function Screen({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function Pause({ playing, onChange, what = "the animation" }: { playing: boolean; onChange: (on: boolean) => void; what?: string }) {
+  return (
+    <button type="button" onClick={() => onChange(!playing)} aria-label={`${playing ? "Pause" : "Play"} ${what}`} className="-mr-3 flex h-11 w-11 items-center justify-center text-muted hover:text-ink">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4" fill="currentColor">
+        {playing ? <path d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z" /> : <path d="M5 3.5v9l7.5-4.5z" />}
+      </svg>
+    </button>
+  );
+}
+
 export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -66,13 +76,7 @@ export function Flow({ sets, label }: { sets: FlowSet[]; label: string }) {
   const left = ys(s.asks.length, 60, 104);
   const right = ys(s.outs.length, 112, 128);
   const narrow = s.asks.slice(0, 2);
-  const pause = (
-    <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the animation" : "Play the animation"} className="-mr-3 flex h-11 w-11 items-center justify-center text-muted hover:text-ink">
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4" fill="currentColor">
-        {playing ? <path d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z" /> : <path d="M5 3.5v9l7.5-4.5z" />}
-      </svg>
-    </button>
-  );
+  const pause = <Pause playing={playing} onChange={setPlaying} />;
 
   return (
     <div className={playing ? "" : "flow-paused"}>

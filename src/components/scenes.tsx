@@ -1,9 +1,11 @@
+import { designTools, discoveredBy, logos, type LogoId } from "@/content/site";
+
 // The site's pictures: dark, drawn in code, always the same in light and dark mode.
 // They are pictures of screens, so their text is small and hidden from screen readers; the label says what they show.
 
 const Edge = "border-l border-t border-white/40 shadow-[-1px_-1px_0_rgba(255,255,255,0.12),-24px_30px_60px_rgba(0,0,0,0.6)]";
 
-function Scene({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
+export function Scene({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div role="img" aria-label={label} className={`dark relative overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_70%_0%,rgb(var(--surface)),rgb(var(--canvas))_60%)] text-ink ring-1 ring-inset ring-ink/5 ${className}`}>
       <div aria-hidden="true" className="contents">
@@ -13,7 +15,7 @@ function Scene({ label, children, className = "" }: { label: string; children: R
   );
 }
 
-const Bars = ({ widths }: { widths: string[] }) => (
+export const Bars = ({ widths }: { widths: string[] }) => (
   <>
     {widths.map((w, i) => (
       <span key={i} className={`mt-2 block h-1.5 rounded-full bg-ink/10 ${w}`} />
@@ -21,69 +23,105 @@ const Bars = ({ widths }: { widths: string[] }) => (
   </>
 );
 
-// Three pages of a website, fanned out.
+// The real marks along the bottom of a picture: what it's made with, or where it's found.
+const Tiles = ({ ids }: { ids: LogoId[] }) => (
+  <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 bg-gradient-to-t from-canvas via-canvas/80 to-transparent p-4 pt-14 lg:p-5 lg:pt-16">
+    {ids.map((id) => (
+      <span key={id} className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-surface ring-1 ring-inset ring-ink/10 lg:h-10 lg:w-10 lg:rounded-xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logos[id].src} alt="" className={`h-4 w-4 object-contain lg:h-5 lg:w-5 ${logos[id].mono ? "invert" : ""}`} />
+      </span>
+    ))}
+  </div>
+);
+export const names = (ids: LogoId[]) => ids.map((id) => logos[id].name).join(", ");
+
+// The three pictures below loop (globals.css), all from a resting frame: paused, or with reduced
+// motion, they show that frame. `at` is how far into its loop, in seconds, a part starts.
+const at = (seconds: number) => ({ animationDelay: `${-seconds}s` });
+
+// Pages of a website, dealt one after the other from the back to the front.
 export function DesignScene() {
-  const pages: [string, string][] = [
-    ["Contact", "left-[-6%] top-[52%] opacity-40 blur-[1.5px]"],
-    ["Services", "left-[14%] top-[30%] opacity-75"],
-    ["Home", "left-[36%] top-[8%]"],
+  const pages: [string, number, React.ReactNode][] = [
+    ["Contact", 1.5, <span key="c" className="mt-4 grid h-[38%] grid-rows-3 gap-2">{[1, 2, 3].map((n) => <span key={n} className="rounded-lg border border-ink/15" />)}</span>],
+    ["Services", 4.5, <span key="s" className="mt-4 grid h-[38%] grid-cols-2 gap-2">{[1, 2, 3, 4].map((n) => <span key={n} className="rounded-lg bg-ink/10" />)}</span>],
+    ["Home", 7.5, <span key="h" className="mt-4 block h-[38%] rounded-lg bg-gradient-to-br from-ink/25 to-ink/5" />],
   ];
   return (
-    <Scene label="Example: three pages of a website" className="aspect-square md:aspect-[4/5]">
+    <Scene label={`Example: the pages of a website, one after the other. Made with ${names(designTools)}`} className="aspect-square md:aspect-[4/5]">
       <div className="absolute inset-0 [perspective:900px]">
         <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(18deg)_rotateY(-28deg)_rotateZ(8deg)]">
-          {pages.map(([name, at]) => (
-            <div key={name} className={`absolute h-[58%] w-[74%] rounded-2xl bg-gradient-to-br from-surface to-canvas p-5 ${Edge} ${at}`}>
+          {pages.map(([name, start, art]) => (
+            <div key={name} style={at(start)} className={`deal absolute left-[36%] top-[8%] h-[58%] w-[74%] rounded-2xl bg-gradient-to-br from-surface to-canvas p-5 ${Edge}`}>
               <p className="text-[18px]">{name}</p>
-              <div className="mt-4 h-[38%] rounded-lg bg-gradient-to-br from-ink/20 to-ink/5" />
+              {art}
               <Bars widths={["w-4/5", "w-3/5"]} />
               <span className="mt-4 block h-6 w-20 rounded-full bg-ink/90" />
             </div>
           ))}
         </div>
       </div>
+      <Tiles ids={designTools} />
     </Scene>
   );
 }
 
-// Search results, one behind the other, with yours in front.
+// Search results, with yours climbing to the front.
 export function SearchScene() {
+  const card = "absolute left-[16%] top-[50%] h-[25cqh] w-[76%] rounded-xl p-5";
   return (
-    <Scene label="Example: your business in front in a list of search results" className="aspect-square md:aspect-[4/5]">
-      <div className="absolute inset-0 [perspective:800px]">
+    <Scene label="Example: your business climbs to the front of a list of Google search results" className="aspect-square md:aspect-[4/5]">
+      <div className="absolute inset-0 [container-type:size] [perspective:800px]">
         <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(24deg)_rotateY(22deg)_rotateZ(-6deg)]">
-          {[4, 3, 2, 1].map((n) => (
-            <div key={n} className={`absolute left-[16%] w-[76%] rounded-xl bg-gradient-to-br from-surface to-canvas px-5 pb-10 pt-4 ${Edge}`} style={{ top: `${56 - n * 13}%`, opacity: 0.85 - n * 0.17, transform: `translateZ(${-n * 46}px)` }}>
-              <Bars widths={["w-1/3", "w-3/5"]} />
+          {["slip-3", "slip-2", "slip-1"].map((n) => (
+            <div key={n} style={at(6.5)} className={`${n} ${card} bg-gradient-to-br from-surface to-canvas ${Edge}`}>
+              <Bars widths={["w-1/3", "w-3/5", "w-1/2"]} />
             </div>
           ))}
-          <div className={`absolute left-[16%] top-[56%] w-[76%] rounded-xl bg-gradient-to-br from-line to-stone p-5 ${Edge}`}>
+          <div style={at(6.5)} className={`climb ${card} bg-gradient-to-br from-line to-stone ${Edge}`}>
             <p className="text-[12px] text-body">yourbusiness.com</p>
-            <p className="mt-1.5 text-[19px] leading-6">Plumber in Austin, TX</p>
+            <p className="mt-1.5 text-[19px] leading-6 md:max-lg:text-[14px]">Plumber in Austin, TX</p>
             <Bars widths={["w-full", "w-4/5"]} />
           </div>
         </div>
       </div>
+      <Tiles ids={["google"]} />
     </Scene>
   );
 }
 
-// A question to an AI assistant, and an answer that names you.
+// A question to an AI assistant, and an answer that arrives and names you.
 export function AnswerScene() {
+  const say = (i: number, className: string, children?: React.ReactNode) => (
+    <span style={at(6.5 - i * 0.16)} className={`say block ${className}`}>
+      {children}
+    </span>
+  );
+  const bar = "h-1.5 rounded-full bg-ink/10";
   return (
-    <Scene label="Example: an AI assistant names your business in its answer" className="aspect-square md:aspect-[4/5]">
+    <Scene label={`Example: an AI assistant names your business in its answer. For ${names(discoveredBy)}`} className="aspect-square md:aspect-[4/5]">
       <div className="absolute inset-0 [perspective:900px]">
         <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(14deg)_rotateY(-20deg)_rotateZ(3deg)]">
-          <div className={`absolute left-[14%] top-[14%] h-[90%] w-[92%] rounded-3xl bg-gradient-to-br from-surface to-canvas p-6 ${Edge}`}>
-            <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-ink/15 px-4 py-2.5 text-[15px] leading-5">Who can fix a burst pipe tonight?</p>
-            <Bars widths={["w-4/5", "w-2/3"]} />
-            <p className="mt-5 text-[22px] leading-7">Your Plumbing Co.</p>
-            <p className="text-[13px] text-body">Austin, TX · Open now</p>
-            <Bars widths={["w-11/12", "w-4/5", "w-1/2"]} />
-            <span className="mt-6 block h-10 rounded-full border border-ink/15" />
+          <div className={`absolute left-[14%] top-[10%] h-[96%] w-[88%] rounded-3xl bg-gradient-to-br from-surface to-canvas p-6 ${Edge}`}>
+            <p style={at(6.5)} className="ask ml-auto w-fit max-w-[86%] rounded-2xl rounded-br-md bg-ink/15 px-4 py-2.5 text-[15px] leading-5">Who can fix a burst pipe tonight?</p>
+            <div className="relative mt-4">
+              <span style={at(6.5)} className="think absolute left-0 top-0 flex gap-1.5">
+                {[0, 1, 2].map((n) => (
+                  <span key={n} className="h-2 w-2 rounded-full bg-ink/60" />
+                ))}
+              </span>
+              {say(0, `${bar} w-4/5`)}
+              {say(1, `${bar} mt-2 w-2/3`)}
+              {say(3, "mt-5 text-[22px] leading-7", "Your Plumbing Co.")}
+              {say(4, "text-[13px] text-body", "Austin, TX · Open now")}
+              {say(6, `${bar} mt-3 w-11/12`)}
+              {say(7, `${bar} mt-2 w-4/5`)}
+              {say(8, `${bar} mt-2 w-1/2`)}
+            </div>
           </div>
         </div>
       </div>
+      <Tiles ids={discoveredBy} />
     </Scene>
   );
 }

@@ -24,9 +24,9 @@ export function suggest(needs: string[]) {
 export const unpriced = (needs: string[]) => needs.filter((n) => !SUGGEST[n]?.core.length);
 
 // The bundle that covers what's ticked for less, if there is one.
-export function bundleFor(titles: string[], currency: Currency = "usd") {
+export function bundleFor(titles: string[]) {
   const cost = (id: string | null) => {
-    const { once, monthly } = basketTotals(basketLines(titles, id, currency));
+    const { once, monthly } = basketTotals(basketLines(titles, id));
     return once + monthly * 12;
   };
   return bundles

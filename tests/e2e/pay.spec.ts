@@ -74,76 +74,69 @@ test("a website is bought on the services page: half today, the rest shown befor
   expect(Number(checkouts[0]["line_items[0][price_data][unit_amount]"]) / 100).toBe(Number(today!.replace(/[$,]/g, "")));
 });
 
-test("someone shown pounds is charged that amount in pounds", async ({ page }) => {
-  const amount = async () => {
-    await page.waitForURL(/checkout\.stripe\.com/);
-    const last = (await state(page)).checkouts.at(-1);
-    return [last["line_items[0][price_data][currency]"], last["line_items[0][price_data][unit_amount]"]];
-  };
-  await page.goto("/");
-  await page.getByRole("button", { name: "£ GBP, pounds" }).first().click();
-  await page.getByRole("button", { name: "Pay £517.50 for your order" }).click();
-  expect(await amount()).toEqual(["gbp", "51750"]);
-  await page.goto("/services?bundle=website");
-  await page.locator("#basket").getByRole("button", { name: "Checkout" }).click();
-  expect(await amount()).toEqual(["gbp", "51750"]);
-  await page.goto("/");
-  await page.getByRole("button", { name: "$ USD, US dollars" }).first().click();
+test("a visitor in the UK sees and pays dollars, even with an old choice of pounds", async ({ page }) => {
+  await page.context().addCookies([{ name: "currency", value: "gbp", url: PAID }]);
+  await page.route("**/*", (r) => (r.request().isNavigationRequest() && r.request().url().startsWith(PAID) ? r.continue({ headers: { ...r.request().headers(), "x-vercel-ip-country": "GB" } }) : r.fallback()));
+  for (const path of ["/services", "/pricing", "/ai", "/"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText("$");
+    await expect(page.locator("main")).not.toContainText("£");
+  }
+  await expect(page.getByText("Half now, half when it's completed").first()).toBeVisible();
   await page.getByRole("button", { name: "Pay $747.50 for your order" }).click();
-  expect(await amount()).toEqual(["usd", "74750"]);
+  await page.waitForURL(/checkout\.stripe\.com/);
+  expect((await state(page)).checkouts.at(-1)).toMatchObject({ "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "74750" });
 });
 
-test("a UK order stays in pounds, from the first half to the hosting", async ({ page }) => {
+test("a website order runs from the first half to the hosting", async ({ page }) => {
   await page.setExtraHTTPHeaders({ "x-real-ip": `10.3.${process.pid % 250}.${Math.floor(Math.random() * 250)}`, "x-vercel-ip-country": "GB" });
   await page.goto("/services?bundle=website");
   await page.locator("#basket").getByRole("button", { name: "Checkout" }).click();
   await page.waitForURL(/checkout\.stripe\.com/);
   const { checkouts, sessions } = await state(page);
   const [id] = Object.keys(sessions);
-  expect(checkouts[0]["custom_text[submit][message]"]).toBe("The full price is £1,035: half today and £517.50 when it's completed. Then £105 a month from launch, until you cancel. Only the first half is taken today.");
+  expect(checkouts[0]["custom_text[submit][message]"]).toBe("The full price is $1,495 USD: half today and $747.50 USD when it's completed. Then $135 USD a month from launch, until you cancel. Only the first half is taken today.");
 
   // Stripe says it's paid.
   const metadata = Object.fromEntries(["website", "total", "second", "at_launch", "basket"].map((k) => [k, checkouts[0][`metadata[${k}]`]]));
   const paid = { ...sessions[id], id, status: "complete", payment_status: "paid", customer: "cus_uk", metadata, line_items: { data: [{ description: "Website package, first half" }] }, custom_fields: [{ key: "business", text: { value: "Dale & Sons" } }] };
   await page.request.post(`${MOCK}/state`, { data: { sessions: { [id]: paid } } });
   await page.goto(`/thanks?session_id=${id}`);
-  await expect(page.getByText("You paid £517.50")).toBeVisible();
-  await expect(page.getByText("The other half, £517.50, is due when it's completed.")).toBeVisible();
+  await expect(page.getByText("You paid $747.50 USD")).toBeVisible();
+  await expect(page.getByText("The other half, $747.50 USD, is due when it's completed.")).toBeVisible();
 
   const body = JSON.stringify({ id: "evt_uk", type: "checkout.session.completed", created: 1, livemode: false, data: { object: paid } });
   const t = Math.floor(Date.now() / 1000);
   const v1 = createHmac("sha256", "whsec_x").update(`${t}.${body}`).digest("hex");
   expect((await page.request.post("/api/stripe/webhook", { headers: { "stripe-signature": `t=${t},v1=${v1}`, "content-type": "application/json" }, data: Buffer.from(body) })).status()).toBe(200);
   const mail = (await state(page)).emails.find((e: { subject: string }) => e.subject.includes("Paid order")).text;
-  expect(mail).toContain("Amount: £517.50");
-  expect(mail).not.toMatch(/\$|USD/);
+  expect(mail).toContain("Amount: $747.50 USD");
 
-  // Chris sends each link when it's due. Both open for someone abroad too, still in pounds.
-  await page.setExtraHTTPHeaders({ "x-vercel-ip-country": "US" });
+  // Chris sends each link when it's due.
   const [second, monthly] = [...mail.matchAll(/\/pay\/\S+/g)].map((m) => m[0]);
   for (const [link, button, amount, mode] of [
-    [second, "Pay £517.50", "51750", "payment"],
-    [monthly, "Pay £105", "10500", "subscription"],
+    [second, "Pay $747.50 USD", "74750", "payment"],
+    [monthly, "Pay $135 USD", "13500", "subscription"],
   ]) {
     await page.goto(link);
     await page.getByRole("button", { name: button }).click();
     await page.waitForURL(/checkout\.stripe\.com/);
-    expect((await state(page)).checkouts.at(-1)).toMatchObject({ mode, customer: "cus_uk", "line_items[0][price_data][currency]": "gbp", "line_items[0][price_data][unit_amount]": amount });
+    expect((await state(page)).checkouts.at(-1)).toMatchObject({ mode, customer: "cus_uk", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": amount });
   }
 });
 
-test("a request made in pounds is quoted in pounds", async ({ page }) => {
+test("a request is quoted in dollars, starting from the listed price", async ({ page }) => {
   await page.request.post("/api/enquiry", {
     data: { id: crypto.randomUUID(), draft: true, business: "Dale & Sons", town: "Leeds, UK", name: "Sam Dale", email: "sam@example.com", services: ["Website build", "Hosting and maintenance"], notes: [], currency: "gbp" },
   });
   const mail = (await state(page)).emails.find((e: { to: string }) => e.to === "chris@mrcjk.com").text;
-  expect(mail).toContain("from £1,035 one-off, £105 a month (pounds)");
+  expect(mail).toContain("from $1,495 one-off, $135 a month (US dollars)");
   await page.goto(mail.match(/\/quote\/\S+/)[0]);
-  await expect(page.getByLabel("One-off price in pounds")).toHaveValue("1035");
+  await expect(page.getByLabel("One-off price in US dollars")).toHaveValue("1495");
   await page.getByRole("button", { name: "Make links" }).click();
   const links = page.getByRole("list", { name: "Payment links" });
-  await expect(links.getByText("First half: £517.50")).toBeVisible();
-  await expect(links.getByText("Monthly service: £105 a month")).toBeVisible();
+  await expect(links.getByText("First half: $747.50 USD")).toBeVisible();
+  await expect(links.getByText("Monthly service: $135 USD a month")).toBeVisible();
 });
 
 test("log in goes to Stripe's customer page, or says who to ask", async ({ page }) => {

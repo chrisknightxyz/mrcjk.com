@@ -435,47 +435,25 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
   expect(await walk("Shift+Tab", 8)).toEqual([]);
 });
 
-test("pounds are shown and quoted once picked, and dollars otherwise", async ({ page }) => {
-  await page.goto("/pricing");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("$1,495");
-  await page.getByRole("button", { name: "£ GBP, pounds" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("£1,035");
-  for (const path of ["/", "/pricing", "/services", "/ai"]) {
-    await page.goto(path);
-    await expect(page.locator("main")).toContainText("£");
-    expect(await page.locator("main").innerText(), path).not.toMatch(/\$\d|US dollars|USD, /);
-  }
-  // The request says which prices they saw.
+test("a request is quoted in US dollars", async ({ page }) => {
   await page.goto("/start?services=AI%20plan");
   await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await fill(page);
   await send(page).click();
   await expect(page.getByRole("heading", { name: "Thanks, Sam." })).toBeVisible();
-  expect((await ownerMail(page))[0].text).toContain("£1,215 one-off (pounds)");
+  expect((await ownerMail(page))[0].text).toMatch(/\$[\d,]+ one-off/);
 });
 
-test("visitors in the UK see pounds, and their own choice wins", async ({ request }) => {
-  const h1 = async (headers: Record<string, string>) => (await (await request.get("/pricing", { headers })).text()).match(/Websites from (?:<!-- -->)?([$£][\d,]+)/)?.[1];
-  expect(await h1({ "x-vercel-ip-country": "GB" })).toBe("£1,035");
-  expect(await h1({ "x-vercel-ip-country": "US" })).toBe("$1,495");
-  expect(await h1({ "x-vercel-ip-country": "FR" })).toBe("$1,495");
-  expect(await h1({ "x-vercel-ip-country": "GB", cookie: "currency=usd" })).toBe("$1,495");
-});
-
-test("a clock on UK time gets pounds when the country looks wrong, unless dollars were picked", async ({ browser }) => {
-  const page = await (await browser.newContext({ timezoneId: "Europe/London", locale: "en-US", extraHTTPHeaders: { "x-vercel-ip-country": "US" } })).newPage();
-  const h1 = page.getByRole("heading", { level: 1 });
-  await page.goto("/pricing");
-  await expect(h1).toContainText("£1,035");
-  // Their phone number starts on the UK too, though the phone is set to US English.
+test("a visitor in the UK sees US dollars on every page, and their own phone code", async ({ browser }) => {
+  const page = await (await browser.newContext({ timezoneId: "Europe/London", locale: "en-US", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
+  for (const path of ["/", "/option-b", "/pricing", "/services", "/ai"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText("$");
+    expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);
+  }
   await page.goto("/start?services=AI%20plan");
   await page.getByRole("button", { name: "Home services" }).click();
   await page.getByRole("button", { name: "Just exploring" }).click();
   await expect(page.getByLabel("Country code")).toHaveValue("GB +44");
-  await page.goto("/pricing");
-  await page.getByRole("button", { name: "$ USD, US dollars" }).first().click();
-  await expect(h1).toContainText("$1,495");
-  await page.reload();
-  await expect(h1).toContainText("$1,495");
 });

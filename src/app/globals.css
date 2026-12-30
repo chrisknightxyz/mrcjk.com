@@ -14,6 +14,9 @@ html {
   html:has([data-bar="on"]) body {
     padding-bottom: 120px;
   }
+  html:has([data-bar="on"]) .whatsapp {
+    bottom: 128px;
+  }
 }
 
 /* Colour tokens as RGB channels, so Tailwind opacity modifiers work. */
@@ -149,6 +152,69 @@ summary::-webkit-details-marker {
   .fill-in, .glint::after { animation: none; }
   .js [data-reveal] .grow-x { transform: none; transition: none; }
 }
+
+/* The Design, SEO and AEO pictures (components/scenes.tsx). Paused until components/moving.tsx plays them. */
+@keyframes deal {
+  0% { opacity: 0; transform: translate3d(-80%, 104%, -90px); }
+  9%, 33% { opacity: 0.4; transform: translate3d(-57%, 76%, -60px); }
+  42.3%, 66.4% { opacity: 0.75; transform: translate3d(-30%, 38%, -30px); }
+  75.6%, 91% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate3d(18%, -30%, 40px); }
+}
+@keyframes climb {
+  0% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
+  6%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
+  22%, 30% { transform: translate3d(0, -26cqh, -92px); }
+  38%, 46% { transform: translate3d(0, -13cqh, -46px); }
+  54%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes slip-3 {
+  0% { opacity: 0; transform: translate3d(0, -26cqh, -92px); }
+  6%, 14% { opacity: 0.5; transform: translate3d(0, -26cqh, -92px); }
+  22%, 94% { opacity: 0.35; transform: translate3d(0, -39cqh, -138px); }
+  100% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
+}
+@keyframes slip-2 {
+  0% { opacity: 0; transform: translate3d(0, -13cqh, -46px); }
+  6%, 30% { opacity: 0.68; transform: translate3d(0, -13cqh, -46px); }
+  38%, 94% { opacity: 0.5; transform: translate3d(0, -26cqh, -92px); }
+  100% { opacity: 0; transform: translate3d(0, -26cqh, -92px); }
+}
+@keyframes slip-1 {
+  0% { opacity: 0; transform: none; }
+  6%, 46% { opacity: 0.8; transform: none; }
+  54%, 94% { opacity: 0.68; transform: translate3d(0, -13cqh, -46px); }
+  100% { opacity: 0; transform: translate3d(0, -13cqh, -46px); }
+}
+@keyframes ask {
+  0% { opacity: 0; transform: translateY(10px); }
+  5%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes think {
+  0%, 8% { opacity: 0; }
+  10% { opacity: 1; }
+  13% { opacity: 0.4; }
+  16% { opacity: 1; }
+  19% { opacity: 0.4; }
+  22%, 100% { opacity: 0; }
+}
+@keyframes say {
+  0%, 22% { opacity: 0; transform: translateY(8px); }
+  28%, 92% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
+}
+.deal { animation: deal 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.climb { animation: climb 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-1 { animation: slip-1 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-2 { animation: slip-2 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.slip-3 { animation: slip-3 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.ask { animation: ask 9s ease-out infinite; }
+.think { animation: think 9s linear infinite; }
+.say { animation: say 9s ease-out infinite; }
+:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say) { animation-play-state: paused; }
+[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say) { animation-play-state: running; }
 
 /* Without JavaScript nothing can unfold, so the service groups stay open. */
 html:not(.js) .fold {

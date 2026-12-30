@@ -7,7 +7,6 @@ import { EMPTY, RequestForm, type Details } from "@/components/request-form";
 import { OrderStep } from "@/components/order-step";
 import { bundles, questionsIn, type Question as Asked } from "@/content/site";
 import { likelyCode } from "@/lib/countries";
-import type { Currency } from "@/lib/currency";
 import { bundleFor, suggest, unpriced } from "@/lib/order";
 
 type Answers = Record<string, string[]>;
@@ -18,12 +17,12 @@ type Kept = { answers: Answers; details: Details; order: Order | null };
 // What's been answered and typed is kept in this tab until the request is sent, so going back,
 // closing the dialog or refreshing the page loses nothing.
 const KEEP = "start-flow";
-function kept(currency: Currency): Kept {
+function kept(): Kept {
   try {
     const k = JSON.parse(sessionStorage.getItem(KEEP) ?? "null");
     if (k) return { answers: k.answers ?? {}, details: { ...EMPTY, ...k.details }, order: Array.isArray(k.order?.titles) ? k.order : null };
   } catch {}
-  return { answers: {}, details: { ...EMPTY, code: likelyCode(navigator.languages, currency) }, order: null };
+  return { answers: {}, details: { ...EMPTY, code: likelyCode(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/London") }, order: null };
 }
 const forget = () => {
   try {
@@ -54,7 +53,7 @@ export function StartFlow({
   // Someone coming from the basket has already said what they want, so what and how much are skipped.
   const asked = services.length ? questions.filter((q) => q.id !== "needs" && q.id !== "budget") : questions;
   const [step, setStep] = useState(0);
-  const [start] = useState(() => kept(currency));
+  const [start] = useState(() => kept());
   const [answers, setAnswers] = useState<Answers>(() => ({
     ...start.answers,
     needs: need && questions[0].options.includes(need) ? [need] : (start.answers.needs ?? ["New website"]),
@@ -90,7 +89,7 @@ export function StartFlow({
   const chosen = order?.needs === needs.join() ? order.titles : offer.core;
   // Everything unticked at the prices stays unticked, rather than going back to the first answers.
   const wants = services.length ? services : priced ? [...chosen, ...unpriced(needs)] : needs;
-  const sendBundle = services.length ? bundle : (bundleFor(chosen, currency)?.id ?? null);
+  const sendBundle = services.length ? bundle : (bundleFor(chosen)?.id ?? null);
   const detailsStep = asked.length + (priced ? 1 : 0);
   // Full only once it's sent, so the details screen sits one step short.
   const progress = sent ? 1 : (step + 1) / (detailsStep + 2);

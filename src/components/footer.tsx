@@ -1,4 +1,4 @@
-import { CurrencySwitch } from "@/components/currency";
+import { AskAi } from "@/components/ask-ai";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { contact, mailto, projects, site, social } from "@/content/site";
@@ -45,7 +45,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-10 pb-16 pt-20 lg:pt-[110px] md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Wordmark />
-            <p className="mt-3 max-w-xs text-[15px] text-muted">{site.name}, {site.role}</p>
+            <p className="mt-3 max-w-xs text-[15px] text-muted">Websites that make money</p>
           </div>
           {columns.map((c) => (
             <div key={c.title}>
@@ -60,14 +60,12 @@ export function Footer() {
             </div>
           ))}
         </div>
+        <AskAi />
         <div className="flex items-center justify-between border-t border-ink/5 py-6 text-[13px] text-muted">
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
-          <span className="flex items-center gap-2">
-            <CurrencySwitch />
-            <ThemeToggle />
-          </span>
+          <ThemeToggle />
         </div>
       </div>
     </footer>

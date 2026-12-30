@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter_Tight } from "next/font/google";
 import { CalModal } from "@/components/cal-modal";
-import { CurrencyProvider } from "@/components/currency";
 import { Stats } from "@/components/stats";
 import { StartModal } from "@/components/start-modal";
 import { contact, site } from "@/content/site";
-import { shownCurrency } from "@/lib/shown-currency";
+import { WhatsApp } from "@/components/whatsapp";
 import { checkoutOn } from "@/lib/stripe";
 import "./globals.css";
 
@@ -18,7 +17,10 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.name}` },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+// Pages render per request, so payment being on or off is read when someone visits.
+export const dynamic = "force-dynamic";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -44,23 +46,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             .
           </p>
         </noscript>
-        <CurrencyProvider currency={await shownCurrency()}>
         {children}
         {/* The two dialogs every page can open: the Build my website flow and the booking calendar. */}
         <StartModal checkout={checkoutOn()} />
         <CalModal />
-        </CurrencyProvider>
-        {/* WhatsApp in the page's right margin, where it can't cover anything. Narrower screens have it in the menu and footer. */}
-        <a
-          href={`https://wa.me/${contact.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
-          className="whatsapp fixed bottom-5 right-4 z-10 hidden h-11 w-11 items-center justify-center rounded-full bg-surface ring-1 ring-inset ring-ink/10 transition hover:bg-line min-[1420px]:flex"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/whatsapp.svg" alt="" className="h-5 w-5" />
-        </a>
+        <WhatsApp />
         {/* Visit counts with no cookies, once switched on in Vercel and here (NEXT_PUBLIC_ANALYTICS=on). */}
         <Stats />
       </body>

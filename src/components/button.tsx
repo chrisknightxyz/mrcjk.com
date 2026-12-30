@@ -22,6 +22,7 @@ export function Button({
   const external = href.startsWith("http");
   return (
     <a
+      data-main
       href={href}
       {...(pick && { "data-pick": pick })}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}

@@ -36,9 +36,9 @@ export function unseal<K extends "quote" | "pay">(kind: K, token: unknown): Extr
 
 export const MAX = 50_000_00;
 
-// "1,950", "$1950.50" or "£950" in cents or pence, or null if it isn't an amount.
+// "1,950" or "$1950.50" in cents, or null if it isn't an amount.
 export function cents(text: string): number | null {
-  const t = text.replace(/[$£,\s]/g, "");
+  const t = text.replace(/[$,\s]/g, "");
   if (!t) return 0;
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return null;
   const n = Math.round(Number(t) * 100);
