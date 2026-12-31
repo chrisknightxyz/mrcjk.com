@@ -31,7 +31,6 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
   const hasWebsite = picked.includes("website");
   const order = tidy(picked);
   const { once, atLaunch } = totals(order);
-  const from = order.some((id) => find(id).from) ? "From " : "";
 
   // The rush and the hosting go with a website: picking one adds it, and dropping the website drops them.
   const toggle = (s: Service) => {
@@ -68,11 +67,11 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
                     <span className="text-muted">Included</span>
                   ) : s.monthly !== undefined ? (
                     <>
-                      {price(s.monthly)}
+                      From {price(s.monthly)}
                       <span className="block text-[14px] leading-5 text-muted">a month</span>
                     </>
                   ) : (
-                    `${s.add ? "+ " : ""}${priceLabel(s)}`
+                    priceLabel(s)
                   )}
                 </span>
               </>
@@ -112,7 +111,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             className={`dark sticky bottom-0 z-10 -mx-5 -mb-16 mt-6 flex h-16 items-center justify-between border-t border-ink/10 bg-surface px-5 text-ink lg:hidden ${atOrder ? "invisible" : ""}`}
           >
             <span className="text-[16px] text-muted">Total</span>
-            <Count value={once} from={from} className="text-[20px] tabular-nums tracking-[-0.01em]" />
+            <Count value={once} from="From " className="text-[20px] tabular-nums tracking-[-0.01em]" />
           </a>
         )}
       </div>
@@ -142,9 +141,9 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
             <div className="border-t border-ink/10 pt-5">
               <p className="flex items-baseline justify-between gap-4">
                 <span className="text-[16px] text-muted">Total</span>
-                <Count value={once} from={from} className="whitespace-nowrap text-[30px] tabular-nums tracking-[-0.01em] sm:text-[36px]" />
+                <Count value={once} from="From " className="whitespace-nowrap text-[30px] tabular-nums tracking-[-0.01em] sm:text-[36px]" />
               </p>
-              {atLaunch > 0 && <p className="mt-1 text-right text-[14px] tabular-nums text-muted">+ {price(atLaunch)} a month from launch</p>}
+              {atLaunch > 0 && <p className="mt-1 text-right text-[14px] tabular-nums text-muted">Then from {price(atLaunch)} a month after launch</p>}
               {hasWebsite && <p className="mt-1 text-right text-[14px] text-muted">Website: half now, half when it&apos;s completed</p>}
             </div>
           )}

@@ -6,7 +6,7 @@ import { price } from "@/lib/currency";
 // The last word on the homepage: what someone would say out loud, and where that goes.
 const ways = [
   { say: "I need a website", go: `From ${price(quoted.website)}`, href: "/start?pick=website" },
-  { say: "Nobody can find mine", go: price(quoted.seoSetup), href: "/start?pick=seo" },
+  { say: "Nobody can find mine", go: `From ${price(quoted.seoSetup)}`, href: "/start?pick=seo" },
   { say: "Take a job off my hands", go: `From ${price(quoted.automation)}`, href: "/ai#book" },
   { say: "I'm not sure yet", go: "15 minutes on a call", href: contact.calUrl },
 ];

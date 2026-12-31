@@ -61,25 +61,6 @@ export function Corners() {
   ));
 }
 
-// Numbered steps, each with a line drawing that draws itself as it comes into view.
-export function Steps({ items }: { items: { art: React.ReactNode; title: string; line: string }[] }) {
-  return (
-    <ol className="mt-12 grid gap-4 md:grid-cols-3 lg:mt-16">
-      {items.map((x, i) => (
-        <Reveal as="li" key={x.title} delay={i * 120} className="relative flex min-h-[230px] flex-col justify-between border border-ink/10 p-6 md:min-h-[300px]">
-          <Corners />
-          <span className="font-mono text-[13px] text-muted">0{i + 1}</span>
-          {x.art}
-          <span className="text-[17px] leading-6">
-            {x.title}
-            <span className="block text-[16px] text-muted">{x.line}</span>
-          </span>
-        </Reveal>
-      ))}
-    </ol>
-  );
-}
-
 // Five questions at most (`faqsOn` in site.ts), then a person to ask.
 // `bare`: only the questions, to stand on a floor that another point already has.
 export function Faq({ items, tone = "paper", bare }: { items: { q: string; a: string }[]; tone?: Tone; bare?: boolean }) {

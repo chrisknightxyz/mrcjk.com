@@ -99,6 +99,47 @@ void main(){
   gl_FragColor=clear>.5?vec4((c-least)*mix(1.,.35,flat_),1.-least):vec4(c,1.);
 }`;
 
+// Safari's engine gets the see-through light.
+function seeThrough(canvas: HTMLCanvasElement) {
+  const clear = navigator.vendor.startsWith("Apple");
+  if (clear) canvas.style.mixBlendMode = "normal";
+  return clear;
+}
+
+// The footer's large words: one wide window's light, with the same leaves, whose middle and width can move.
+const WORDS = `
+precision highp float;
+uniform vec2 size; uniform float scale; uniform float x; uniform float wide; uniform float time; uniform float dark; uniform float clear;
+${SHARED}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,size.y*scale-gl_FragCoord.y)/scale;
+  float v=p.y/size.y, u=(p.x/size.x-x)/wide+.5-(v-.5)*.16*size.y/size.x;
+  // One line has more room above and below than three, so its light can fade for longer.
+  float three=step(.5,size.y/size.x);
+  float lean=v+(u-.5)*mix(.16,.08,three), haze=mix(.14,.08,three), from=mix(.14,.09,three);
+  float soft=.006+.02*max(u,0.);
+  float open=band(u,0.,1.,soft+.02)*band(lean,from,1.-from,haze);
+  open*=smoothstep(-.02,.09,p.x/size.x)*smoothstep(1.02,.91,p.x/size.x)*smoothstep(0.,.09,v)*smoothstep(1.,.91,v);
+  float gap=.007/wide;
+  float bars=(1.-.7*band(u,.333-gap,.333+gap,soft*.8))*(1.-.7*band(u,.667-gap,.667+gap,soft*.8));
+  vec2 w=vec2(p.x*.8+p.y*.5,p.y)/300.+vec2(sin(time*.5)*.09,cos(time*.41)*.07);
+  float leaf=smoothstep(.32,.60,fbm(w*2.2+1.7));
+  float reach=smoothstep(.1,.6,abs(u-.42)+(.45-v)*.5);
+  float s=open*bars*mix(1.,.4+.6*leaf,reach);
+  float plaster=1.+.10*(fbm(p*.09)-.47)+.07*(noise(p*.9)-.5);
+  vec3 warm=mix(vec3(1.,.91,.76),vec3(1.,.80,.60),smoothstep(.1,1.1,u));
+  vec3 night=mix(vec3(.196),warm*plaster,s);
+  // In light mode it is the closing section's pale wall, fading to the white page, with the window's light on it.
+  float fade=mix(.34,.20,three), wall=smoothstep(0.,fade,v)*smoothstep(1.,1.-fade,v);
+  float edge=mix(.22,.13,three);
+  float day=band(u,0.,1.,soft)*band(lean,edge,1.-edge,.012+.02*max(u,0.))*bars*mix(1.,.25+.75*leaf,reach);
+  vec3 white=mix(vec3(1.),mix(vec3(.885,.878,.865),vec3(1.,.988,.955),day),wall);
+  vec3 c=mix(white,night,dark);
+  c+=(hash(gl_FragCoord.xy)-.5)/170.*mix(wall,open,dark);
+  float least=min(c.r,min(c.g,c.b));
+  gl_FragColor=clear>.5?vec4((c-least)*mix(1.,.15,dark),1.-least):vec4(c,1.);
+}`;
+
 // A canvas filled by the light, or nothing where the browser can't.
 function filled(canvas: HTMLCanvasElement, fragment: string, alpha: boolean) {
   const gl = canvas.getContext("webgl", { alpha, antialias: false, powerPreference: "low-power" });
@@ -140,10 +181,9 @@ function filled(canvas: HTMLCanvasElement, fragment: string, alpha: boolean) {
 
 // Returns a function that draws one moment on the closing section's wall.
 export function daylight(canvas: HTMLCanvasElement): ((light: Light) => void) | undefined {
-  const clear = navigator.vendor.startsWith("Apple");
+  const clear = seeThrough(canvas);
   const c = filled(canvas, FRAGMENT, clear);
   if (!c) return;
-  if (clear) canvas.style.mixBlendMode = "normal";
   const { gl, at, fit } = c;
   const u = { hour: at("hour"), time: at("time"), dark: at("dark"), page: at("page"), photo: at("photo"), calm: at("calm"), bare: at("bare"), clear: at("clear"), glow: at("glow") };
 
@@ -159,6 +199,23 @@ export function daylight(canvas: HTMLCanvasElement): ((light: Light) => void) | 
     gl.uniform4f(u.calm, calm?.x ?? 0, calm?.y ?? 0, calm?.w ?? 0, calm?.h ?? 0);
     gl.uniform4f(u.photo, photo.x, photo.y, photo.w, photo.h);
     gl.uniform3f(u.glow, ...glow);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+export function wordlight(canvas: HTMLCanvasElement): ((light: { x: number; wide: number; time: number; dark: boolean }) => void) | undefined {
+  const clear = seeThrough(canvas);
+  const c = filled(canvas, WORDS, clear);
+  if (!c) return;
+  const { gl, at, fit } = c;
+  const u = { x: at("x"), wide: at("wide"), time: at("time"), dark: at("dark"), clear: at("clear") };
+  return ({ x, wide, time, dark }) => {
+    if (!fit()) return;
+    gl.uniform1f(u.clear, clear ? 1 : 0);
+    gl.uniform1f(u.x, x);
+    gl.uniform1f(u.wide, wide);
+    gl.uniform1f(u.time, time);
+    gl.uniform1f(u.dark, dark ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

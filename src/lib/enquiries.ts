@@ -86,7 +86,7 @@ function quoteFor(e: Enquiry): Quote {
 
 export function ownerRows(e: Enquiry): Row[] {
   const t = totals(e.picks);
-  const parts = [`${price(t.today)} to start${t.monthly ? ", then every month" : ""}`, t.later && `${price(t.later)} when completed`, t.atLaunch && `${price(t.atLaunch)} a month from launch`];
+  const parts = [`From ${price(t.today)} to start${t.monthly ? ", then every month" : ""}`, t.later && `from ${price(t.later)} when completed`, t.atLaunch && `from ${price(t.atLaunch)} a month from launch`];
   return [
     ["Business", e.business],
     ["Name", e.name],

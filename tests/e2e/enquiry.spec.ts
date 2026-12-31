@@ -32,7 +32,7 @@ async function fill(page: Page) {
 }
 
 test("a website order reaches Chris and is confirmed", async ({ page }) => {
-  await page.goto("/websites");
+  await page.goto("/work");
   await page.locator("main").getByRole("link", { name: "Build my website" }).last().click();
   await expect(h1(page)).toContainText("Let's build your website");
   // The price is there before anything is asked for.
@@ -56,7 +56,7 @@ test("a website order reaches Chris and is confirmed", async ({ page }) => {
   const [mail] = await ownerMail(page);
   expect(mail.subject).toBe("Website request: Dale & Sons");
   expect(mail.text).toContain("Wants: Website, 24-hour rush, Hosting and maintenance");
-  expect(mail.text).toContain("$1,046.50 to start, $747.50 when completed, $99 a month from launch (US dollars)");
+  expect(mail.text).toContain("From $1,046.50 to start, from $747.50 when completed, from $99 a month from launch (US dollars)");
   expect((await state(page)).emails.map((e) => e.to)).toEqual([site.email, "sam@example.com"]);
 });
 
@@ -319,7 +319,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
 test("a visitor in the UK sees US dollars on every page", async ({ browser }) => {
   const page = await (await browser.newContext({ timezoneId: "Europe/London", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
   await page.route(/cal\.com|vercel/, (r) => r.abort());
-  for (const path of ["/", "/websites", "/search", "/pricing", "/services", "/ai", "/start"]) {
+  for (const path of ["/", "/search", "/pricing", "/services", "/ai", "/start"]) {
     await page.goto(path);
     await expect(page.locator("main")).toContainText("$");
     expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);

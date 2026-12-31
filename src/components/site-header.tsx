@@ -5,15 +5,14 @@ import { Wordmark } from "@/components/wordmark";
 import { contact } from "@/content/site";
 
 const links = [
-  ["Websites", "/websites"],
-  ["Search", "/search"],
-  ["AI", "/ai"],
   ["Work", "/work"],
+  ["Services", "/services"],
+  ["AI", "/ai"],
   ["Pricing", "/pricing"],
 ];
 
-// The header on every page: the wordmark, the section links in the middle, Book a call and Start a project. Phones get the wordmark and a menu.
-// `quiet` turns its Start a project button white, for a page whose own main button is something else.
+// The header on every page: the wordmark, the section links in the middle, Book a call and Build my website. Phones get the wordmark and a menu.
+// `quiet` turns its Build my website button white, for a page whose own main button is something else.
 export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
   const whatsapp = `https://wa.me/${contact.whatsapp}`;
   return (
@@ -45,6 +44,9 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
                   {label}
                 </a>
               ))}
+              <a href="/login" className="border-b border-ink/5 py-4">
+                Log in
+              </a>
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="border-b border-ink/5 py-4">
                 WhatsApp
               </a>
@@ -55,10 +57,13 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
                 <Button href={contact.calUrl} variant="secondary">
                   Book a call
                 </Button>
-                <Button href="/start">Start a project</Button>
+                <Button href="/start">Build my website</Button>
               </div>
             </div>
           </details>
+          <a href="/login" className="hidden h-11 items-center whitespace-nowrap px-3 text-[16px] text-muted transition-colors hover:text-ink lg:inline-flex">
+            Log in
+          </a>
           <a
             href={contact.calUrl}
             target="_blank"
@@ -68,7 +73,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
             Book a call
           </a>
           <a href="/start" className={`hidden h-11 items-center whitespace-nowrap rounded-full px-4 text-[16px] font-medium transition sm:inline-flex ${quiet ? "bg-surface text-ink hover:bg-line" : "bg-ink text-canvas hover:bg-ink/80"}`}>
-            Start a project
+            Build my website
           </a>
         </div>
       </nav>

@@ -189,88 +189,9 @@ summary::-webkit-details-marker {
 }
 @media (prefers-reduced-motion: reduce) {
   .flow-line { stroke-dashoffset: 0; animation: none; }
-  .flow-pulse,   .fill-in, .glint::after { animation: none; }
+  .flow-pulse, .glint::after { animation: none; }
   .js [data-reveal] .grow-x { transform: none; transition: none; }
 }
-
-/* The Design, SEO and AEO pictures (components/scenes.tsx). Paused until components/moving.tsx plays them. */
-@keyframes deal {
-  0% { filter: brightness(0.45); transform: translate3d(-80%, 165%, -90px); }
-  9%, 24.3% { opacity: 1; filter: brightness(0.45); transform: translate3d(-57%, 76%, -60px); }
-  33.4%, 57.7% { opacity: 1; filter: brightness(0.7); transform: translate3d(-30%, 38%, -30px); }
-  66.8%, 91% { opacity: 1; transform: none; }
-  100% { opacity: 1; transform: translate3d(125%, -45%, 40px); }
-}
-@keyframes climb {
-  0%, 14% { opacity: 1; transform: translate3d(0, -39cqh, -138px); }
-  22%, 30% { transform: translate3d(0, -26cqh, -92px); }
-  38%, 46% { transform: translate3d(0, -13cqh, -46px); }
-  54%, 92% { opacity: 1; transform: none; }
-  96% { opacity: 0; transform: translate3d(0, 24cqh, 40px); }
-  96.1% { opacity: 0; transform: translate3d(0, -39cqh, -138px); }
-}
-/* The others stay solid and never fade, so nothing shows through; at the end they step forward again. */
-@keyframes slip-3 {
-  0%, 14%, 100% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
-  22%, 92% { filter: brightness(0.5); transform: translate3d(0, -39cqh, -138px); }
-}
-@keyframes slip-2 {
-  0%, 30%, 100% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
-  38%, 92% { filter: brightness(0.7); transform: translate3d(0, -26cqh, -92px); }
-}
-@keyframes slip-1 {
-  0%, 46%, 100% { filter: brightness(1); transform: none; }
-  54%, 92% { filter: brightness(0.85); transform: translate3d(0, -13cqh, -46px); }
-}
-@keyframes ask {
-  0% { opacity: 0; transform: translateY(10px); }
-  5%, 94% { opacity: 1; transform: none; }
-  100% { opacity: 0; }
-}
-@keyframes think {
-  0%, 8% { opacity: 0; }
-  10% { opacity: 1; }
-  13% { opacity: 0.4; }
-  16% { opacity: 1; }
-  19% { opacity: 0.4; }
-  22%, 100% { opacity: 0; }
-}
-@keyframes say {
-  0%, 22% { opacity: 0; transform: translateY(8px); }
-  28%, 92% { opacity: 1; transform: none; }
-  97%, 100% { opacity: 0; }
-}
-.deal { animation: deal 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.climb { animation: climb 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.slip-1 { animation: slip-1 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.slip-2 { animation: slip-2 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.slip-3 { animation: slip-3 9s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.ask { animation: ask 9s ease-out infinite; }
-.think { animation: think 9s linear infinite; }
-.say { animation: say 9s ease-out infinite; }
-/* An example website scrolls down, resting at each part; the booking or sale arrives while it rests. */
-@keyframes scroll-page {
-  0%, 16% { transform: none; }
-  24%, 38% { transform: translateY(calc((100cqh - 100%) * 0.36)); }
-  46%, 60% { transform: translateY(calc((100cqh - 100%) * 0.7)); }
-  68%, 90% { transform: translateY(calc(100cqh - 100%)); }
-  98%, 100% { transform: none; }
-}
-@keyframes win {
-  0%, 6% { opacity: 0; translate: 0 14px; }
-  10%, 96% { opacity: 1; translate: 0 0; }
-  100% { opacity: 0; translate: 0 0; }
-}
-.scroll-page { animation: scroll-page 18s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
-.win { animation: win 18s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  /* Still and complete, until someone presses play. */
-  .scroll-page, .win { animation-name: none; }
-  [data-playing] .scroll-page { animation-name: scroll-page; }
-  [data-playing] .win { animation-name: win; }
-}
-:is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: paused; }
-[data-playing] :is(.deal, .climb, .slip-1, .slip-2, .slip-3, .ask, .think, .say, .scroll-page, .win) { animation-play-state: running; }
 
 /* A row of drawings answers the pointer: its neighbors dim and its own lines draw again. */
 @media (hover: hover) {
@@ -288,10 +209,6 @@ summary::-webkit-details-marker {
   to { stroke-dashoffset: 0; }
 }
 
-/* Without JavaScript nothing can unfold, so the service groups stay open. */
-html:not(.js) .fold {
-  display: block;
-}
 html:not(.js) .draw :is(path, circle, rect):not(.still) {
   stroke-dashoffset: 0;
 }

@@ -108,7 +108,7 @@ export const guides: Guide[] = [
         ],
       },
     ],
-    next: { line: "See what's in the price, line by line.", label: "See websites", href: "/websites#included" },
+    next: { line: "See what's in the price, line by line.", label: "See websites", href: "/services" },
   },
   {
     slug: "first-job-to-automate",

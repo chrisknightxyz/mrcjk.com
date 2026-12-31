@@ -1,56 +1,89 @@
+import { CloseDay } from "@/components/close-day";
 import { Button } from "@/components/button";
-import { Floor } from "@/components/floor";
+import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
-import { HowItGoes } from "@/components/how-it-goes";
-import { Journey } from "@/components/journey";
+import { Found } from "@/components/found";
+import { AiBand } from "@/components/home-sections";
+import { GetDiscovered } from "@/components/logos";
 import { Maker } from "@/components/maker";
-import { AllThree, PillarRows } from "@/components/pillars";
-import { SelectedWork } from "@/components/selected-work";
+import { NameIt } from "@/components/name-it";
+import { Opening } from "@/components/opening";
+import { Included } from "@/components/included";
 import { SiteHeader } from "@/components/site-header";
-import { StartHere } from "@/components/start-here";
-import { HEAD, WRAP } from "@/components/ui";
-import { contact } from "@/content/site";
+import { Three } from "@/components/three";
+import { Faq, Head, HEAD, TextLink, WRAP } from "@/components/ui";
+import { contact, faqsOn, promise, quoted } from "@/content/site";
+import { usd } from "@/lib/basket";
+import { shownCurrency } from "@/lib/shown-currency";
 
-// Six sections, one point each: what I do on one business, proof, the three ways in, how it goes and what it costs, who does it, start.
-export function Home() {
+// Each section has its own background, one point and one action. They start with the work and end with the order.
+export async function Home() {
+  const currency = await shownCurrency();
   return (
     <>
       <SiteHeader />
       <main className="overflow-x-clip">
-        <div className={`${WRAP} pb-20 pt-8 lg:pb-28 lg:pt-14`}>
-          <Journey eyebrow="Independent AI product engineering studio">
-            <div className="rise [animation-delay:80ms] md:pb-2">
-              <p className="text-[17px] leading-6 text-body lg:text-[20px] lg:leading-7">Websites, search and AI automation for growing businesses, made by one person from first message to launch.</p>
-              <div className="mt-6 grid gap-3">
-                <Button href="/start" arrow>
-                  Start a project
-                </Button>
-                <Button href={contact.calUrl} variant="secondary">
-                  Book a 15-minute call
-                </Button>
-              </div>
-            </div>
-          </Journey>
+        {/* One opening: the promise, then real websites that hold while the page scrolls. */}
+        <div className={`${WRAP} relative z-10 pb-9 pt-7 text-center lg:pb-12 lg:pt-10`}>
+          <h1 className="rise">
+            <GetDiscovered />{" "}
+            <span className="mt-3 block text-balance text-[44px] leading-[46px] tracking-[-0.03em] sm:text-[60px] sm:leading-[64px] lg:text-[72px] lg:leading-[76px]">Websites that make you money</span>
+          </h1>
+          <p className="rise mt-4 text-[17px] leading-6 text-body [animation-delay:60ms] lg:text-[20px] lg:leading-7">
+            {promise}. From {usd(quoted.website)}.
+          </p>
+          <div className="rise mx-auto mt-6 grid max-w-[300px] gap-3 [animation-delay:120ms]">
+            <Button href="/start" arrow>
+              Build my website
+            </Button>
+            <Button href={contact.calUrl} variant="secondary">
+              Book a 15-minute call
+            </Button>
+          </div>
         </div>
-        <Floor tone="paper" id="work">
-          <SelectedWork />
+        <Opening />
+        <Floor tone="paper" id="services">
+          <Three />
         </Floor>
-        <Floor id="services">
+        <NameIt />
+        <Floor id="found">
           <div className={WRAP}>
-            <h2 className={HEAD}>
-              Start with one <span className="block text-muted">Add the others when you need them</span>
-            </h2>
-            <div className="mt-10 lg:mt-16">
-              <PillarRows />
-              <AllThree />
-            </div>
+            <h2 className={HEAD}>Searches in, customers out</h2>
+            <p className="mt-3 text-[17px] leading-6 text-muted lg:text-[20px] lg:leading-7">AEO and SEO websites for the US, UK and Canada</p>
+            <Grow className="fit mt-6 lg:mt-8">
+              <Found />
+            </Grow>
           </div>
         </Floor>
-        <Floor tone="paper" id="pricing">
-          <HowItGoes />
+        <AiBand />
+        <Floor tone="paper" id="included">
+          <div className={WRAP}>
+            <Head title="Every website includes" sub={`All of it, from ${usd(quoted.website)}`} />
+            <Included />
+          </div>
         </Floor>
         <Maker />
-        <StartHere />
+        <Floor tone="paper" id="pricing">
+          <div className={`${WRAP} text-center`}>
+            <h2>
+              <span className="block text-[20px] leading-7 text-muted lg:text-[24px] lg:leading-8">Your website</span>{" "}
+              <span className="block text-[clamp(88px,23vw,280px)] leading-[1.05] tracking-[-0.06em] tabular-nums">
+                <span className="block text-[0.26em] leading-none tracking-[-0.04em]">From</span> {usd(quoted.website)}
+              </span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-[34ch] text-balance text-[20px] leading-7 lg:text-[24px] lg:leading-8">Up to 5 pages, designed and written for you. Half to start, half when it&apos;s completed.</p>
+            <div className="mx-auto mt-8 grid max-w-[300px] justify-items-center gap-3">
+              <Button href="/start?pick=website" arrow className="w-full">
+                Build my website
+              </Button>
+              <TextLink href="/pricing#pricing-menu">See every service and price</TextLink>
+            </div>
+          </div>
+          <div className="mt-20 lg:mt-28">
+            <Faq bare items={faqsOn("home", currency)} />
+          </div>
+        </Floor>
+        <CloseDay />
       </main>
       <Footer ask />
     </>

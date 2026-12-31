@@ -16,7 +16,7 @@ import { shownCurrency } from "@/lib/shown-currency";
 
 const path = "/search";
 const title = "SEO, AEO and Google Business Profile";
-const description = `Get found on Google, Google Maps and AI assistants. Up to 10 pages put right for ${price(quoted.seoSetup)}, or your Google Business Profile for ${price(quoted.profile)}. Both come with a new website.`;
+const description = `Get found on Google, Google Maps and AI assistants. Up to 10 pages put right, from ${price(quoted.seoSetup)}, or your Google Business Profile, from ${price(quoted.profile)}. Both come with a new website.`;
 export const metadata: Metadata = pageMeta({ title, description, path });
 
 const sold = [
@@ -79,7 +79,7 @@ export default async function SearchPage() {
                   <Grow>{s.art}</Grow>
                   <p className="mt-2 text-[13px] leading-5 text-muted">Example</p>
                   <h3 id={`${s.id}-name`} className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 text-[24px] leading-8 tracking-[-0.02em] lg:text-[30px] lg:leading-9">
-                    {s.name} <span className="tabular-nums">{price(s.cost)}</span>
+                    {s.name} <span className="tabular-nums">From {price(s.cost)}</span>
                   </h3>
                   <p className="mt-2 text-[17px] leading-7 text-muted">{s.line}</p>
                   <ul className="mb-8 mt-6 border-t border-ink/15">

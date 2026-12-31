@@ -7,10 +7,10 @@ type Stop = { when: string; what: string; note: string };
 export function PayLine() {
   const half = price(quoted.website / 2);
   const stops = [
-    { when: "Today", what: half, note: "First half" },
+    { when: "Today", what: `From ${half}`, note: "First half" },
     { when: "24 hours", what: "Homepage", note: "Your first draft" },
-    { when: "Completed", what: half, note: "Second half" },
-    { when: "After launch", what: `${price(quoted.care)} a month`, note: "Hosting, if you want it" },
+    { when: "Completed", what: `From ${half}`, note: "Second half" },
+    { when: "After launch", what: `From ${price(quoted.care)}`, note: "A month, if you want hosting" },
   ];
   return <Line stops={stops} />;
 }

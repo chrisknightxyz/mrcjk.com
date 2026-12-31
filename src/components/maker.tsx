@@ -1,3 +1,4 @@
+import "./name-it.css";
 import Image from "next/image";
 import { Floor } from "@/components/floor";
 import { ExpertWith } from "@/components/logos";
@@ -17,7 +18,7 @@ export function Maker() {
           <h2 className={HEAD}>
             {site.name} <span className="block text-muted">{site.role}</span>
           </h2>
-          <p className="mt-6 max-w-[42ch] text-[17px] leading-7">MRCJK is me. I design it, write it and build it, and I&apos;m the one who replies. Nothing gets lost between a salesperson, a designer and a developer. When the job needs someone else, I tell you who and why.</p>
+          <p className="mt-6 max-w-[42ch] text-[17px] leading-7">I design it, write it and build it. You talk to one person, from the first message to launch and after.</p>
           <ExpertWith className="mt-6 !justify-start" />
           <p className="mt-3">
             <TextLink href={linkedin}>LinkedIn</TextLink>
@@ -36,7 +37,6 @@ export function Brands({ className = "" }: { className?: string }) {
       <p className="text-[20px] leading-7">
         I&apos;ve made work for the world&apos;s biggest brands. <span className="text-muted">Now it&apos;s your turn.</span>
       </p>
-      <p className="mt-2 text-[14px] leading-5 text-muted">Past work, often through agencies. Each logo opens a page about it or the brand.</p>
       <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-4 max-[359px]:grid max-[359px]:grid-cols-2 max-[359px]:justify-items-start">
         {clients.map((c) => (
           <li key={c.name}>

@@ -23,7 +23,6 @@ ${pillars.map((p) => `- [${p.title}: ${p.what}](${site.url}${p.href}): ${p.probl
 
 ## Pages
 - [Home](${site.url}/): the three services on one example business
-- [Websites](${site.url}/websites): what's included, the homepage draft and the rush compared
 - [Search](${site.url}/search): SEO and AEO explained, and what each search service covers
 - [AI automation](${site.url}/ai): eight jobs step by step, what needs a person's yes, and the price
 - [Services](${site.url}/services): all three, side by side

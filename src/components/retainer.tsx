@@ -14,12 +14,12 @@ export async function Retainer() {
   return (
     <Floor id="retainer" tone="paper">
       <div className={WRAP}>
-        <Head title="Or have all three" sub={`${price(quoted.retainer)} a month`} />
+        <Head title="Or have all three" sub={`From ${price(quoted.retainer)} a month`} />
         <RetainerMonth />
         <div className="mt-14 grid gap-x-20 gap-y-12 lg:mt-24 lg:grid-cols-[1fr_1.6fr]">
           <div data-main className="lg:sticky lg:top-28 lg:self-start">
             <h3 className="text-[17px] leading-6 text-muted">Monthly retainer</h3>
-            <p className="mt-2 text-[44px] leading-[49px] tracking-[-0.03em] tabular-nums lg:text-[56px] lg:leading-[61px]">{price(quoted.retainer)}</p>
+            <p className="mt-2 text-[44px] leading-[49px] tracking-[-0.03em] tabular-nums lg:text-[56px] lg:leading-[61px]">From {price(quoted.retainer)}</p>
             <ul className="mt-6 grid gap-3 text-[16px] leading-6">
               {retainerIncludes.map((x) => (
                 <li key={x} className="flex gap-3">

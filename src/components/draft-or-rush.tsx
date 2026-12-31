@@ -9,7 +9,7 @@ export function DraftOrRush() {
       a="Every website"
       b={
         <>
-          With the rush <span className="whitespace-nowrap text-muted tabular-nums">+ {price(quoted.rush)}</span>
+          With the rush <span className="whitespace-nowrap text-muted tabular-nums">from {price(quoted.rush)}</span>
         </>
       }
       rows={[

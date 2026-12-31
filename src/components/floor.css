@@ -12,19 +12,12 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
 @media (min-width: 640px) { .floor-pad { padding-block: 96px calc(96px + var(--lip)); } }
 @media (min-width: 1024px) {
   .floor { --lip: 44px; }
-  .floor-pad { padding-block: 128px calc(128px + var(--lip)); }
+  .floor-pad { padding-block: 112px calc(112px + var(--lip)); }
 }
 
 /* Tied to the scroll, so it moves only as fast as the visitor does, forward and back. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* On its way out a floor's contents hang back, so the next floor covers them. */
-    .floor { view-timeline: --floor block; }
-    .floor-in {
-      animation: hang-back linear both;
-      animation-timeline: --floor;
-      animation-range: exit 0% exit 100%;
-    }
     /* A thing in a picture that turns a little as the page moves. */
     .spin-by {
       animation: spin-by linear both;
@@ -40,7 +33,6 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
     }
   }
 }
-@keyframes hang-back { to { transform: translateY(12vh); } }
 @keyframes settle { from { transform: scale(1.14); } }
 @keyframes spin-by { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
 @keyframes grow-in { from { transform: translateY(56px) scale(0.86); } }
@@ -101,3 +93,35 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
 .come { animation: come 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n) * 110ms + 250ms) backwards; }
 @keyframes come { from { opacity: 0; translate: 0 24px; } }
 @media (prefers-reduced-motion: reduce) { .come { animation: none; } }
+
+/* The space from a section's headline to what it's about: the same everywhere. */
+.after-head { margin-top: 40px; }
+@media (min-width: 1024px) { .after-head { margin-top: 56px; } }
+
+/* The three lit pictures (components/three.tsx). A thin bright edge, and a little closer under the pointer. */
+.three-shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.22); }
+.three-shot > :is(img, video) { transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .three a:hover .three-shot > :is(img, video) { scale: 1.03; } }
+
+/* Eight line drawings (components/included.tsx): one sheet ruled into cells, brighter where the lines cross. */
+.included > li { position: relative; padding: 24px; border: 1px solid rgb(var(--ink) / 0.14); }
+.included > li::before {
+  --b: rgb(var(--ink) / 0.6);
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  background: linear-gradient(var(--b) 0 0) 0 0 / 11px 1px, linear-gradient(var(--b) 0 0) 0 0 / 1px 11px, linear-gradient(var(--b) 0 0) 100% 0 / 11px 1px, linear-gradient(var(--b) 0 0) 100% 0 / 1px 11px,
+    linear-gradient(var(--b) 0 0) 0 100% / 11px 1px, linear-gradient(var(--b) 0 0) 0 100% / 1px 11px, linear-gradient(var(--b) 0 0) 100% 100% / 11px 1px, linear-gradient(var(--b) 0 0) 100% 100% / 1px 11px;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1024px) {
+  .included.swipe { grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .included > li { margin: 0 -1px -1px 0; padding: 28px; }
+}
+.iso .face { fill: rgb(var(--canvas)); }
+.iso .solid { fill: rgb(var(--ink)); }
+.iso .cut { stroke: rgb(var(--canvas)); }
+.iso .lift { transition: translate 0.46s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .included > li:hover .lift { translate: 0 -9px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .iso :is(.solid) { fill-opacity: 0; }
+  .js [data-shown] .iso .solid { fill-opacity: 1; transition: fill-opacity 0.4s calc(var(--delay, 0ms) + 700ms); }
+}

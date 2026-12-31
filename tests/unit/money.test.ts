@@ -285,7 +285,7 @@ describe("enquiry", () => {
     setup(EMAIL);
     await enquire({ ...good, picks: ["website", "rush", "hosting"], source: { utm_source: "google", gclid: "abc", page: "/pricing", other: "no" } });
     const { text } = toOwner()[0];
-    expect(text).toContain("Price: $1,046.50 to start, $747.50 when completed, $99 a month from launch (US dollars)");
+    expect(text).toContain("Price: From $1,046.50 to start, from $747.50 when completed, from $99 a month from launch (US dollars)");
     expect(text).toContain("Hosting: Yes, by you");
     expect(text).toContain("Came from: utm_source: google, gclid: abc, page: /pricing");
     ip++;

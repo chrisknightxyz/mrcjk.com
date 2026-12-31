@@ -67,8 +67,8 @@ const offer = (s: Service) => ({
   "@type": "Offer",
   priceCurrency: "USD",
   priceSpecification: [
-    ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "USD", ...(s.from ? { minPrice: s.once } : { price: s.once }) }] : []),
-    ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "USD", price: s.monthly, unitCode: "MON" }] : []),
+    ...(s.once !== undefined ? [{ "@type": "PriceSpecification", priceCurrency: "USD", minPrice: s.once }] : []),
+    ...(s.monthly !== undefined ? [{ "@type": "UnitPriceSpecification", priceCurrency: "USD", minPrice: s.monthly, unitCode: "MON" }] : []),
   ],
 });
 

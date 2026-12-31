@@ -23,10 +23,10 @@ const EMAIL_ERROR = "Add an email address I can reply to, like name@example.com.
 // What someone can ask for in their own words. Two of them start with a talk, so they leave this page.
 const needs: { say: string; line: string; pick?: ServiceId; href?: string }[] = [
   { say: "A new website", line: `From ${price(quoted.website)}, with search setup in it`, pick: "website" },
-  { say: "My website found on Google and AI", line: `${price(quoted.seoSetup)}, for a website you're keeping`, pick: "seo" },
-  { say: "My business on Google Maps", line: `${price(quoted.profile)}, for your Google Business Profile`, pick: "profile" },
+  { say: "My website found on Google and AI", line: `From ${price(quoted.seoSetup)}, for a website you're keeping`, pick: "seo" },
+  { say: "My business on Google Maps", line: `From ${price(quoted.profile)}, for your Google Business Profile`, pick: "profile" },
   { say: "A job taken off my hands", line: `AI automation, from ${price(quoted.automation)}. We talk first.`, href: "/ai#book" },
-  { say: "A bit of everything, every month", line: `${price(quoted.retainer)} a month, one request at a time`, pick: "retainer" },
+  { say: "A bit of everything, every month", line: `From ${price(quoted.retainer)} a month, one request at a time`, pick: "retainer" },
   { say: "I'm not sure", line: "Tell me in 15 minutes and I'll say what I'd do", href: contact.calUrl },
 ];
 
@@ -294,7 +294,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap justify-between gap-x-4 text-[17px] leading-6">
-                      Every page in 24 hours <span className="tabular-nums">+ {price(quoted.rush)}</span>
+                      Every page in 24 hours <span className="tabular-nums">From {price(quoted.rush)}</span>
                     </span>
                     <span className="mt-1 block text-[14px] leading-6 text-muted">A first version of the whole site, not just the homepage. The clock starts when you&apos;ve paid and finished your brief. {refunds.rush}</span>
                   </span>
@@ -307,7 +307,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               <legend className="float-left w-full text-[20px] leading-7">Who hosts it?</legend>
               <div className="clear-both grid gap-3 pt-4">
                 {([
-                  [true, "Host it for me", `${price(quoted.care)} a month`, "From launch. Hosting, updates, fixes and a monthly report. Cancel anytime."],
+                  [true, "Host it for me", `From ${price(quoted.care)} a month`, "Starts at launch. Hosting, updates, fixes and a monthly report. Cancel anytime."],
                   [false, "I'll host it myself", "Nothing monthly", "You get the finished site to put where you like."],
                 ] as const).map(([value, title, cost, line]) => (
                   <label key={title} data-main className={`flex cursor-pointer items-start gap-4 rounded-xl p-5 ring-1 ring-inset transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${order.hosting === value ? "bg-stone ring-ink" : errors.hosting ? "ring-danger" : "ring-ink/20 hover:ring-ink/50"}`}>

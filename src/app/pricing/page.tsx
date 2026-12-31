@@ -19,13 +19,13 @@ import { checkoutOn } from "@/lib/stripe";
 
 const path = "/pricing";
 const title = "Prices";
-const description = `Fixed prices in US dollars. Websites from ${usd(quoted.website)}, SEO and AEO ${usd(quoted.seoSetup)}, Google Business Profile ${usd(quoted.profile)}, AI automation from ${usd(quoted.automation)}, or all of it for ${usd(quoted.retainer)} a month.`;
+const description = `Prices in US dollars. Websites from ${usd(quoted.website)}, SEO and AEO from ${usd(quoted.seoSetup)}, Google Business Profile from ${usd(quoted.profile)}, AI automation from ${usd(quoted.automation)}, or all of it from ${usd(quoted.retainer)} a month.`;
 export const metadata: Metadata = pageMeta({ title, description, path });
 
 const which = [
   { if: "You're buying a website from me", then: "Neither. It comes with both.", cost: "Included" },
-  { if: "You're keeping your website", then: "SEO and AEO", cost: price(quoted.seoSetup) },
-  { if: "Your website's fine, but you're missing on Maps", then: "Google Business Profile", cost: price(quoted.profile) },
+  { if: "You're keeping your website", then: "SEO and AEO", cost: `From ${price(quoted.seoSetup)}` },
+  { if: "Your website's fine, but you're missing on Maps", then: "Google Business Profile", cost: `From ${price(quoted.profile)}` },
 ];
 
 // Every price: the menu to build one from, how a website is paid for, which search service to pick, and the retainer.
@@ -60,7 +60,7 @@ export default async function PricingPage() {
               <span className="max-w-[60ch]">
                 Neither is a finished website. {refunds.website} {refunds.rush}
               </span>
-              <TextLink href="/websites#included">What every website includes</TextLink>
+              <TextLink href="/services">What every website does</TextLink>
             </p>
           </div>
         </Floor>
@@ -70,10 +70,10 @@ export default async function PricingPage() {
             <Head title="Which search service?" sub="It depends on your website" />
             <dl className="mt-10 border-t border-ink/20 lg:mt-16">
               {which.map((w) => (
-                <div key={w.if} className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-6 md:grid-cols-[1.2fr_1fr_auto] md:items-baseline lg:py-8">
+                <div key={w.if} className="grid gap-x-10 gap-y-1 border-b border-ink/20 py-6 md:grid-cols-[1.2fr_1fr_120px] md:items-baseline lg:py-8">
                   <dt className="text-[17px] leading-7 text-muted">{w.if}</dt>
                   <dd className="text-[24px] leading-8 tracking-[-0.015em]">{w.then}</dd>
-                  <dd className="text-[17px] leading-7 tabular-nums">{w.cost}</dd>
+                  <dd className="text-[17px] leading-7 tabular-nums md:text-right">{w.cost}</dd>
                 </div>
               ))}
             </dl>

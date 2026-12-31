@@ -103,7 +103,7 @@ export function Pull() {
   };
 
   return (
-    <div ref={stage} data-main className="relative h-[420px] select-none lg:h-[520px]">
+    <div ref={stage} data-main className="relative h-[max(420px,calc(125vw-90px))] select-none min-[520px]:h-[420px] lg:h-[520px]">
       {w > 0 && (
         <>
           <div

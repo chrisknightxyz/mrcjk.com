@@ -1,8 +1,9 @@
 import { AskAi } from "@/components/ask-ai";
+import { LitWords } from "@/components/lit-words";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WRAP } from "@/components/ui";
-import { WordmarkShape } from "@/components/wordmark";
-import { contact, mailto, site, social } from "@/content/site";
+import { Wordmark } from "@/components/wordmark";
+import { caseStudies, contact, mailto, site, social } from "@/content/site";
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   const external = href.startsWith("http");
@@ -18,34 +19,29 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-// Lists of four, so no column runs on.
+// Four short lists, so no column runs on.
 const columns = [
   {
-    title: "What I do",
-    links: [
-      { label: "Websites", href: "/websites" },
-      { label: "Search", href: "/search" },
-      { label: "AI automation", href: "/ai" },
-      { label: "Services and prices", href: "/services" },
-    ],
-  },
-  {
-    title: "Look around",
+    title: "Pages",
     links: [
       { label: "Work", href: "/work" },
+      { label: "Services", href: "/services" },
+      { label: "Search", href: "/search" },
+      { label: "AI automation", href: "/ai" },
       { label: "Pricing", href: "/pricing" },
-      { label: "Guides", href: "/guides" },
-      { label: "Start a project", href: "/start" },
     ],
   },
   {
-    title: "Talk to me",
+    title: "Start",
     links: [
+      { label: "Build my website", href: "/start" },
       { label: "Book a call", href: contact.calUrl },
       { label: "WhatsApp", href: `https://wa.me/${contact.whatsapp}` },
       { label: site.email, href: mailto("Hello") },
+      { label: "Guides", href: "/guides" },
     ],
   },
+  { title: "Websites", links: caseStudies.map((w) => ({ label: w.short, href: w.url })) },
   { title: "Follow", links: social.filter((s) => s.url).map((s) => ({ label: s.name, href: s.url })) },
 ];
 
@@ -74,8 +70,10 @@ export function Footer({ ask }: { ask?: boolean }) {
             </div>
           ))}
         </nav>
-        <WordmarkShape className="mt-24 w-full lg:mt-44" />
-        <div className="relative mt-10 flex flex-wrap items-center gap-x-6 py-4 text-[14px] text-muted max-lg:pb-24 lg:py-6">
+        <LitWords lines={["Websites that make money"]} className="mt-32 text-[9.42cqw] leading-[1.15] max-sm:hidden lg:mt-52" />
+        <LitWords lines={["Websites", "that make", "money"]} className="mt-28 text-[22.5cqw] leading-[0.98] sm:hidden" />
+        <div className="relative mt-24 flex flex-wrap items-center gap-x-6 border-t border-ink/10 py-4 text-[14px] text-muted max-lg:pb-24 lg:py-6 lg:mt-24">
+          <Wordmark />
           <a href="/login" className={small}>
             Log in
           </a>
@@ -84,7 +82,7 @@ export function Footer({ ask }: { ask?: boolean }) {
           </a>
           <ThemeToggle />
           <span className="flex min-h-11 items-center">
-            © {new Date().getFullYear()} {site.brand}
+            © {new Date().getFullYear()} {site.name}
           </span>
         </div>
       </div>

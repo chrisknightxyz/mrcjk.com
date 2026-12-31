@@ -32,7 +32,7 @@ export function Tools() {
         ))}
       </div>
       {/* As tall as the longest list, so nothing below moves. */}
-      <ul key={active} className="mx-auto mt-12 flex min-h-[256px] max-w-[330px] flex-wrap content-center justify-center gap-x-6 gap-y-8 sm:max-w-none lg:mt-16 lg:min-h-[160px] lg:gap-x-12 sm:min-h-[130px]">
+      <ul key={active} className={`mx-auto mt-12 flex min-h-[256px] ${bookingTools[active].tools.length === 4 ? "max-w-[240px]" : "max-w-[330px]"} flex-wrap content-center justify-center gap-x-6 gap-y-8 sm:max-w-none lg:mt-16 lg:min-h-[160px] lg:gap-x-12 sm:min-h-[130px]`}>
         {bookingTools[active].tools.map((t, i) => (
           <li key={t.name} className="rise w-[92px] lg:w-[120px]" style={{ animationDelay: `${i * 50}ms` }}>
             <Icon tool={t} />

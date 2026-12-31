@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Marks } from "@/components/logos";
+import type { LogoId } from "@/content/site";
 
 // The site's own moving picture: what customers ask on the left, the thing that answers in the
 // middle, and what the business gets on the right. Thin lines draw from one to the next, and small
@@ -19,11 +21,18 @@ export function Lines({ paths, delay }: { paths: string[]; delay: number }) {
   ));
 }
 
+// Where a question is asked shows its own mark.
+const marks: Record<string, LogoId> = { ChatGPT: "chatgpt", Google: "google", "Google Maps": "googlemaps", Gemini: "gemini", Claude: "claude", Perplexity: "perplexity", Copilot: "copilot" };
+
 function Card({ top, bottom, delay, className, style }: { top: string; bottom: string; delay: number; className: string; style?: React.CSSProperties }) {
+  const mark = marks[bottom];
   return (
-    <div className={`rise absolute rounded-lg border border-ink/10 bg-stone px-3.5 py-2.5 ${className}`} style={{ ...style, animationDelay: `${delay}ms` }}>
+    <div className={`rise absolute rounded-xl border border-ink/10 bg-stone px-3.5 py-2.5 ${className}`} style={{ ...style, animationDelay: `${delay}ms` }}>
       <p className="whitespace-nowrap text-[16px] leading-6 max-sm:text-[13px]">{top}</p>
-      <p className="font-mono text-[13px] leading-5 max-sm:text-[12px] text-muted">{bottom}</p>
+      <p className="flex items-center gap-1.5 whitespace-nowrap text-[14px] leading-5 text-muted max-sm:text-[13px]">
+        {mark && <Marks ids={[mark]} className="h-4 w-4 max-sm:h-3.5 max-sm:w-3.5" />}
+        {bottom}
+      </p>
     </div>
   );
 }
