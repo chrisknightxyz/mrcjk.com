@@ -1,23 +1,10 @@
 import Link from "next/link";
 
-// The K is a chess knight, for Knight. On its own it is the icon (src/app/icon.svg).
-export const KNIGHT = "M0 0H26V46L41 0 53 12 71 18 91 44 83 55 61 45 53 54 89 100H54L26 62V100H0Z";
-const MRCJ = "M0 0H26.1L53.6 67.2H54.8L82.3 0H108.5V100H87.9V34.9H87L61.1 99.5H47.1L21.3 34.8H20.5V100H0ZM119.5 100V0H158.9Q170.3 0 178.3 4Q186.3 8.1 190.6 15.4Q194.8 22.8 194.8 32.7Q194.8 42.6 190.5 49.8Q186.2 57 178.1 60.7Q177.6 61 177.2 61.2L198.4 100H175L156 64.6H140.6V100ZM140.6 47.6H155Q161.1 47.6 165.1 45.9Q169.1 44.2 171 40.9Q173 37.7 173 32.7Q173 27.7 171 24.3Q169.1 20.9 165 19.1Q161 17.3 154.9 17.3H140.6ZM250 101.3Q236.7 101.3 226.1 95.3Q215.6 89.3 209.5 77.8Q203.4 66.3 203.4 50.1Q203.4 33.7 209.5 22.2Q215.7 10.7 226.2 4.7Q236.8 -1.3 250 -1.3Q258.7 -1.3 266.1 1.1Q273.6 3.6 279.3 8.2Q285.1 12.9 288.7 19.6Q292.3 26.4 293.3 35H272Q271.4 30.9 269.6 27.7Q267.8 24.4 265 22.1Q262.1 19.8 258.4 18.6Q254.8 17.3 250.4 17.3Q242.8 17.3 237 21.2Q231.2 25 228 32.3Q224.8 39.6 224.8 50.1Q224.8 60.7 228 68Q231.2 75.3 237 79Q242.8 82.7 250.4 82.7Q254.6 82.7 258.2 81.5Q261.8 80.4 264.7 78.3Q267.5 76.1 269.4 73Q271.3 69.9 272 65.8H293.3Q292.5 72.8 289.3 79.1Q286 85.5 280.4 90.5Q274.9 95.5 267.2 98.4Q259.6 101.3 250 101.3ZM332.7 101.3Q323.6 101.3 316 98.1Q308.4 94.9 303.9 88.4Q299.3 81.9 299.3 71.8V70.7H320.4V71.8Q320.4 75.8 321.9 78.6Q323.5 81.4 326.2 82.9Q329 84.4 332.7 84.4Q336.6 84.4 339.3 82.8Q342 81.1 343.4 77.8Q344.8 74.6 344.8 69.8V0H365.7V69.8Q365.7 79.4 361.7 86.5Q357.6 93.6 350.2 97.5Q342.8 101.3 332.7 101.3Z";
-
-export function Logo({ className = "h-[18px]" }: { className?: string }) {
-  return (
-    <svg viewBox="0 -2 468 104" fill="currentColor" aria-hidden="true" className={`w-auto ${className}`}>
-      <path d={MRCJ} />
-      <path d={KNIGHT} transform="translate(376.7 0)" />
-    </svg>
-  );
-}
-
-// The logo, top left on every page and in the footer.
+// The MRCJK mark, top left on every page and in the footer.
 export function Wordmark() {
   return (
-    <Link href="/" aria-label="MRCJK, home" className="inline-flex h-11 shrink-0 items-center">
-      <Logo />
+    <Link href="/" aria-label="MRCJK, home" className="whitespace-nowrap font-display text-[17px] font-bold tracking-[-0.02em] sm:text-[20px]">
+      MRCJK
     </Link>
   );
 }
