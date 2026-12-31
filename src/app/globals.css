@@ -296,15 +296,18 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
   stroke-dashoffset: 0;
 }
 
-/* A picture drawn at one width (--w) and scaled as one piece to the page, which has 20px either side. */
-.stage { zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px))); }
+/* A picture drawn at one width (--w) and scaled as one piece to the page, which has 20px either side.
+   --cw and --ch: a width and a height as plain lengths. Safari gets tan(atan2(100cqw, 640px)) wrong unless the first part is a registered length. */
+@property --cw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ch { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.stage { --cw: calc(100vw - 40px); --ch: max(100svh - 350px, 420px); zoom: min(1, tan(atan2(var(--cw), var(--w) * 1px))); }
 @media (max-width: 639px) {
-  .stage { zoom: tan(atan2(100vw - 40px, var(--w) * 1px)); }
+  .stage { zoom: tan(atan2(var(--cw), var(--w) * 1px)); }
 }
 
 /* Inside .fit it also fits the window's height, so it is whole on screen with its headline. */
 @media (min-width: 640px) {
-  .fit .stage { margin-inline: auto; zoom: min(1, tan(atan2(100vw - 40px, var(--w) * 1px)), tan(atan2(max(100svh - 350px, 420px), 560px))); }
+  .fit .stage { margin-inline: auto; zoom: min(1, tan(atan2(var(--cw), var(--w) * 1px)), tan(atan2(var(--ch), 560px))); }
 }
 
 /* The retainer's month (components/retainer-month.tsx): the bouquet travels, and each new picture opens from behind it. */

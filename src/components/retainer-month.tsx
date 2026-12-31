@@ -71,7 +71,7 @@ export function RetainerMonth() {
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(58%,740px))] lg:gap-10">
         <div data-main role="img" style={{ overflowAnchor: "none" }} aria-label={`Example: day ${job.day}, ${job.got}`} className="relative aspect-square w-full overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)] [container-type:inline-size] lg:order-last">
-          <div aria-hidden="true" className="absolute left-0 top-0 h-[640px] w-[640px] origin-top-left overflow-hidden [transform:scale(tan(atan2(100cqw,640px)))]">
+          <div aria-hidden="true" className="absolute left-0 top-0 h-[640px] w-[640px] origin-top-left overflow-hidden [--cw:100cqw] [transform:scale(tan(atan2(var(--cw),640px)))]">
             {/* The last picture stays, words and all, until the new one has opened over it. */}
             {last !== null && (
               <div key={last} className="settled absolute inset-0 isolate" style={{ background: jobs[last].ground }}>

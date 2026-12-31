@@ -6,7 +6,7 @@ export function Stage({ plain, bare, label, width = 640, height = 640, ground, c
   return (
     <Reveal data-main="" className={`w-full ${className}`}>
       <div data-stage="" role="img" aria-label={`Example: ${label}`} className={`group/stage relative w-full [container-type:inline-size] ${bare ? "" : "overflow-hidden rounded-xl shadow-[-1px_-1px_0_rgb(var(--ink)/0.35)]"}`} style={{ aspectRatio: `${width} / ${height}` }}>
-        <div aria-hidden="true" className={`absolute left-0 top-0 origin-top-left ${bare ? "" : "overflow-hidden"}`} style={{ width, height, background: ground, transform: `scale(tan(atan2(100cqw, ${width}px)))` }}>
+        <div aria-hidden="true" className={`absolute left-0 top-0 origin-top-left ${bare ? "" : "overflow-hidden"}`} style={{ width, height, background: ground, "--cw": "100cqw", transform: `scale(tan(atan2(var(--cw), ${width}px)))` } as React.CSSProperties}>
           {children}
         </div>
       </div>
