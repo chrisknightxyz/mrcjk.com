@@ -61,8 +61,8 @@ export const jobs: Job[] = [
     from: "Two days after an estimate", says: "No answer from the Parkers yet.",
     read: [["Estimate", "$2,150"], ["For", "Water heater"], ["Last spoke", "Monday"]],
     gap: ["Did they ask anything?", "Yes, how long it takes"],
-    ready: ["A message", "It takes about four hours, so you'd have hot water the same evening. Would Tuesday suit you?"],
-    who: "you", rule: "You read messages about open estimates first.",
+    ready: ["A message", "It takes about four hours, so there's hot water by evening. Does Tuesday suit?"],
+    who: "you", rule: "You read these first.",
     done: ["Message sent", "Tuesday held for them"], after: "If they say no, it asks why, once, and tells you.",
   },
   {

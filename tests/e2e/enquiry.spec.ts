@@ -20,7 +20,7 @@ const rush = (page: Page) => page.getByRole("switch", { name: /Every page in 24 
 const send = (page: Page) => page.getByRole("button", { name: /Send my order|Try again/ });
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 
-async function toOptions(page: Page, path = "/start") {
+async function toOptions(page: Page, path = "/start?pick=website") {
   await page.goto(path);
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -32,7 +32,7 @@ async function fill(page: Page) {
 }
 
 test("a website order reaches Chris and is confirmed", async ({ page }) => {
-  await page.goto("/work");
+  await page.goto("/websites");
   await page.locator("main").getByRole("link", { name: "Build my website" }).last().click();
   await expect(h1(page)).toContainText("Let's build your website");
   // The price is there before anything is asked for.
@@ -60,6 +60,26 @@ test("a website order reaches Chris and is confirmed", async ({ page }) => {
   expect((await state(page)).emails.map((e) => e.to)).toEqual([site.email, "sam@example.com"]);
 });
 
+test("a link that names nothing asks what's needed first, and the answer can be changed", async ({ page }) => {
+  await page.goto("/work");
+  await page.goto("/start");
+  await expect(h1(page)).toContainText("What do you need?");
+  await expect(page.locator("main").getByRole("link", { name: /A job taken off my hands/ })).toHaveAttribute("href", "/ai#book");
+  await expect(page.locator("main").getByRole("link", { name: /I'm not sure/ })).toHaveAttribute("href", contact.calUrl);
+  await page.getByRole("button", { name: /My business on Google Maps/ }).click();
+  await expect(h1(page)).toContainText("Start your order");
+  await expect(page.getByText("Step 2 of 4")).toBeVisible();
+  await page.getByRole("button", { name: "Pick something else" }).click();
+  await page.getByRole("button", { name: /A new website/ }).click();
+  await expect(h1(page)).toContainText("Let's build your website");
+  await page.getByLabel("Email").fill("sam@example.com");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
+  // A refresh stays where it was.
+  await page.reload();
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
+});
+
 test("the email is kept with the ad they came from, and a failure there never stops the order", async ({ page }) => {
   await page.goto("/?utm_source=google&utm_campaign=sites");
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("source"))).toContain("google");
@@ -73,8 +93,8 @@ test("the email is kept with the ad they came from, and a failure there never st
 });
 
 test("a service that isn't a website asks no website questions and promises no homepage", async ({ page }) => {
-  await page.goto("/services");
-  await page.locator("#search").getByRole("link", { name: /^Search for a site you have/ }).click();
+  await page.goto("/search");
+  await page.getByRole("link", { name: "Order SEO and AEO" }).click();
   await expect(h1(page)).toContainText("Start your order");
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -100,7 +120,7 @@ test("the retainer says it renews and how it's refunded before it's sent", async
 });
 
 test("missing answers are named and focused", async ({ page }) => {
-  await page.goto("/start");
+  await page.goto("/start?pick=website");
   await page.getByLabel("Email").fill("sam@");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Add an email address I can reply to")).toBeVisible();
@@ -171,13 +191,13 @@ test("leaving, coming back and refreshing keep the order; a new link changes it;
   await expect(page.getByText("sam@example.com")).toBeVisible();
   await send(page).click();
   await expect(h1(page)).toContainText("Thanks, Sam");
-  await page.goto("/start");
+  await page.goto("/start?pick=website");
   await expect(page.getByLabel("Email")).toHaveValue("");
 });
 
 test("the whole order works by keyboard", async ({ page, isMobile }) => {
   test.skip(isMobile);
-  await page.goto("/start");
+  await page.goto("/start?pick=website");
   const press = async (target: ReturnType<Page["getByRole"]>, key: string) => {
     for (let i = 0; i < 40 && !(await target.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(target).toBeFocused();
@@ -299,7 +319,7 @@ test("the keyboard never lands on something hidden", async ({ page }) => {
 test("a visitor in the UK sees US dollars on every page", async ({ browser }) => {
   const page = await (await browser.newContext({ timezoneId: "Europe/London", extraHTTPHeaders: { "x-vercel-ip-country": "GB" } })).newPage();
   await page.route(/cal\.com|vercel/, (r) => r.abort());
-  for (const path of ["/", "/pricing", "/services", "/ai", "/start"]) {
+  for (const path of ["/", "/websites", "/search", "/pricing", "/services", "/ai", "/start"]) {
     await page.goto(path);
     await expect(page.locator("main")).toContainText("$");
     expect(await page.locator("body").innerText(), path).not.toMatch(/£|GBP|pounds/);

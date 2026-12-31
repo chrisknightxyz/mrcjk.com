@@ -234,11 +234,9 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             <button type="submit" data-main className={`${PRIMARY} mt-4`}>
               Continue
             </button>
-            {extra > 0 && (
-              <button type="button" onClick={() => set({ step: "need" })} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
-                Pick something else
-              </button>
-            )}
+            <button type="button" onClick={() => set({ step: "need", asked: "" })} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
+              Pick something else
+            </button>
             <p className="mt-3 text-[14px] leading-5 text-muted">
               Nothing to pay on this step. I use your email for this order{reminders ? ", with one reminder if you don't finish" : ""}.{" "}
               <a href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">

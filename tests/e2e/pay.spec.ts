@@ -61,7 +61,7 @@ test("a website is paid in two halves, each once", async ({ page }) => {
   expect(last["line_items[0][price_data][recurring][interval]"]).toBe("month");
 });
 
-async function toPay(page: Page, path = "/start") {
+async function toPay(page: Page, path = "/start?pick=website") {
   await page.goto(path);
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();

@@ -4,7 +4,7 @@
 .flow-jobs button { flex: none; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; white-space: nowrap; background: rgb(255 255 255 / 0.7); transition: background 0.15s, color 0.15s; }
 .flow-jobs button:hover { background: #fff; }
 .flow-jobs [aria-selected="true"], .flow-jobs [aria-selected="true"]:hover { background: #000; color: #fff; }
-.flow-main { display: grid; grid-template-rows: auto 1fr auto; min-height: 700px; padding: 20px 16px 16px; }
+.flow-main { display: grid; grid-template-rows: auto 1fr auto; min-height: 756px; padding: 20px 16px 16px; }
 .flow-steps { position: relative; margin: 12px 0; }
 .flow-steps > li { position: relative; }
 .flow-steps > li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 28px; bottom: -16px; width: 2px; background: rgb(0 0 0 / 0.14); }
@@ -18,7 +18,7 @@
 .flow-so-far { margin-left: auto; text-align: right; font-size: 14px; line-height: 20px; color: #4a4a4a; }
 .flow-now { padding: 8px 0 16px 28px; }
 .flow-now .card { border-radius: 16px; background: #fff; padding: 18px; }
-@media (min-width: 640px) { .flow-main { padding: 28px 32px 24px; min-height: 660px; } .flow-jobs { padding: 24px 32px 0; } .flow-now .card { padding: 24px 28px; } }
+@media (min-width: 640px) { .flow-main { padding: 28px 32px 24px; min-height: 700px; } .flow-jobs { padding: 24px 32px 0; } .flow-now .card { padding: 24px 28px; } }
 @media (min-width: 1024px) {
   .flow-box { grid-template-columns: 300px minmax(0, 1fr); border-radius: 28px; }
   .flow-jobs { flex-direction: column; gap: 4px; padding: 28px 12px 28px 28px; overflow: visible; }

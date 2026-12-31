@@ -115,7 +115,7 @@ export function Workflow() {
 const soFar = (job: Job, i: number) => [job.from, job.read[0][1], job.gap[1], job.ready[0], job.who === "you" ? "You said yes" : "Allowed", job.done[0]][i];
 
 const small = "text-[14px] leading-5 text-[#5c5c5c]";
-const large = "text-[20px] leading-7 tracking-[-0.01em] lg:text-[24px] lg:leading-8";
+const large = "text-[17px] leading-6 sm:text-[20px] sm:leading-7 sm:tracking-[-0.01em] lg:text-[24px] lg:leading-8";
 
 function Step({ job, at, onYes }: { job: Job; at: number; onYes: () => void }) {
   if (at === 0)
@@ -151,7 +151,7 @@ function Step({ job, at, onYes }: { job: Job; at: number; onYes: () => void }) {
         <p className={small}>{job.ready[0]}</p>
         <p className={`mt-2 ${large}`}>{job.ready[1]}</p>
         {at === DECIDE && (
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-black/10 pt-5">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-black/10 pt-4 sm:mt-6 sm:pt-5">
             <button type="button" onClick={onYes} className="h-11 rounded-full bg-black px-6 text-[16px] font-medium text-white transition hover:bg-black/80 max-sm:w-full">
               Yes, go ahead
             </button>

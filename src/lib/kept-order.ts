@@ -32,12 +32,12 @@ function read(): Order | null {
   }
 }
 
-// The kept order, changed to what this link asks for. Back from Stripe, or on a refresh, it's as it was left.
+// The kept order, changed to what this link asks for. Back from Stripe, on a refresh, or from a link that names nothing, it's as it was left.
 export function keptOrder(rushFree: boolean): Order {
   const q = new URLSearchParams(location.search);
   const asked = q.get("pick") ?? "";
   const before = read();
-  if (before && (q.has("back") || before.asked === asked)) return before;
+  if (before && (q.has("back") || !asked || before.asked === asked)) return before;
   const wanted = tidy(asked);
   const picks = (wanted.length ? wanted : (["website"] as ServiceId[])).filter((p) => rushFree || p !== "rush");
   return {

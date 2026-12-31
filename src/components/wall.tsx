@@ -97,7 +97,7 @@ export function Actions() {
   return (
     <div className="w-full shrink-0 sm:max-w-[300px]">
       <div className="grid gap-3">
-        <Button href="/start" arrow className="w-full">
+        <Button href="/start?pick=website" arrow className="w-full">
           Build my website
         </Button>
         <Button href={contact.calUrl} variant="secondary" className="w-full">
