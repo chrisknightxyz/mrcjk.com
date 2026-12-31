@@ -90,7 +90,7 @@ export default async function SearchPage() {
                     ))}
                   </ul>
                   <Button href={startLink(s.id)} variant={s.id === "seo" ? "primary" : "secondary"} className="mt-auto w-full md:w-fit">
-                    Order this
+                    {s.id === "seo" ? "Order SEO and AEO" : "Order my profile"}
                   </Button>
                 </section>
               ))}

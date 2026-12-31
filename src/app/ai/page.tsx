@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Book } from "@/components/book";
 import { Button } from "@/components/button";
-import { Close } from "@/components/close";
 import { Computer, Phone } from "@/components/exhibit";
 import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
@@ -96,9 +95,10 @@ export default async function AiPage() {
           </div>
         </Floor>
 
+        <Faq items={questions} />
         <Book
           sub="15 minutes, then a fixed price"
-          tone="paper"
+          tone="night"
           after={<p className="mt-6 text-[14px] leading-5 text-muted">{refunds.other} Paid tools are on your card, with no markup.</p>}
         >
           <div id="pricing" className="mt-10 grid gap-x-20 gap-y-8 border-t border-ink/20 pt-8 lg:mt-14 lg:grid-cols-[1fr_1.6fr]">
@@ -121,12 +121,6 @@ export default async function AiPage() {
           </div>
         </Book>
 
-        <Faq items={questions} tone="night" />
-        <Close title="Which job would you give away?" sub="Tell me, and I'll tell you if AI can do it">
-          <Button href="#book" arrow className="w-full sm:max-w-[300px]">
-            Book a 15-minute call
-          </Button>
-        </Close>
       </main>
       <Footer />
     </>

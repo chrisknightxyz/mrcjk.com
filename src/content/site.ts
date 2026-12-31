@@ -316,24 +316,24 @@ export const retainerRules: { q: string; a: string }[] = [
 ];
 
 // The three things sold here, side by side and equal: on the homepage, on /services, and each with a page of its own.
-export type PillarText = { id: Pillar; title: string; what: string; href: string; more: string; problem: string; answer: string; gets: string[]; sells: ServiceId[]; start: { href: string; label: string } };
+export type PillarText = { id: Pillar; title: string; plain: string; what: string; href: string; more: string; problem: string; answer: string; gets: string[]; sells: ServiceId[]; start: { href: string; label: string } };
 export const pillars: PillarText[] = [
   {
-    id: "build", title: pillarNames.build, what: "Websites and digital products", href: "/websites", more: "See websites",
+    id: "build", title: pillarNames.build, plain: "Websites", what: "Websites and digital products", href: "/websites", more: "See websites",
     problem: "Your business has grown up. Your website hasn't.",
     answer: "I design it, write it and build it, so people understand you in seconds and know what to do next.",
     gets: ["Up to 5 pages, designed for your business", "Every word written for you", "Your booking, payment or CRM tool connected", "Set up for Google, Maps and AI"],
     sells: ["website", "rush", "hosting"], start: { href: "/start?pick=website", label: "Build my website" },
   },
   {
-    id: "discover", title: pillarNames.discover, what: "SEO, AEO and Google Business Profile", href: "/search", more: "See search",
+    id: "discover", title: pillarNames.discover, plain: "Search", what: "SEO, AEO and Google Business Profile", href: "/search", more: "See search",
     problem: "People are asking for what you sell. They're being shown someone else.",
     answer: "I put your site, your listing and your facts in order, so Google and AI assistants can read them and quote them.",
     gets: ["Up to 10 pages put right", "The questions your customers ask, answered", "Your listing on Google Maps", "The same facts everywhere"],
     sells: ["seo", "profile"], start: { href: "/start?pick=seo", label: "Get my site found" },
   },
   {
-    id: "grow", title: pillarNames.grow, what: "AI automation", href: "/ai", more: "See AI automation",
+    id: "grow", title: pillarNames.grow, plain: "AI automation", what: "AI automation", href: "/ai", more: "See AI automation",
     problem: "You do the same small jobs every day, and they eat the week.",
     answer: "I hand one of them to AI, from start to finish, inside the tools you already use. You keep the last word.",
     gets: ["One job, start to finish", "Up to two of your tools connected", "Your yes before anything important", "30 days of fixes"],

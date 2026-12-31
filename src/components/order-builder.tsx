@@ -9,6 +9,7 @@ import { Tick } from "@/components/ui";
 import { inWebsite, services, type Service, type ServiceId } from "@/content/site";
 import { find, priceLabel, startLink, tidy, totals } from "@/lib/basket";
 import { price } from "@/lib/currency";
+import { track } from "@/lib/track";
 
 const ROW = 124;
 // Bought another way, so these lead to their own page instead of the order.
@@ -35,6 +36,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
   // The rush and the hosting go with a website: picking one adds it, and dropping the website drops them.
   const toggle = (s: Service) => {
     setAdded(s.id);
+    track("price_changed", { service: s.id });
     setPicked((p) => {
       if (!p.includes(s.id)) return s.add && !p.includes("website") ? [...p, "website", s.id] : [...p, s.id];
       return p.filter((id) => id !== s.id && !(s.id === "website" && find(id).add));

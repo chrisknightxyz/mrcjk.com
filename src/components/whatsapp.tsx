@@ -32,8 +32,11 @@ export function WhatsApp() {
     soon();
     const on = ["scroll", "resize", "click", "focusin"] as const;
     on.forEach((e) => addEventListener(e, soon, { passive: true }));
+    const grown = new ResizeObserver(soon); // The order steps arrive after the page does.
+    grown.observe(document.body);
     return () => {
       cancelAnimationFrame(frame);
+      grown.disconnect();
       on.forEach((e) => removeEventListener(e, soon));
     };
   }, []);

@@ -20,6 +20,16 @@ export const INPUT = "mt-1.5 block h-12 w-full rounded-xl bg-card px-4 text-[16p
 const H1 = "text-balance text-[36px] leading-[42px] tracking-[-0.02em] outline-none sm:text-[48px] sm:leading-[56px]";
 
 const EMAIL_ERROR = "Add an email address I can reply to, like name@example.com.";
+// What someone can ask for in their own words. Two of them start with a talk, so they leave this page.
+const needs: { say: string; line: string; pick?: ServiceId; href?: string }[] = [
+  { say: "A new website", line: `From ${price(quoted.website)}, with search setup in it`, pick: "website" },
+  { say: "My website found on Google and AI", line: `${price(quoted.seoSetup)}, for a website you're keeping`, pick: "seo" },
+  { say: "My business on Google Maps", line: `${price(quoted.profile)}, for your Google Business Profile`, pick: "profile" },
+  { say: "A job taken off my hands", line: `AI automation, from ${price(quoted.automation)}. We talk first.`, href: "/ai#book" },
+  { say: "A bit of everything, every month", line: `${price(quoted.retainer)} a month, one request at a time`, pick: "retainer" },
+  { say: "I'm not sure", line: "Tell me in 15 minutes and I'll say what I'd do", href: contact.calUrl },
+];
+
 type Status = "idle" | "working" | "failed" | "busy" | "sent";
 
 // Ordering, on one page: your email, then your options and the price, then Stripe. While online payment is off
@@ -102,8 +112,8 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
     e.preventDefault();
     if (busy.current) return;
     if (website && order!.hosting === null) return fail({ hosting: "Pick one to go on." });
-    const needs = { ...(!order!.name.trim() && { name: "Add your name." }), ...(!order!.business.trim() && { business: "Add your business name." }) };
-    if (!checkout && Object.keys(needs).length) return fail(needs);
+    const missing = { ...(!order!.name.trim() && { name: "Add your name." }), ...(!order!.business.trim() && { business: "Add your business name." }) };
+    if (!checkout && Object.keys(missing).length) return fail(missing);
     busy.current = true;
     setErrors({});
     setStatus("working");
@@ -158,6 +168,51 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
       </div>
     );
 
+  // Links that name a service skip the question of what's needed, so they have one step fewer.
+  const extra = order.asked ? 0 : 1;
+  const stepOf = (n: number) => `Step ${n + extra} of ${3 + extra}`;
+
+  if (order.step === "need")
+    return (
+      <div ref={at} className={`${WRAP} grid gap-x-20 gap-y-10 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-20`}>
+        <div className="rise">
+          <p className="font-mono text-[13px] text-muted">Step 1 of 4</p>
+          <h1 tabIndex={-1} className={`${H1} mt-4`}>
+            What do you need? <span className="block text-muted">Pick the closest one</span>
+          </h1>
+        </div>
+        <ul data-main className="rise border-t border-ink/20 [animation-delay:80ms]">
+          {needs.map((n) => {
+            const inside = (
+              <>
+                <span>
+                  <span className="block text-[20px] leading-7 tracking-[-0.01em] lg:text-[24px] lg:leading-8">{n.say}</span>
+                  <span className="mt-0.5 block text-[16px] leading-6 text-muted tabular-nums">{n.line}</span>
+                </span>
+                <span aria-hidden="true" className="text-[20px] transition-transform duration-150 group-hover:translate-x-1">
+                  →
+                </span>
+              </>
+            );
+            const row = "group flex min-h-[84px] w-full items-center justify-between gap-6 py-4 text-left";
+            return (
+              <li key={n.say} className="border-b border-ink/20">
+                {n.href ? (
+                  <a href={n.href} className={row} {...(n.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+                    {inside}
+                  </a>
+                ) : (
+                  <button type="button" onClick={() => (track("service_picked", { service: n.pick! }), set({ picks: [n.pick!], hosting: null, step: "email" }))} className={row}>
+                    {inside}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+
   const trap = <input type="text" name="leave_blank" value={blank} onChange={(e) => setBlank(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />;
 
   const next = [
@@ -169,7 +224,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
     return (
       <div ref={at} className={`${WRAP} grid gap-10 pt-10 lg:grid-cols-2 lg:gap-20 lg:pt-20`}>
         <div className="rise">
-          <p className="font-mono text-[13px] text-muted">Step 1 of 3</p>
+          <p className="font-mono text-[13px] text-muted">{stepOf(1)}</p>
           <h1 tabIndex={-1} className={`${H1} mt-4`}>
             {website ? "Let's build your website" : "Start your order"} <span className="block text-muted">{website ? "Start with your email" : "Email first"}</span>
           </h1>
@@ -179,6 +234,11 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             <button type="submit" data-main className={`${PRIMARY} mt-4`}>
               Continue
             </button>
+            {extra > 0 && (
+              <button type="button" onClick={() => set({ step: "need" })} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
+                Pick something else
+              </button>
+            )}
             <p className="mt-3 text-[14px] leading-5 text-muted">
               Nothing to pay on this step. I use your email for this order{reminders ? ", with one reminder if you don't finish" : ""}.{" "}
               <a href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
@@ -189,7 +249,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
           <ol aria-label="What happens next" className="mt-10 max-w-md border-t border-ink/10 lg:mt-14">
             {next.map(([title, line], i) => (
               <li key={title} className="flex gap-5 border-b border-ink/10 py-4 text-[16px] leading-6">
-                <span className="font-mono text-[13px] text-muted">{i + 2}</span>
+                <span className="font-mono text-[13px] text-muted">{i + 2 + extra}</span>
                 <span>
                   {title}
                   <span className="block text-muted">{line}</span>
@@ -210,7 +270,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   return (
     <form ref={at} onSubmit={finish} noValidate className={`${WRAP} grid items-start gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8 lg:pt-20`}>
       <div className="rise">
-        <p className="font-mono text-[13px] text-muted">Step 2 of 3</p>
+        <p className="font-mono text-[13px] text-muted">{stepOf(2)}</p>
         <h1 tabIndex={-1} className={`${H1} mt-4`}>
           Your {place} <span className="block text-muted">{website ? "Two quick choices" : "Check it over"}</span>
         </h1>

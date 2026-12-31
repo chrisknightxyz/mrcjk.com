@@ -18,7 +18,7 @@ export function PillarRows() {
   return (
     <ul className="group/list border-t border-ink/20">
       {pillars.map((p) => {
-        const [main] = p.sells.map(find);
+        const lowest = Math.min(...p.sells.map(find).filter((s) => !s.add).map((s) => s.once!));
         return (
           <li key={p.id} className="border-b border-ink/20">
             <a href={p.href} className="group grid gap-x-10 gap-y-5 py-9 transition-opacity duration-150 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:items-end lg:py-14 [@media(hover:hover)]:group-hover/list:opacity-50 [@media(hover:hover)]:hover:!opacity-100">
@@ -30,7 +30,7 @@ export function PillarRows() {
                 </span>
                 <span className="mt-4 flex min-h-11 items-center justify-between gap-4 text-[17px] leading-6">
                   <span className="tabular-nums text-muted">
-                    {p.what}, {priceLabel(main).replace("From", "from")}
+                    {p.what}, from {price(lowest)}
                   </span>
                   <span aria-hidden="true" className="text-[20px] transition-transform duration-150 group-hover:translate-x-1">
                     →

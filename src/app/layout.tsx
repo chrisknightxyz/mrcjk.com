@@ -13,7 +13,7 @@ const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: 
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.name, template: `%s | ${site.name}` },
+  title: { default: site.brand, template: `%s | ${site.brand}` },
 };
 
 // Pages render per request, so payment being on or off is read when someone visits.

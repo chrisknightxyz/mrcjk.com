@@ -1,10 +1,10 @@
 // Two things people mix up, side by side, with the same questions asked of both.
-export function Compare({ a, b, rows }: { a: React.ReactNode; b: React.ReactNode; rows: [ask: string, a: string, b: string][] }) {
+export function Compare({ ask: over = "", a, b, rows }: { ask?: string; a: React.ReactNode; b: React.ReactNode; rows: [ask: string, a: string, b: string][] }) {
   return (
     <div role="table" className="border-t border-ink/20">
       <div role="row" className="grid grid-cols-2 gap-x-5 border-b border-ink/20 py-5 text-[20px] leading-7 tracking-[-0.015em] md:grid-cols-[0.6fr_1fr_1fr] md:gap-x-10 lg:py-8 lg:text-[30px] lg:leading-9">
         <span role="columnheader" className="max-md:hidden">
-          <span className="sr-only">Question</span>
+          {over || <span className="sr-only">Question</span>}
         </span>
         <span role="columnheader">{a}</span>
         <span role="columnheader">{b}</span>

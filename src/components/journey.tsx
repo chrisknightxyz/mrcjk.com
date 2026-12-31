@@ -7,7 +7,7 @@ import { Shot } from "@/components/shot";
 import { Tick } from "@/components/ui";
 import { businesses, type Business } from "@/content/businesses";
 import { shots } from "@/content/shots";
-import { pillarNames } from "@/content/site";
+import { pillars } from "@/content/site";
 import { track } from "@/lib/track";
 import { setPicked, setTypedName, tidy, useTypedName } from "@/lib/typed-name";
 import "./journey.css";
@@ -15,11 +15,8 @@ import "./journey.css";
 // One business, three transformations, as the opening of the homepage. The three names under the headline light one
 // at a time as the same business gets a website, gets found, and has its messages handled. A typed name goes through all three.
 // Everything in it is an example. Nothing is sent, and the name stays in this browser.
-export const three = [
-  { title: pillarNames.build, plain: "Websites", line: "A website that looks like you, on every screen." },
-  { title: pillarNames.discover, plain: "Search", line: "One set of facts, on Google, Maps and AI assistants." },
-  { title: pillarNames.grow, plain: "AI automation", line: "Every message handled. You say yes before it goes out." },
-];
+const say = ["A website that looks like you, on every screen.", "One set of facts, on Google, Maps and AI assistants.", "Every message handled. You say yes before it goes out."];
+const three = pillars.map((p, i) => ({ title: p.title, plain: p.plain, line: say[i] }));
 const SECONDS = [8, 8];
 
 export function Journey({ eyebrow, children }: { eyebrow: React.ReactNode; children: React.ReactNode }) {

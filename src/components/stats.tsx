@@ -4,7 +4,16 @@ import { useEffect, useState } from "react";
 import { saidNo, setNo, startStats, track, type Step } from "@/lib/track";
 
 export function Stats() {
-  useEffect(startStats, []);
+  useEffect(() => {
+    startStats();
+    // Which page sends people on to the order, and which service their link names.
+    const click = (e: MouseEvent) => {
+      const to = (e.target as Element).closest?.("a")?.getAttribute("href");
+      if (to?.startsWith("/start")) track("cta", { page: location.pathname, pick: new URLSearchParams(to.split("?")[1]).get("pick") ?? "none" });
+    };
+    addEventListener("click", click);
+    return () => removeEventListener("click", click);
+  }, []);
   return null;
 }
 

@@ -6,7 +6,7 @@ import { tidy } from "@/lib/basket";
 export type Order = {
   id: string;
   asked: string; // The link it came from, to tell a refresh from a new choice.
-  step: "email" | "options";
+  step: "need" | "email" | "options"; // "need" only when the link didn't say what they want.
   email: string;
   name: string;
   business: string;
@@ -43,7 +43,7 @@ export function keptOrder(rushFree: boolean): Order {
   return {
     id: before?.id ?? newId(),
     asked,
-    step: before?.email && before.step === "options" ? "options" : "email",
+    step: !wanted.length ? "need" : before?.email && before.step === "options" ? "options" : "email",
     email: before?.email ?? "",
     name: before?.name ?? "",
     business: before?.business ?? "",

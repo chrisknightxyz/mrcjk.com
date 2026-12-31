@@ -49,7 +49,8 @@ export function CloseDay() {
     { room, canvas, photo, page },
   );
 
-  const go = useCallback((p: number) => {
+  const go = useCallback((to: number) => {
+    const p = Math.min(1, Math.max(0, to)); // A first frame can come from just before the start.
     at.current = p;
     room.current!.style.setProperty("--p", p.toFixed(4));
     slider.current!.value = String(p);

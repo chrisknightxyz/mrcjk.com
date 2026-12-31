@@ -69,22 +69,25 @@ export function Workflow() {
                 <Marks ids={job.logos} />
               </span>
             </div>
-            <ol className="flow-steps">
-              {steps.map((s, i) => (
-                <li key={s}>
-                  <button type="button" aria-label={`Step ${i + 1}: ${s}`} aria-current={i === at ? "step" : undefined} data-past={i <= at ? "" : undefined} onClick={() => (used(), setAt(i))} className="w-full">
-                    <i />
-                  </button>
-                </li>
-              ))}
-            </ol>
           </div>
-          <div key={`${pick}${at}`} className="flow-now">
-            <h3 className="text-[30px] leading-9 tracking-[-0.025em] lg:text-[44px] lg:leading-[52px]">{at === DECIDE && job.who === "alone" ? "Checks your rule" : steps[at]}</h3>
-            <div className="come mt-5 lg:mt-7" style={{ "--n": 0 } as React.CSSProperties}>
-              <Step job={job} at={at} onYes={() => (used(), track("demo_finished", { demo: "workflow" }), setAt(DECIDE + 1))} />
-            </div>
-          </div>
+          <ol className="flow-steps">
+            {steps.map((s, i) => (
+              <li key={s} data-state={i < at ? "past" : i === at ? "now" : "next"}>
+                <button type="button" aria-current={i === at ? "step" : undefined} onClick={() => (used(), setAt(i))}>
+                  <i aria-hidden="true" />
+                  <span className="flow-title">{i === DECIDE && job.who === "alone" ? "Checks your rule" : s}</span>
+                  {i < at && <span className="flow-so-far">{soFar(job, i)}</span>}
+                </button>
+                {i === at && (
+                  <div key={`${pick}${at}`} className="flow-now">
+                    <div className="come" style={{ "--n": -1 } as React.CSSProperties}>
+                      <Step job={job} at={at} onYes={() => (used(), track("demo_finished", { demo: "workflow" }), setAt(DECIDE + 1))} />
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
           <div className="-mx-2 flex items-center justify-between text-[16px]">
             <button type="button" disabled={at === 0} onClick={() => (used(), setAt(at - 1))} className="h-11 rounded-full px-3 transition-opacity disabled:opacity-0">
               Back
@@ -107,6 +110,9 @@ export function Workflow() {
     </div>
   );
 }
+
+// A finished step, in a few words.
+const soFar = (job: Job, i: number) => [job.from, job.read[0][1], job.gap[1], job.ready[0], job.who === "you" ? "You said yes" : "Allowed", job.done[0]][i];
 
 const small = "text-[14px] leading-5 text-[#5c5c5c]";
 const large = "text-[20px] leading-7 tracking-[-0.01em] lg:text-[24px] lg:leading-8";
