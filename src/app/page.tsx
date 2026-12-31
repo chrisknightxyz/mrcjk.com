@@ -1,38 +1,17 @@
 import type { Metadata } from "next";
 import { Home } from "@/components/home";
-import { quoted, services, site, social } from "@/content/site";
+import { quoted, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
-import { offersJsonLd, pageMeta } from "@/lib/meta";
+import { graph, pageMeta, serviceJsonLd } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "AEO and SEO websites for the US, UK and Canada",
-  share: "Websites that make you money",
-  description: `Websites built to be found on Google and ChatGPT. From ${usd(quoted.website)} in US dollars. Half to start, half when it's completed.`,
-  path: "/",
-});
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${site.url}/#business`,
-      name: site.name,
-      url: `${site.url}/`,
-      email: site.email,
-      founder: { "@type": "Person", name: site.name, jobTitle: site.role },
-      sameAs: social.filter((s) => s.url).map((s) => s.url),
-      areaServed: site.serves,
-      knowsAbout: ["Web design", "Search engine optimization", "Answer engine optimization", "AI automation"],
-      hasOfferCatalog: offersJsonLd("Websites", services.filter((s) => s.category === "Website and hosting")),
-    },
-  ],
-};
+const title = "Websites, SEO and AI automation";
+const description = `${site.brand} is Chris Knight's independent studio. Websites, search and AI automation for growing businesses in the US, UK and Canada. Fixed prices, from ${usd(quoted.profile)}.`;
+export const metadata: Metadata = { ...pageMeta({ title, share: "Websites that make you money", description, path: "/" }), title: { absolute: `${site.brand}: ${title} for growing businesses` } };
 
 export default function HomePage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph({ path: "/", title, description }, serviceJsonLd(services, "/services")) }} />
       <Home />
     </>
   );

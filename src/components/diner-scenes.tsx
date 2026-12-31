@@ -76,7 +76,7 @@ export function WebsiteWide() {
 
 export function SeoArt({ bare }: { bare?: boolean }) {
   return (
-    <Stage bare={bare} label="a search for eggs nearby, answered with the diner" ground={bare ? undefined : `radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
+    <Stage bare={bare} plain label="a search for eggs nearby, answered with the diner" ground={bare ? undefined : `radial-gradient(90% 90% at 25% 10%, #ffe9b8, ${BUTTER} 55%, #f4b94f)`}>
       <In className={`inset-x-8 top-7 flex items-center gap-5 rounded-full bg-white px-8 py-5 text-[30px] leading-9 text-[#1f1f1f] ${LIT}`}>
         <svg viewBox="0 0 24 24" className="h-9 w-9 shrink-0" fill="none" stroke="#5f6368" strokeWidth="2">
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -108,7 +108,7 @@ export function SeoArt({ bare }: { bare?: boolean }) {
 
 export function ProfileArt({ bare }: { bare?: boolean }) {
   return (
-    <Stage bare={bare} label="the diner on Google Maps, open, with buttons for directions, calls and reviews" ground={bare ? undefined : "#dfe7ee"}>
+    <Stage bare={bare} plain label="the diner on Google Maps, open, with buttons for directions, calls and reviews" ground={bare ? undefined : "#dfe7ee"}>
       <svg viewBox="0 0 640 640" className={`absolute inset-0 ${bare ? "overflow-visible" : ""}`}>
         {/* Without edges, the map runs on across the whole section. */}
         {bare && (
@@ -161,10 +161,14 @@ export function ProfileArt({ bare }: { bare?: boolean }) {
   );
 }
 
+// In a frame, a picture drawn to its edges stands a little inside.
+const Inset = ({ on, children }: { on?: boolean; children: React.ReactNode }) => <div className={`absolute inset-0 ${on ? "scale-[0.89]" : ""}`}>{children}</div>;
+
 // An assistant is asked the same thing, and names the diner.
-export function AnswerArt() {
+export function AnswerArt({ framed }: { framed?: boolean }) {
   return (
-    <Stage bare label="an AI assistant asked where to eat breakfast, answering with the diner">
+    <Stage bare={!framed} plain label="an AI assistant asked where to eat breakfast, answering with the diner" ground={framed ? "radial-gradient(90% 90% at 75% 10%, #cf2a2c, #a81522 55%, #7d0c19)" : undefined}>
+      <Inset on={framed}>
       <In className="right-0 top-6 max-w-[520px] rounded-[34px] rounded-br-[10px] bg-[#5f0a14] px-9 py-6 text-[32px] leading-[42px] text-white">
         <span className="relative block">Where&apos;s good for breakfast near me?</span>
       </In>
@@ -181,14 +185,16 @@ export function AnswerArt() {
           <Tiles ids={["perplexity", "copilot", "grok"]} />
         </span>
       </In>
+      </Inset>
     </Stage>
   );
 }
 
 // And the table is booked, straight into the diner's calendar.
-export function BookedArt() {
+export function BookedArt({ framed }: { framed?: boolean }) {
   return (
-    <Stage bare label="a table for two booked on the diner's website, in its calendar">
+    <Stage bare={!framed} plain label="a table for two booked on the diner's website, in its calendar" ground={framed ? "radial-gradient(90% 90% at 75% 10%, #2f659f, #17406f 55%, #0b2444)" : undefined}>
+      <Inset on={framed}>
       <In className={`left-0 top-6 w-[430px] rounded-[34px] bg-[#fff3dc] px-10 pb-10 pt-9 text-[#0b2444] ${LIT}`}>
         <p className="flex items-center justify-between text-[28px] leading-9">
           Sunday <Marks ids={["googlecalendar"]} className="h-11 w-11" />
@@ -202,6 +208,7 @@ export function BookedArt() {
       <In i={4} how="land" className="right-0 top-[212px] rounded-[34px] rounded-bl-[10px] bg-[#ffd98a] px-9 py-6 text-[30px] leading-10 text-[#3d0a0c] shadow-[0_24px_36px_-14px_rgb(0_10_30/0.7)]">
         See you then
       </In>
+      </Inset>
     </Stage>
   );
 }

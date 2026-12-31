@@ -6,7 +6,8 @@ import { contact } from "@/content/site";
 // The page system: open sections in one 1280px column. Each opens with a white line, then a grey one at the same size.
 export const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] lg:w-[calc(100%-6rem)]";
 export const HEAD = "text-balance text-[36px] leading-[41px] tracking-[-0.022em] sm:text-[44px] sm:leading-[49px] lg:text-[56px] lg:leading-[61px]";
-export const GAP = "pt-24 lg:pt-44";
+// The opening's own size, for the few words that carry a section.
+export const HUGE = "text-[clamp(50px,14.6vw,72px)] leading-[0.98] tracking-[-0.04em] md:text-[clamp(64px,7.6vw,112px)] md:leading-[0.96] md:tracking-[-0.05em]";
 
 export function Head({ title, sub, link, center }: { title: React.ReactNode; sub: React.ReactNode; link?: React.ReactNode; center?: boolean }) {
   return (

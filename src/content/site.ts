@@ -99,6 +99,11 @@ export const discoveredBy: LogoId[] = ["chatgpt", "claude", "gemini", "perplexit
 // Where AEO gets you recommended.
 export const aiAssistants: LogoId[] = ["chatgpt", "claude", "gemini", "perplexity", "copilot", "grok", "metaai", "muse"];
 
+// The names of the three things sold here. Change them only here: the homepage, /services and search data all read these.
+// "Discover" and "Grow" don't say what they are, so a plain word always sits beside each one.
+export const pillarNames = { build: "Build", discover: "Discover", grow: "Grow" };
+export type Pillar = keyof typeof pillarNames;
+
 // Everything sold here. src/lib/basket.ts adds these up and /api/checkout charges them, so this list is
 // the one source of truth. once: one-off; monthly: per month, renewing until cancelled; from: a starting
 // price; half: paid half to start and half when completed; add: only with a website; call: agreed on a call.
@@ -118,12 +123,12 @@ export type Service = {
 };
 
 export const services: Service[] = [
-  { id: "website", title: "Website", line: "Up to 5 pages, designed, written and built. Search setup included.", category: "Build", logos: designTools, once: quoted.website, from: true, half: true },
-  { id: "rush", title: "24-hour rush", line: "A first version of every page in 24 hours, not just the homepage. One client a day.", category: "Build", logos: [], once: quoted.rush, add: true },
-  { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Build", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
-  { id: "seo", title: "SEO and AEO", line: "For a site you already have. Up to 10 pages put right for Google and AI.", category: "Get found", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
-  { id: "profile", title: "Google Business Profile", line: "Set up for Google Maps, with photos, hours and a review link.", category: "Get found", logos: ["google", "googlemaps"], once: quoted.profile },
-  { id: "automation", title: "AI automation", line: "One job taken off your hands: calls, bookings, estimates, invoices or follow-ups.", category: "Work smarter", logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
+  { id: "website", title: "Website", line: "Up to 5 pages, designed, written and built. Search setup included.", category: pillarNames.build, logos: designTools, once: quoted.website, from: true, half: true },
+  { id: "rush", title: "24-hour rush", line: "A first version of every page in 24 hours, not just the homepage. One client a day.", category: pillarNames.build, logos: [], once: quoted.rush, add: true },
+  { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: pillarNames.build, logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
+  { id: "seo", title: "SEO and AEO", line: "For a site you already have. Up to 10 pages put right for Google and AI.", category: pillarNames.discover, logos: ["google", ...discoveredBy], once: quoted.seoSetup },
+  { id: "profile", title: "Google Business Profile", line: "Set up for Google Maps, with photos, hours and a review link.", category: pillarNames.discover, logos: ["google", "googlemaps"], once: quoted.profile },
+  { id: "automation", title: "AI automation", line: "One job taken off your hands: calls, bookings, estimates, invoices or follow-ups.", category: pillarNames.grow, logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
   { id: "retainer", title: "Monthly retainer", line: "Websites, search and automation, one request at a time.", category: "All three", logos: ["figma", "shopify", "google", "googleads", "instagram", "chatgpt"], monthly: quoted.retainer },
 ];
 
@@ -217,25 +222,25 @@ export const portfolio: { name: string; title: string; kind: string; source: str
 // stills from the site's own film. drift: how the back moves, if not slowly closer.
 // `job` is what the site has to do for the people who open it, `part` is what I did, and `there` is what anyone can
 // see on the site today. No results are claimed, because none are published.
-export type Pillar = "build" | "found" | "smarter";
-export const caseStudies: { name: string; short: string; slug: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; sector: string; line: string; pillars: Pillar[]; job: string; part: string[]; how: string; there: string[] }[] = [
+export const caseStudies: { name: string; short: string; slug: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; sector: string; line: string; pillars: Pillar[]; job: string; part: string[]; how: string; there: string[]; inside?: { src: string; say: string }[] }[] = [
   {
     name: "Richard Knight, ACSI", short: "Richard Knight", slug: "richard-knight",
     url: "https://www.richardknightuk.com", domain: "richardknightuk.com",
     shot: "richardknightuk", drift: "light", sector: "Wealth advice",
     line: "A 100-page website for a British wealth advisor who works with expats in Thailand.",
-    pillars: ["build", "found"],
+    pillars: ["build", "discover"],
     job: "Pensions, tax and wills get harder when you move abroad. People arrive with one worry and want to know who they're dealing with before they book.",
     part: ["Design and build", "Every page's structure", "SEO and AEO", "Online booking"],
     how: "One page for each question people ask, all leading to the same two-meeting offer. Calculators let someone test their own numbers before they talk to anyone.",
-    there: ["15 areas of advice, a page each", "Seven calculators, no sign-up", "Pages for each city he covers", "A calendar to book a call"],
+    there: ["15 areas of advice, a page each", "Seven calculators, no sign-up", "A page for each city covered", "A calendar to book a call"],
+    inside: [{ src: "/work/richardknightuk-2.webp", say: "A calculator that shows how long a pension could last" }, { src: "/work/richardknightuk-3.webp", say: "One page for one question" }],
   },
   {
     name: "Private Clubs", short: "Private Clubs", slug: "private-clubs",
     url: "https://www.theprivateclubs.com", domain: "theprivateclubs.com", own: true,
     shot: "theprivateclubs", sector: "Directory",
     line: "A directory of private clubs, with profiles, maps, rankings and an AI assistant.",
-    pillars: ["build", "found", "smarter"],
+    pillars: ["build", "discover", "grow"],
     job: "Clubs don't say much about themselves in public. Someone choosing one needs to compare them in one place, and ask a question in plain words.",
     part: ["Product and design", "Build", "Data and rankings", "AI assistant"],
     how: "Every club has the same facts in the same order, so people, Google and the assistant all read from one source.",
@@ -251,6 +256,7 @@ export const caseStudies: { name: string; short: string; slug: string; url: stri
     part: ["Design"],
     how: "Film and full-size photography set the tone, then the store gets practical: answer four taps and it builds a routine.",
     there: ["A routine builder", "Kits and bundles", "Shopping by collection", "Photo matching with AI"],
+    inside: [{ src: "/work/londongrooming-2.webp", say: "Kits by hair and skin type, for people who don't know where to start" }, { src: "/work/londongrooming-3.webp", say: "The whole range, for people who do" }],
   },
   {
     name: "HackHouse", short: "HackHouse", slug: "hackhouse",
@@ -262,13 +268,14 @@ export const caseStudies: { name: string; short: string; slug: string; url: stri
     part: ["Design"],
     how: "One search box on the first screen. The directory is open to everyone, and joining is by application.",
     there: ["People and company profiles", "Launches", "Jobs", "Membership by application"],
+    inside: [{ src: "/work/hackhouse-2.webp", say: "Companies building in Canada, searchable by anyone" }],
   },
   {
     name: "CreatorBrands", short: "CreatorBrands", slug: "creatorbrands",
     url: "https://creatorbrands.xyz", domain: "creatorbrands.xyz", own: true,
     shot: "creatorbrands", drift: "wall", sector: "Directory",
     line: "The home of brands started by creators: weekly launches, votes and rankings.",
-    pillars: ["build", "found"],
+    pillars: ["build", "discover"],
     job: "Brands started by creators are news for a day, then hard to look up. This keeps them in one place that people come back to.",
     part: ["Product and design", "Build", "Rankings and voting", "SEO and AEO"],
     how: "New launches every Monday give people a reason to return, and every brand keeps a page that search can find.",
@@ -296,16 +303,6 @@ export const seoIncludes = ["Up to 10 pages checked and put right", "Titles, hea
 export const profileIncludes = ["Your listing claimed or cleaned up", "Categories, services, areas and hours", "Photos chosen and added", "A link and a printable code for reviews", "Matched to the facts on your website"];
 
 export const automationIncludes = ["One job, start to finish", "Connected to up to two of your tools", "Tested with you before it goes live", "30 days of fixes", "Yours to keep"];
-export const automationJobs: { title: string; line: string; logos: LogoId[] }[] = [
-  { title: "Answer calls", line: "Every call answered, and booked in.", logos: ["googlecalendar", "calendly", "jobber"] },
-  { title: "Take bookings", line: "Times offered, held and confirmed.", logos: ["googlecalendar", "fresha", "opentable"] },
-  { title: "Send estimates", line: "Written from your prices, sent once you say yes.", logos: ["jobber", "quickbooks"] },
-  { title: "Chase invoices", line: "Polite reminders until they're paid.", logos: ["quickbooks", "stripe", "square"] },
-  { title: "Follow up", line: "Nobody who asks gets forgotten.", logos: ["whatsapp", "mailchimp", "zapier"] },
-  { title: "Write the report", line: "The numbers you need, every Monday.", logos: ["googleanalytics", "googleads", "quickbooks"] },
-  { title: "Prepare documents", line: "Contracts and forms filled in from what you know.", logos: ["claude", "chatgpt"] },
-  { title: "Update your systems", line: "Type it once. It lands everywhere it should.", logos: ["zapier", "shopify", "quickbooks"] },
-];
 
 // The retainer, with its edges. Shown in full on /pricing.
 export const retainerIncludes = ["Websites, search and automation", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Yours to keep, even if you cancel", "Cancel anytime"];
@@ -316,6 +313,32 @@ export const retainerRules: { q: string; a: string }[] = [
   { q: "What's not in it?", a: "Ad spend, paid tools, photo shoots, printing and round-the-clock cover. Tools and ads go on your own card, with no markup." },
   { q: "Who can I ask?", a: "Me, by email or WhatsApp, on business days. The person who answers is the person who does the work." },
   { q: "How do I stop?", a: "Log in or email me before the next payment. You keep everything made so far." },
+];
+
+// The three things sold here, side by side and equal: on the homepage, on /services, and each with a page of its own.
+export type PillarText = { id: Pillar; title: string; what: string; href: string; more: string; problem: string; answer: string; gets: string[]; sells: ServiceId[]; start: { href: string; label: string } };
+export const pillars: PillarText[] = [
+  {
+    id: "build", title: pillarNames.build, what: "Websites and digital products", href: "/websites", more: "See websites",
+    problem: "Your business has grown up. Your website hasn't.",
+    answer: "I design it, write it and build it, so people understand you in seconds and know what to do next.",
+    gets: ["Up to 5 pages, designed for your business", "Every word written for you", "Your booking, payment or CRM tool connected", "Set up for Google, Maps and AI"],
+    sells: ["website", "rush", "hosting"], start: { href: "/start?pick=website", label: "Build my website" },
+  },
+  {
+    id: "discover", title: pillarNames.discover, what: "SEO, AEO and Google Business Profile", href: "/search", more: "See search",
+    problem: "People are asking for what you sell. They're being shown someone else.",
+    answer: "I put your site, your listing and your facts in order, so Google and AI assistants can read them and quote them.",
+    gets: ["Up to 10 pages put right", "The questions your customers ask, answered", "Your listing on Google Maps", "The same facts everywhere"],
+    sells: ["seo", "profile"], start: { href: "/start?pick=seo", label: "Get my site found" },
+  },
+  {
+    id: "grow", title: pillarNames.grow, what: "AI automation", href: "/ai", more: "See AI automation",
+    problem: "You do the same small jobs every day, and they eat the week.",
+    answer: "I hand one of them to AI, from start to finish, inside the tools you already use. You keep the last word.",
+    gets: ["One job, start to finish", "Up to two of your tools connected", "Your yes before anything important", "30 days of fixes"],
+    sells: ["automation"], start: { href: "/ai#book", label: "Book a 15-minute call" },
+  },
 ];
 
 // What happens if it isn't right. Shown before anyone pays.

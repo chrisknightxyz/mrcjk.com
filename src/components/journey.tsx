@@ -7,17 +7,18 @@ import { Shot } from "@/components/shot";
 import { Tick } from "@/components/ui";
 import { businesses, type Business } from "@/content/businesses";
 import { shots } from "@/content/shots";
+import { pillarNames } from "@/content/site";
 import { track } from "@/lib/track";
 import { setPicked, setTypedName, tidy, useTypedName } from "@/lib/typed-name";
 import "./journey.css";
 
-// One business, three transformations, as the opening of the homepage. The headline is the map: its three lines light one
+// One business, three transformations, as the opening of the homepage. The three names under the headline light one
 // at a time as the same business gets a website, gets found, and has its messages handled. A typed name goes through all three.
 // Everything in it is an example. Nothing is sent, and the name stays in this browser.
 export const three = [
-  { title: "Build", line: "A website that looks like you, on every screen." },
-  { title: "Get found", line: "One set of facts, on Google, Maps and AI assistants." },
-  { title: "Work smarter", line: "Every message handled. You say yes before it goes out." },
+  { title: pillarNames.build, plain: "Websites", line: "A website that looks like you, on every screen." },
+  { title: pillarNames.discover, plain: "Search", line: "One set of facts, on Google, Maps and AI assistants." },
+  { title: pillarNames.grow, plain: "AI automation", line: "Every message handled. You say yes before it goes out." },
 ];
 const SECONDS = [8, 8];
 
@@ -68,12 +69,10 @@ export function Journey({ eyebrow, children }: { eyebrow: React.ReactNode; child
       <div className="journey-top">
         <h1 className="rise">
           <span className="block text-[16px] leading-6 text-muted">{eyebrow}</span>{" "}
-          <span className="journey-lines mt-3 block" data-lit={seen ? step : undefined}>
-            {three.map((t) => (
-              <span key={t.title} className="block">
-                {t.title}.{" "}
-              </span>
-            ))}
+          <span className="journey-lines mt-3 block">
+            <span className="block">Websites </span>
+            <span className="block">that make </span>
+            <span className="block">you money</span>
           </span>
         </h1>
         {children}
@@ -87,7 +86,7 @@ export function Journey({ eyebrow, children }: { eyebrow: React.ReactNode; child
                 {i < step && <span className="is-done" />}
                 {i === step && <span key={`${active}${running}`} className={running && i < 2 ? "is-running" : "is-done"} style={{ animationDuration: `${SECONDS[i]}s` }} onAnimationEnd={() => setStep(i + 1)} />}
               </span>
-              {t.title}
+              <span className="journey-name">{t.title}</span> <span className="journey-plain">{t.plain}</span>
             </button>
           ))}
         </div>

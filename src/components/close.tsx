@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { WRAP } from "@/components/ui";
+import { HEAD, WRAP } from "@/components/ui";
 import { Actions, Deadline, hourOf, PLAIN, ROOM, useLight, useNow, Wall } from "@/components/wall";
 import { site } from "@/content/site";
 
-// The last word on every page but the homepage (close-day.tsx has the full one): Chris on the wall, in the light of
+// The last word on a page (close-day.tsx, on /websites, has the full day): Chris on the wall, in the light of
 // the visitor's own hour. The light moves only as the page is scrolled. Still for reduced motion.
-export function Close({ title = PLAIN }: { title?: string }) {
+// `sub`: the second line, where the page isn't about a website and the 24 hours don't apply. `children`: its own buttons.
+export function Close({ title = PLAIN, sub, children }: { title?: string; sub?: string; children?: React.ReactNode }) {
   const now = useNow();
   const room = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -44,8 +45,14 @@ export function Close({ title = PLAIN }: { title?: string }) {
       <Wall canvas={canvas} />
       <div className={`${WRAP} grid items-center gap-x-20 gap-y-16 lg:grid-cols-2`}>
         <div ref={calm} className="relative z-20 grid gap-9 lg:w-fit lg:gap-12">
-          <Deadline title={title} now={now} />
-          <Actions />
+          {sub ? (
+            <h2 className={HEAD}>
+              {title} <span className="block text-body">{sub}</span>
+            </h2>
+          ) : (
+            <Deadline title={title} now={now} />
+          )}
+          {children ?? <Actions />}
         </div>
         <div>
           <div ref={photo} data-main className="relative aspect-[8/5] w-full bg-[#f6f5f2] p-[10px] sm:max-w-[560px] lg:aspect-square lg:max-w-none">

@@ -31,6 +31,8 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
+    /* Coming in, a picture settles from a little closer. */
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
     .grow-in {
       animation: grow-in cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-timeline: view();
@@ -39,6 +41,7 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
   }
 }
 @keyframes hang-back { to { transform: translateY(12vh); } }
+@keyframes settle { from { transform: scale(1.14); } }
 @keyframes spin-by { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
 @keyframes grow-in { from { transform: translateY(56px) scale(0.86); } }
 
@@ -93,3 +96,8 @@ main > .floor:first-child { margin-top: 0; border-radius: 0; }
   }
 }
 @keyframes follow { from { transform: translateY(var(--by)); } }
+
+/* Parts of an example arriving one after another (--n). */
+.come { animation: come 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n) * 110ms + 250ms) backwards; }
+@keyframes come { from { opacity: 0; translate: 0 24px; } }
+@media (prefers-reduced-motion: reduce) { .come { animation: none; } }

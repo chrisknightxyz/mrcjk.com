@@ -69,7 +69,7 @@ export function play(el: Element): Animation[] {
 
 export const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Hover or focus plays the site's opening screen; leaving winds it back. On touch screens it plays while it's in view.
+// Hover or focus plays the site's opening screen; leaving winds it back. On touch screens it plays once, in under five seconds, when it comes into view.
 export function PlayOnHover({ children, className, inView = true }: { children: ReactNode; className: string; inView?: boolean }) {
   const box = useRef<HTMLSpanElement>(null);
   const anims = useRef<Animation[]>([]);
@@ -111,7 +111,7 @@ export function PlayOnHover({ children, className, inView = true }: { children: 
       ([e]) => {
         if (e.isIntersecting && !anims.current.length) {
           anims.current = play(box.current!);
-          anims.current.forEach((a) => a.effect!.updateTiming({ iterations: Infinity, direction: "alternate" }));
+          anims.current.forEach((a) => a.updatePlaybackRate(1.7));
         } else anims.current.forEach((a) => (e.isIntersecting ? a.play() : a.pause()));
       },
       { threshold: 0.6 },
