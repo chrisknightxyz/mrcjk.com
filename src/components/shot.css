@@ -1,0 +1,6 @@
+/* A screen on its set (components/shot.tsx). The picture covers its box: a wide one from the right, a tall one from a little below the middle. */
+.shot { position: absolute; inset: 0; overflow: clip; container-type: size; }
+.shot-w, .shot-t { position: absolute; --w: max(100cqw, 100cqh * var(--r)); width: var(--w); height: calc(var(--w) / var(--r)); }
+.shot-w { display: none; right: 0; top: calc((100cqh - var(--w) / var(--r)) * 0.5); }
+.shot-t { left: calc((100cqw - var(--w)) * 0.5); top: calc((100cqh - var(--w) / var(--r)) * 0.62); }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) { .shot-w { display: block; } .shot-t { display: none; } }

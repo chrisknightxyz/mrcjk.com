@@ -4,13 +4,11 @@ import { Floor, Grow } from "@/components/floor";
 import { Footer } from "@/components/footer";
 import { Found } from "@/components/found";
 import { AiBand } from "@/components/home-sections";
-import { GetDiscovered } from "@/components/logos";
 import { Maker } from "@/components/maker";
-import { NameIt } from "@/components/name-it";
-import { Opening } from "@/components/opening";
+import { Journey } from "@/components/journey";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, HEAD, TextLink, WRAP } from "@/components/ui";
-import { contact, faqsOn, promises, quoted } from "@/content/site";
+import { contact, faqsOn, quoted } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { shownCurrency } from "@/lib/shown-currency";
 
@@ -21,26 +19,21 @@ export async function Home() {
     <>
       <SiteHeader />
       <main className="overflow-x-clip">
-        {/* One opening: the promise, then real websites that hold while the page scrolls. */}
-        <div className={`${WRAP} relative z-10 pb-9 pt-7 text-center lg:pb-12 lg:pt-10`}>
-          <h1 className="rise">
-            <GetDiscovered />{" "}
-            <span className="mt-3 block text-balance text-[44px] leading-[46px] tracking-[-0.03em] sm:text-[60px] sm:leading-[64px] lg:text-[72px] lg:leading-[76px]">Websites that make you money</span>
-          </h1>
-          <p className="rise mt-4 text-[17px] leading-6 text-body [animation-delay:60ms] lg:text-[20px] lg:leading-7">
-            {promises[0]}. From {usd(quoted.website)}.
-          </p>
-          <div className="rise mx-auto mt-6 grid max-w-[300px] gap-3 [animation-delay:120ms]">
-            <Button href="/start" arrow>
-              Build my website
-            </Button>
-            <Button href={contact.calUrl} variant="secondary">
-              Book a 15-minute call
-            </Button>
-          </div>
+        <div className={`${WRAP} pb-20 pt-8 lg:pb-28 lg:pt-14`}>
+          <Journey eyebrow="Independent AI product engineering studio">
+            <div className="rise [animation-delay:80ms] md:pb-2">
+              <p className="text-[17px] leading-6 text-body lg:text-[20px] lg:leading-7">Websites, search and automation for growing businesses, made by one person from first message to launch.</p>
+              <div className="mt-6 grid gap-3">
+                <Button href="/start" arrow>
+                  Start a project
+                </Button>
+                <Button href={contact.calUrl} variant="secondary">
+                  Book a 15-minute call
+                </Button>
+              </div>
+            </div>
+          </Journey>
         </div>
-        <Opening />
-        <NameIt />
         <Floor tone="paper" id="found" className="lg:[&>.floor-pad]:pb-24 lg:[&>.floor-pad]:pt-20">
           <div className={WRAP}>
             <h2 className={HEAD}>Searches in, customers out</h2>
@@ -67,7 +60,7 @@ export async function Home() {
             </div>
           </div>
           <div className="mt-20 lg:mt-28">
-            <Faq bare items={faqsOn("home", currency).slice(0, 3)} />
+            <Faq bare items={faqsOn("pricing", currency).slice(0, 3)} />
           </div>
         </Floor>
         <CloseDay />

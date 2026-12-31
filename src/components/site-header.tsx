@@ -11,8 +11,8 @@ const links = [
   ["Pricing", "/pricing"],
 ];
 
-// The header on every page: the wordmark, the section links in the middle, Book a call and Build my website. Phones get the wordmark and a menu.
-// `quiet` turns its Build my website button white, for a page whose own main button is something else.
+// The header on every page: the wordmark, the section links in the middle, Book a call and Start a project. Phones get the wordmark and a menu.
+// `quiet` turns its Start a project button white, for a page whose own main button is something else.
 export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
   const whatsapp = `https://wa.me/${contact.whatsapp}`;
   return (
@@ -57,7 +57,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
                 <Button href={contact.calUrl} variant="secondary">
                   Book a call
                 </Button>
-                <Button href="/start">Build my website</Button>
+                <Button href="/start">Start a project</Button>
               </div>
             </div>
           </details>
@@ -73,7 +73,7 @@ export function SiteHeader({ quiet = false }: { quiet?: boolean }) {
             Book a call
           </a>
           <a href="/start" className={`hidden h-11 items-center whitespace-nowrap rounded-full px-4 text-[16px] font-medium transition sm:inline-flex ${quiet ? "bg-surface text-ink hover:bg-line" : "bg-ink text-canvas hover:bg-ink/80"}`}>
-            Build my website
+            Start a project
           </a>
         </div>
       </nav>

@@ -45,7 +45,7 @@ function Words({ site: c, playing, toggle, center }: { site: Site; playing: bool
         {c.line}
         {c.own && " My own product."}
       </p>
-      <p className="mt-2 text-[16px] leading-6 text-ink/80">{c.built.join(", ")}</p>
+      <p className="mt-2 text-[16px] leading-6 text-ink/80">{c.part.join(", ")}</p>
       <p className={`mt-3 flex items-center gap-2 ${center ? "justify-center" : ""}`}>
         <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
           {c.domain} <span aria-hidden="true">↗</span>

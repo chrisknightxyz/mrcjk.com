@@ -4,11 +4,13 @@ import { currencyName, price, type Currency } from "@/lib/currency";
 // Edit this file to change what the pages say; the layout reads from it.
 
 export const site = {
-  name: "Chris Knight",
+  brand: "MRCJK", // The studio.
+  name: "Chris Knight", // The person who runs it.
   url: "https://www.mrcjk.com",
   email: "chris@mrcjk.com",
   serves: ["United States", "United Kingdom", "Canada"],
   role: "AI product engineer",
+  what: "Independent AI product engineering studio",
 };
 
 // The other ways to reach Chris, offered beside the form and when it can't send.
@@ -116,13 +118,13 @@ export type Service = {
 };
 
 export const services: Service[] = [
-  { id: "website", title: "Website", line: "Up to 5 pages, designed and written. SEO and AEO included.", category: "Website and hosting", logos: designTools, once: quoted.website, from: true, half: true },
-  { id: "rush", title: "24-hour rush", line: "A first version of every page in 24 hours. One client a day.", category: "Website and hosting", logos: [], once: quoted.rush, add: true },
-  { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Website and hosting", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
-  { id: "seo", title: "SEO and AEO", line: "For the site you already have. Up to 10 pages.", category: "Search", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
-  { id: "profile", title: "Google Business Profile", line: "Set up for Maps, with photos, hours and a review link.", category: "Search", logos: ["google", "googlemaps"], once: quoted.profile },
-  { id: "automation", title: "AI automation", line: "One job done for you: calls, estimates, invoices or follow-ups.", category: "AI and automation", logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
-  { id: "retainer", title: "Monthly retainer", line: "Any service, one request at a time.", category: "Monthly", logos: ["figma", "shopify", "google", "googleads", "instagram", "chatgpt"], monthly: quoted.retainer },
+  { id: "website", title: "Website", line: "Up to 5 pages, designed, written and built. Search setup included.", category: "Build", logos: designTools, once: quoted.website, from: true, half: true },
+  { id: "rush", title: "24-hour rush", line: "A first version of every page in 24 hours, not just the homepage. One client a day.", category: "Build", logos: [], once: quoted.rush, add: true },
+  { id: "hosting", title: "Hosting and maintenance", line: "Hosting, updates, fixes and a monthly report, from launch.", category: "Build", logos: ["vercel", "googleanalytics"], monthly: quoted.care, add: true },
+  { id: "seo", title: "SEO and AEO", line: "For a site you already have. Up to 10 pages put right for Google and AI.", category: "Get found", logos: ["google", ...discoveredBy], once: quoted.seoSetup },
+  { id: "profile", title: "Google Business Profile", line: "Set up for Google Maps, with photos, hours and a review link.", category: "Get found", logos: ["google", "googlemaps"], once: quoted.profile },
+  { id: "automation", title: "AI automation", line: "One job taken off your hands: calls, bookings, estimates, invoices or follow-ups.", category: "Work smarter", logos: ["chatgpt", "claude", "googlecalendar", "whatsapp", "zapier", "stripe"], once: quoted.automation, from: true, call: true },
+  { id: "retainer", title: "Monthly retainer", line: "Websites, search and automation, one request at a time.", category: "All three", logos: ["figma", "shopify", "google", "googleads", "instagram", "chatgpt"], monthly: quoted.retainer },
 ];
 
 // A website already comes with these, so they're never charged on top of one.
@@ -186,7 +188,7 @@ export const paymentTools: Tool[] = [
   tool("Google Pay", "https://pay.google.com/", "googlepay.svg"),
 ];
 
-// Brands Chris has worked with. `mono` marks are single-colour and invert in dark mode.
+// Brands from earlier work, before this studio. `mono` marks are one color and turn white on a dark ground.
 // Logos: Simple Icons (simpleicons.org); the Manchester City crest is the club's current badge.
 // h: each logo's height in the strip, so the four read at the same optical size.
 export const clients: { name: string; logo: string; mono?: boolean; h: string; url: string }[] = [
@@ -211,76 +213,73 @@ export const portfolio: { name: string; title: string; kind: string; source: str
   { name: "Google", title: "Agency case study", kind: "Case study", source: "Forever Beta", url: "https://forever-beta.com/case-study/google/" },
 ];
 
-// Live websites, in the order they're shown, by kind of business. shot: the pictures of its opening screen in
-// public/work. film: how many stills from the site's own film. drift: how the back moves, if not slowly closer.
-export const caseStudies: { name: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; type: string; sector: string; line: string; built: string[] }[] = [
+// Live websites, in the order they're shown. shot: the pictures of its opening screen in public/work. film: how many
+// stills from the site's own film. drift: how the back moves, if not slowly closer.
+// `job` is what the site has to do for the people who open it, `part` is what I did, and `there` is what anyone can
+// see on the site today. No results are claimed, because none are published.
+export type Pillar = "build" | "found" | "smarter";
+export const caseStudies: { name: string; short: string; slug: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; sector: string; line: string; pillars: Pillar[]; job: string; part: string[]; how: string; there: string[] }[] = [
   {
-    name: "The London Grooming Company",
-    url: "https://www.londongrooming.com",
-    domain: "londongrooming.com",
-    shot: "londongrooming",
-    film: 4,
-    type: "Ecommerce",
-    sector: "Men's grooming store",
-    line: "An online store for men's grooming products.",
-    built: ["Design"],
+    name: "Richard Knight, ACSI", short: "Richard Knight", slug: "richard-knight",
+    url: "https://www.richardknightuk.com", domain: "richardknightuk.com",
+    shot: "richardknightuk", drift: "light", sector: "Wealth advice",
+    line: "A 100-page website for a British wealth advisor who works with expats in Thailand.",
+    pillars: ["build", "found"],
+    job: "Pensions, tax and wills get harder when you move abroad. People arrive with one worry and want to know who they're dealing with before they book.",
+    part: ["Design and build", "Every page's structure", "SEO and AEO", "Online booking"],
+    how: "One page for each question people ask, all leading to the same two-meeting offer. Calculators let someone test their own numbers before they talk to anyone.",
+    there: ["15 areas of advice, a page each", "Seven calculators, no sign-up", "Pages for each city he covers", "A calendar to book a call"],
   },
   {
-    name: "HackHouse",
-    url: "https://www.hackhouse.xyz",
-    domain: "hackhouse.xyz",
-    shot: "hackhouse",
-    type: "Startups",
-    sector: "Community for builders and backers",
-    line: "A community site for builders and their backers.",
-    built: ["Design"],
+    name: "Private Clubs", short: "Private Clubs", slug: "private-clubs",
+    url: "https://www.theprivateclubs.com", domain: "theprivateclubs.com", own: true,
+    shot: "theprivateclubs", sector: "Directory",
+    line: "A directory of private clubs, with profiles, maps, rankings and an AI assistant.",
+    pillars: ["build", "found", "smarter"],
+    job: "Clubs don't say much about themselves in public. Someone choosing one needs to compare them in one place, and ask a question in plain words.",
+    part: ["Product and design", "Build", "Data and rankings", "AI assistant"],
+    how: "Every club has the same facts in the same order, so people, Google and the assistant all read from one source.",
+    there: ["Club profiles", "Maps", "Rankings", "An assistant that answers from the directory"],
   },
   {
-    name: "Richard Knight, ACSI",
-    url: "https://www.richardknightuk.com",
-    domain: "richardknightuk.com",
-    shot: "richardknightuk",
-    drift: "light",
-    type: "Local and professional",
-    sector: "Wealth advisor",
-    line: "A website for a British wealth advisor who works with expats in Thailand.",
-    built: ["Design and build", "100+ pages", "Online booking", "SEO and AEO"],
+    name: "The London Grooming Company", short: "London Grooming", slug: "london-grooming",
+    url: "https://www.londongrooming.com", domain: "londongrooming.com",
+    shot: "londongrooming", film: 4, sector: "Online store",
+    line: "An online store for men's hair, beard, shave and skin care, made in England.",
+    pillars: ["build"],
+    job: "Most men don't know which product suits them. The store has to help them choose before it asks them to buy.",
+    part: ["Design"],
+    how: "Film and full-size photography set the tone, then the store gets practical: answer four taps and it builds a routine.",
+    there: ["A routine builder", "Kits and bundles", "Shopping by collection", "Photo matching with AI"],
   },
   {
-    name: "Private Clubs",
-    url: "https://www.theprivateclubs.com",
-    domain: "theprivateclubs.com",
-    own: true,
-    shot: "theprivateclubs",
-    type: "Startups",
-    sector: "Directory of private clubs",
-    line: "A directory of private clubs, with profiles, maps and rankings.",
-    built: ["Design and build", "Maps and rankings", "AI assistant"],
+    name: "HackHouse", short: "HackHouse", slug: "hackhouse",
+    url: "https://www.hackhouse.xyz", domain: "hackhouse.xyz",
+    shot: "hackhouse", sector: "Community",
+    line: "A public directory of Canadian tech founders, operators and investors.",
+    pillars: ["build"],
+    job: "Founders need to find each other, and the people who back them, without knowing anyone first.",
+    part: ["Design"],
+    how: "One search box on the first screen. The directory is open to everyone, and joining is by application.",
+    there: ["People and company profiles", "Launches", "Jobs", "Membership by application"],
   },
   {
-    name: "CreatorBrands",
-    url: "https://creatorbrands.xyz",
-    domain: "creatorbrands.xyz",
-    own: true,
-    shot: "creatorbrands",
-    drift: "wall",
-    type: "Startups",
-    sector: "Directory of creator-led brands",
-    line: "A directory of creator-led brands, ranked by performance.",
-    built: ["Design and build", "Brand rankings", "Community", "SEO and AEO"],
+    name: "CreatorBrands", short: "CreatorBrands", slug: "creatorbrands",
+    url: "https://creatorbrands.xyz", domain: "creatorbrands.xyz", own: true,
+    shot: "creatorbrands", drift: "wall", sector: "Directory",
+    line: "The home of brands started by creators: weekly launches, votes and rankings.",
+    pillars: ["build", "found"],
+    job: "Brands started by creators are news for a day, then hard to look up. This keeps them in one place that people come back to.",
+    part: ["Product and design", "Build", "Rankings and voting", "SEO and AEO"],
+    how: "New launches every Monday give people a reason to return, and every brand keeps a page that search can find.",
+    there: ["Launches every Monday", "Votes and rankings", "Pages for brands, creators and investors", "Guides by category"],
   },
 ];
 
 // Not live yet: shown by name, with no link.
 export const comingSoon = ["CRUSHD Golf"];
 
-// Under the headline. The 24 hours are for the homepage draft, counted from the first payment (`steps` says so).
-export const promises = ["Homepage draft in 24 hours", "Fixed price", "One person, start to finish"];
-
-// What comes with every website.
-export const everyWebsite = ["Custom, not a template", "Built for every phone", "Loads fast", "Click-to-call and forms", "Yours to keep"];
-
-// The website, line by line, on /pricing and before paying.
+// The website, line by line, on /websites, /pricing and before paying.
 export const websiteIncludes = [
   "Up to 5 pages",
   "Custom design",
@@ -292,17 +291,32 @@ export const websiteIncludes = [
   "Yours to keep",
 ];
 
+// What the two search services add for a business that already has a website. A new website comes with both.
+export const seoIncludes = ["Up to 10 pages checked and put right", "Titles, headings and descriptions rewritten", "Facts marked up so machines can read them", "Links, sitemap and speed problems fixed or listed", "Answers to the questions customers ask", "A short list of what to do next"];
+export const profileIncludes = ["Your listing claimed or cleaned up", "Categories, services, areas and hours", "Photos chosen and added", "A link and a printable code for reviews", "Matched to the facts on your website"];
+
 export const automationIncludes = ["One job, start to finish", "Connected to up to two of your tools", "Tested with you before it goes live", "30 days of fixes", "Yours to keep"];
 export const automationJobs: { title: string; line: string; logos: LogoId[] }[] = [
   { title: "Answer calls", line: "Every call answered, and booked in.", logos: ["googlecalendar", "calendly", "jobber"] },
-  { title: "Send estimates", line: "Written, sent and followed up.", logos: ["jobber", "quickbooks"] },
-  { title: "Chase invoices", line: "Reminders go out until they're paid.", logos: ["quickbooks", "stripe", "square"] },
-  { title: "Reply on your site", line: "Questions answered, day and night.", logos: ["chatgpt", "claude", "gemini"] },
+  { title: "Take bookings", line: "Times offered, held and confirmed.", logos: ["googlecalendar", "fresha", "opentable"] },
+  { title: "Send estimates", line: "Written from your prices, sent once you say yes.", logos: ["jobber", "quickbooks"] },
+  { title: "Chase invoices", line: "Polite reminders until they're paid.", logos: ["quickbooks", "stripe", "square"] },
   { title: "Follow up", line: "Nobody who asks gets forgotten.", logos: ["whatsapp", "mailchimp", "zapier"] },
-  { title: "Report", line: "The numbers you need, every week.", logos: ["googleanalytics", "googleads", "quickbooks"] },
+  { title: "Write the report", line: "The numbers you need, every Monday.", logos: ["googleanalytics", "googleads", "quickbooks"] },
+  { title: "Prepare documents", line: "Contracts and forms filled in from what you know.", logos: ["claude", "chatgpt"] },
+  { title: "Update your systems", line: "Type it once. It lands everywhere it should.", logos: ["zapier", "shopify", "quickbooks"] },
 ];
 
-export const retainerIncludes = ["Any service on this site", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Yours to keep, even if you cancel", "Cancel anytime"];
+// The retainer, with its edges. Shown in full on /pricing.
+export const retainerIncludes = ["Websites, search and automation", "One request at a time", "Most done in about two business days", "As many requests as you like, in order", "Yours to keep, even if you cancel", "Cancel anytime"];
+export const retainerRules: { q: string; a: string }[] = [
+  { q: "What's one request?", a: "One thing you could check off. A landing page, a set of ads, ten pages put right for search, one step of an automation." },
+  { q: "And a big job?", a: "A whole website or a full automation is split into steps. Each step is a request, and you see each one as it's done." },
+  { q: "How fast?", a: "Most requests take about two business days. If one needs longer, I say so before I start it." },
+  { q: "What's not in it?", a: "Ad spend, paid tools, photo shoots, printing and round-the-clock cover. Tools and ads go on your own card, with no markup." },
+  { q: "Who can I ask?", a: "Me, by email or WhatsApp, on business days. The person who answers is the person who does the work." },
+  { q: "How do I stop?", a: "Log in or email me before the next payment. You keep everything made so far." },
+];
 
 // What happens if it isn't right. Shown before anyone pays.
 export const refunds = {
@@ -312,108 +326,36 @@ export const refunds = {
   other: "Full refund until I start work.",
 };
 
-// The same steps with a picture each, including the tools that get connected.
-export const picturedSteps = [
-  { title: "Connect your tools", line: "Booking, payments and forms" },
-  { title: "Launch", line: "Pay the other half when it's completed" },
-];
-
-// How a website is bought and built.
-export const steps = [
-  { art: "form", title: "Pay half to start", line: `${price(quoted.website / 2)} for a 5-page site` },
-  { art: "draft", title: "See your homepage", line: "Within 24 hours of paying" },
-  { art: "launch", title: "Launch", line: "Pay the other half when it's completed" },
-];
-
 export const faqsIn = (currency: Currency) => [
-  {
-    id: "get",
-    q: `What do I get for ${price(quoted.website)}?`,
-    a: "Up to 5 pages, designed, written and set up for Google and AI, plus your Google Business Profile and one form, booking tool or CRM connected. Need more? You'll get a fixed price for the extra pages first.",
-  },
-  {
-    id: "pay",
-    q: "When do I pay?",
-    a: `Half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.`,
-  },
-  {
-    id: "time",
-    q: "How long does it take?",
-    a: "You get a homepage draft within 24 hours of paying the first half. Then I give you a launch date.",
-  },
-  {
-    id: "rush",
-    q: "What's the 24-hour rush?",
-    a: `For ${price(quoted.rush)} more, you get a first version of every page in 24 hours, not just the homepage. The clock starts once you've paid and finished your brief. I take one a day. ${refunds.rush}`,
-  },
-  {
-    id: "hosting",
-    q: "Do I need your hosting?",
-    a: `No. You can host it yourself. Or I host it for ${price(quoted.care)} a month from launch, with updates, fixes and a monthly report. Cancel anytime.`,
-  },
-  {
-    id: "aeo",
-    q: "What's AEO?",
-    a: "Answer engine optimization. It helps ChatGPT, Gemini and other AI assistants understand your business, so they can suggest it. SEO does the same for Google.",
-  },
-  {
-    id: "promise",
-    q: "Can you guarantee ChatGPT will recommend me?",
-    a: "No. Nobody can. I make your business easy for AI to find, read and quote.",
-  },
-  {
-    id: "own",
-    q: "Do I own my website?",
-    a: "Yes. All of it.",
-  },
-  {
-    id: "refund",
-    q: "Can I get a refund, or cancel?",
-    a: `${refunds.website} Cancel hosting or the retainer anytime, by logging in or emailing me.`,
-  },
-  {
-    id: "existing",
-    q: "I already have a website. Can you help?",
-    a: `Yes. I can redesign it, or set it up for Google and AI for ${price(quoted.seoSetup)}.`,
-  },
-  {
-    id: "automation",
-    q: "How is an automation priced?",
-    a: `From ${price(quoted.automation)} for one job. We talk for 15 minutes, then I send a fixed price and a link to pay.`,
-  },
-  {
-    id: "automation-own",
-    q: "Do I own the automation?",
-    a: "Yes. If it uses a paid tool, I'll tell you the cost before you buy.",
-  },
-  {
-    id: "automation-refund",
-    q: "What if I change my mind?",
-    a: refunds.other,
-  },
-  {
-    id: "retainer",
-    q: "What can I ask for on the retainer?",
-    a: "Any service on this site. Send as many requests as you like. I do one at a time, most in about two business days.",
-  },
-  {
-    id: "cancel",
-    q: "How do I cancel the retainer?",
-    a: "Log in or email me, any time before the next payment. You keep everything made so far.",
-  },
-  {
-    id: "ads",
-    q: "Where does my ad spend go?",
-    a: "Straight to Google, Meta or OpenAI, on your card. No markup.",
-  },
+  { id: "get", q: `What do I get for ${price(quoted.website)}?`, a: "Up to 5 pages, designed, written and built. They come set up for Google and AI, with your Google Business Profile and one form, booking tool or CRM connected. If you need more pages, you get a fixed price first." },
+  { id: "pay", q: "When do I pay?", a: `A website is half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.` },
+  { id: "time", q: "How long does a website take?", a: "You see a homepage draft within 24 hours of paying the first half. Then I give you a launch date, based on your pages and how quickly you reply." },
+  { id: "rush", q: "What does the rush change?", a: `Everyone gets a homepage draft in 24 hours. For ${price(quoted.rush)} more, you get a first version of every page in 24 hours. The clock starts once you've paid and finished your brief. ${refunds.rush}` },
+  { id: "hosting", q: "Do I need your hosting?", a: `No. You can host it yourself. Or I do it for ${price(quoted.care)} a month from launch, with updates, fixes and a monthly report. Cancel anytime.` },
+  { id: "aeo", q: "What's the difference between SEO and AEO?", a: "SEO helps your pages show up in a list of search results. AEO, answer engine optimization, helps AI assistants understand your business well enough to mention it in an answer. They share most of the same work: clear pages, consistent facts and a site machines can read." },
+  { id: "promise", q: "Can you guarantee the top spot on Google?", a: "No, and nobody can. The same goes for being recommended by ChatGPT. I can make your business easy to find, read and quote, which is the part you control." },
+  { id: "already", q: "I'm buying a website. Do I need SEO too?", a: "No. A new website comes with the search setup and your Google Business Profile. The separate services are for businesses keeping the site they have." },
+  { id: "when", q: "When will I see a difference?", a: "Fixes can be read within days, but rankings usually move over weeks or months. It depends on your competition and your area. I'll tell you what changed, not what I hope will happen." },
+  { id: "own", q: "Do I own everything?", a: "Yes. The website, the words and the automation are yours, even if you stop working with me." },
+  { id: "refund", q: "Can I get a refund, or cancel?", a: `${refunds.website} You can cancel hosting or the retainer anytime, by logging in or emailing me.` },
+  { id: "existing", q: "I already have a website. Can you help?", a: `Yes. I can redesign it, or keep it and put up to 10 pages right for Google and AI for ${price(quoted.seoSetup)}.` },
+  { id: "automation", q: "How is an automation priced?", a: `From ${price(quoted.automation)} for one job. We talk for 15 minutes, then I send a fixed price and a link to pay.` },
+  { id: "automation-own", q: "Do I own the automation?", a: "Yes. If it uses a paid tool, I tell you the cost before you buy." },
+  { id: "automation-wrong", q: "What if the AI gets it wrong?", a: "You decide what it may do alone. Anything that costs money or can't be undone waits for your yes, and it hands over to a person when it isn't sure." },
+  { id: "automation-refund", q: "What if I change my mind?", a: refunds.other },
+  { id: "data", q: "Where does my data go?", a: "Only to the tools you agree to. I list them, and what each one sees, before anything is connected." },
+  { id: "retainer", q: "What can I ask for on the retainer?", a: "Anything across websites, search and automation. Send as many requests as you like. I do one at a time, most in about two business days." },
+  { id: "who", q: "Who does the work?", a: "Chris Knight. The same person answers your first message, designs it, builds it and looks after it." },
+  { id: "where", q: "Where do you work?", a: "With businesses in the US, UK and Canada, online. Prices are in US dollars everywhere." },
 ];
 
 // Five questions at most on a page: the ones that decide it there. Everything a buyer must know is also by the price or in the order.
 const asked = {
-  home: ["get", "pay", "time", "own", "refund"],
-  pricing: ["pay", "time", "own", "retainer", "refund"],
-  services: ["existing", "hosting", "automation", "retainer", "refund"],
-  ai: ["automation", "automation-own", "automation-refund"],
+  services: ["who", "existing", "already", "where", "own"],
+  websites: ["get", "time", "rush", "hosting", "own"],
+  search: ["aeo", "promise", "already", "when", "existing"],
+  pricing: ["pay", "already", "rush", "refund", "own"],
+  ai: ["automation", "automation-wrong", "data", "automation-own", "automation-refund"],
 };
 export const faqsOn = (page: keyof typeof asked, currency: Currency) => asked[page].map((id) => faqsIn(currency).find((f) => f.id === id)!);
 
