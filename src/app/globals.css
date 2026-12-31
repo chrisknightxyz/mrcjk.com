@@ -335,11 +335,14 @@ html:not(.js) .draw :is(path, circle, rect):not(.still) {
 .month-line { animation: grow-line linear backwards; }
 @media (prefers-reduced-motion: reduce) {
   .carry { transition: none !important; }
-  .bloom, .arrive, .ink-in ellipse, .strike { animation: none; }
+  .bloom, .arrive, .at-once .arrive, .ink-in ellipse, .strike { animation: none; }
 }
 
 /* Finished pictures (components/stage.tsx): their parts wait until the picture is on screen. */
 .js [data-reveal]:not([data-shown]) :is(.arrive, .route, .bar) { animation-play-state: paused; }
+/* At the top of a page they only rise, so the words can be read before any script runs. */
+.at-once .arrive { animation-name: rise-only; }
+@keyframes rise-only { from { translate: 0 18px; } }
 .plate { transition: rotate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .route { stroke-dasharray: 1.02; animation: ink-in 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.3s backwards; }
 .bar { transform-origin: bottom; animation: grow-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }

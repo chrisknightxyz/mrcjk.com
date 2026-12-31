@@ -11,8 +11,8 @@ const RED = "#c81e27";
 const BUTTER = "#ffd98a";
 
 const Big = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <p className={`${slab.className} tracking-[-0.01em] ${className}`}>{children}</p>;
-const Plate = ({ className = "", style }: { className?: string; style?: React.CSSProperties }) => (
-  <Image src="/examples/pancakes.webp" alt="" width={1200} height={663} sizes="(min-width: 1024px) 560px, 110vw" className={`plate absolute h-auto max-w-none drop-shadow-[14px_34px_26px_rgb(0_0_0/0.45)] ${className}`} style={style} />
+const Plate = ({ first, className = "", style }: { first?: boolean; className?: string; style?: React.CSSProperties }) => (
+  <Image src="/examples/pancakes.webp" alt="" width={1200} height={663} priority={first} sizes="(min-width: 1024px) 560px, 80vw" className={`plate absolute h-auto max-w-none drop-shadow-[14px_34px_26px_rgb(0_0_0/0.45)] ${className}`} style={style} />
 );
 const Egg = ({ className = "" }: { className?: string }) => <Image src="/examples/egg.webp" alt="" width={1000} height={1000} sizes="(min-width: 1024px) 420px, 80vw" className={`plate absolute left-0 top-0 h-auto max-w-none drop-shadow-[12px_26px_22px_rgb(0_0_0/0.35)] ${className}`} />;
 // Logos on white, as they're drawn to be seen.
@@ -28,7 +28,7 @@ export const Tiles = ({ ids }: { ids: LogoId[] }) => (
 
 function WebsiteArt() {
   return (
-    <Stage label="a diner's website, with its menu and a button to book a table" ground="radial-gradient(90% 80% at 25% 5%, #2f659f, #17406f 55%, #0b2444)">
+    <Stage first label="a diner's website, with its menu and a button to book a table" ground="radial-gradient(90% 80% at 25% 5%, #2f659f, #17406f 55%, #0b2444)">
       <In className="inset-x-9 top-8 flex items-center justify-between text-[24px] text-white">
         <Big className="text-[30px] text-[#ffd98a]">Your Diner</Big>
         <span className="rounded-full bg-[#c81e27] px-6 py-3 leading-7">Book a table</span>
@@ -217,7 +217,7 @@ export function BookedArt({ framed }: { framed?: boolean }) {
 export function WebsiteHero() {
   return (
     <>
-      <Stage bare width={1200} height={660} label="a diner's website, with its menu and a button to book a table" className="max-sm:hidden">
+      <Stage first bare width={1200} height={660} label="a diner's website, with its menu and a button to book a table" className="max-sm:hidden">
         <div className="absolute inset-0 rounded-[28px] shadow-[-1px_-1px_0_rgb(255_255_255/0.4)]" style={{ background: "radial-gradient(90% 90% at 25% 5%, #2f659f, #17406f 55%, #0b2444)" }} />
         <In className="inset-x-14 top-10 flex items-center justify-between text-[24px] text-white">
           <Big className="text-[40px] text-[#ffd98a]">Your Diner</Big>
@@ -239,11 +239,11 @@ export function WebsiteHero() {
         </In>
         <In i={2} className="left-[520px] top-[318px]">
           <div className="spin-by w-[800px]">
-            <Plate className="!relative w-full" />
+            <Plate first className="!relative w-full" />
           </div>
         </In>
       </Stage>
-      <Stage bare height={720} label="a diner's website on a phone" className="sm:hidden">
+      <Stage first bare height={720} label="a diner's website on a phone" className="sm:hidden">
         <div className="absolute inset-0 rounded-[44px] shadow-[-1px_-1px_0_rgb(255_255_255/0.4)]" style={{ background: "radial-gradient(90% 80% at 25% 5%, #2f659f, #17406f 55%, #0b2444)" }} />
         <In className="inset-x-9 top-9 flex items-center justify-between text-[26px] text-white">
           <Big className="text-[36px] text-[#ffd98a]">Your Diner</Big>
@@ -258,7 +258,7 @@ export function WebsiteHero() {
         </In>
         <In i={2} className="left-[20px] top-[368px]">
           <div className="spin-by w-[720px]">
-            <Plate className="!relative w-full" />
+            <Plate first className="!relative w-full" />
           </div>
         </In>
       </Stage>
