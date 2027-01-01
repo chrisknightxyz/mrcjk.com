@@ -1,0 +1,15 @@
+/* The drawings beside "Not a website?" (components/other-work.tsx). */
+.work-art { overflow: clip; }
+.work-art text { font-family: inherit; stroke: none; }
+.work-card { fill: rgb(var(--canvas)); stroke: rgb(var(--ink) / 0.25); }
+.work-pill { fill: none; stroke: rgb(var(--ink) / 0.35); }
+.work-lit { fill: rgb(var(--blue)); stroke: none; }
+.work-word { fill: currentColor; }
+.work-note { fill: rgb(var(--muted)); }
+.work-lit ~ .work-note { fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-up { animation: work-up 2.6s cubic-bezier(0.7, 0, 0.2, 1) 0.5s backwards; }
+  .work-down { animation: work-down 0.6s cubic-bezier(0.7, 0, 0.2, 1) calc(2.15s - var(--i) * 0.42s) backwards; }
+}
+@keyframes work-up { from { translate: 0 284px; } }
+@keyframes work-down { from { translate: 0 -74px; } }

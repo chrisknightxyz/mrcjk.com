@@ -1,36 +1,56 @@
-import { bundles, contact, faqs, plans, services, site } from "@/content/site";
-import { bundleFrom, gbp, priceLabel } from "@/lib/basket";
+import { guides } from "@/content/guides";
+import { automationIncludes, caseStudies, contact, faqsIn, pillars, profileIncludes, quoted, retainerIncludes, scopeNote, seoIncludes, services, site, websiteIncludes } from "@/content/site";
+import { priceLabel, usd } from "@/lib/basket";
 
 export const dynamic = "force-static";
 
 // A plain-text summary for AI assistants, built from content/site.ts so its prices always match the pages.
 export function GET() {
-  const [build, care] = plans;
-  const text = `# ${site.name} (MRCJK)
+  const text = `# ${site.brand}
 
-> ${site.name} designs, builds and looks after websites for UK local businesses: trades, cafés, restaurants, salons, barbers, clinics, gyms and shops. One person, start to finish. A website is from ${gbp(build.price!)} one-off, then ${gbp(care.price!)} a month for hosting and care. The homepage draft arrives within 24 hours of a request, and the customer pays once they've approved it. The finished website takes longer than 24 hours.
+> ${site.brand} is the independent AI product engineering studio of ${site.name}, for businesses in the US, UK and Canada. It does three things: ${pillars.map((p) => `${p.title} (${p.what})`).join(", ")}. One person does the work from the first message to launch. All prices are in US dollars (USD).
+
+A website of up to 5 pages, with SEO, AEO and a Google Business Profile included, is from ${usd(quoted.website)}: half to start and half when it's completed. A draft of the homepage arrives within 24 hours of paying the first half. With the ${usd(quoted.rush)} rush, a first version of every page arrives within 24 hours of payment and a finished brief. Neither is a finished website, which takes longer.
+
+## The three services
+${pillars.map((p) => `- [${p.title}: ${p.what}](${site.url}${p.href}): ${p.problem} ${p.answer}`).join("\n")}
 
 ## How to buy
-- Request a website: ${site.url}/start (a few questions, about two minutes, no payment)
-- Book a call: ${contact.calUrl}
+- Start a project: ${site.url}/start (about two minutes)
+- Book a 15-minute call: ${contact.calUrl}
 - Email: ${site.email}
 - WhatsApp: +${contact.whatsapp}
 
 ## Pages
-- [Websites and pricing](${site.url}/): the website offer
-- [Services](${site.url}/services): every service with its price
-- [AI for your business](${site.url}/ai): AI receptionist, website chat, automation and training
-- [Work](${site.url}/work): recent websites, past work and press
+- [Home](${site.url}/): the three services on one example business
+- [Search](${site.url}/search): SEO and AEO explained, and what each search service covers
+- [AI automation](${site.url}/ai): eight jobs step by step, what needs a person's yes, and the price
+- [Services](${site.url}/services): all three, side by side
+- [Pricing](${site.url}/pricing): every price, how payment works and the monthly retainer
+- [Work](${site.url}/work): live websites and products, and earlier work
+- [Guides](${site.url}/guides)
 - [Privacy](${site.url}/privacy)
 
-## Services and prices
-${services.map((s) => `- ${s.title}: ${priceLabel(s)}. ${s.body}.`).join("\n")}
+## Work
+${caseStudies.map((c) => `- [${c.name}](${site.url}/work/${c.slug}): ${c.line}${c.own ? " MRCJK's own product." : ""} ${c.soon ? "Not live yet." : `Live at ${c.url}`}`).join("\n")}
 
-## Bundles
-${bundles.map((b) => `- ${b.name}: ${b.call ?? `${bundleFrom(b) ? "from " : ""}${gbp(b.once)} setup, then ${gbp(b.monthly)} a month`}. Includes ${b.includes.join(", ")}.`).join("\n")}
+## Guides
+${guides.map((g) => `- [${g.title}](${site.url}/guides/${g.slug}): ${g.short}`).join("\n")}
+
+## Services and prices
+${services.map((s) => `- ${s.title}: ${priceLabel(s)}. ${s.line}`).join("\n")}
+
+${scopeNote}
+
+## What's included
+- Website: ${websiteIncludes.join("; ")}
+- SEO and AEO: ${seoIncludes.join("; ")}
+- Google Business Profile: ${profileIncludes.join("; ")}
+- AI automation: ${automationIncludes.join("; ")}
+- Monthly retainer: ${retainerIncludes.join("; ")}
 
 ## Questions
-${faqs.map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
+${faqsIn("usd").map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

@@ -1,0 +1,17 @@
+/* One night at the office (components/receptionist.tsx): dark on the side of the calls, blue on the side of the morning. */
+.night-floor { background: linear-gradient(180deg, #050a18 0%, #0a1b45 50%, #1554d6 100%); }
+.desk { position: relative; display: grid; grid-template-areas: "head" "calls" "words" "day"; }
+.desk-head { grid-area: head; margin-bottom: 40px; }
+.desk-words { grid-area: words; position: relative; margin-block: 64px; padding: 20px; border-radius: 16px; background: #0a1838; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); }
+.desk-calls { grid-area: calls; position: relative; }
+.desk-day { grid-area: day; position: relative; }
+.desk-when { margin-bottom: 12px; font-size: 16px; line-height: 24px; color: rgb(255 255 255 / 0.85); }
+@media (max-width: 1023px) { .desk-day { display: flex; flex-direction: column-reverse; } .desk-day .desk-when { margin: 12px 0 0; } }
+@media (min-width: 1024px) {
+  .night-floor { background: linear-gradient(97deg, #050a18 8%, #0a1b45 48%, #1554d6 94%); }
+  .desk { grid-template: "head words" auto "calls day" auto / 5fr 7fr; gap: 300px 40px; }
+  .desk-head { margin: 0; }
+  .desk-words { margin: 0; padding: 4px 0 0; background: none; box-shadow: none; }
+  .desk-calls, .desk-day { display: flex; flex-direction: column-reverse; }
+  .desk-when { margin: 14px 0 0; }
+}

@@ -1,6 +1,7 @@
 // Counts visits and the steps to an enquiry in Vercel Web Analytics, which sets no cookies. Off until
 // NEXT_PUBLIC_ANALYTICS=on, and for anyone who says no on /privacy. Never pass anything a visitor typed.
-export type Step = "start_opened" | "enquiry_sent" | "enquiry_failed" | "call_opened" | "checkout_opened" | "order_paid";
+export type Step = "start_opened" | "email_given" | "enquiry_sent" | "enquiry_failed" | "call_opened" | "checkout_opened" | "order_paid" | "brief_sent"
+  | "demo_started" | "demo_finished" | "service_picked" | "price_changed" | "cta";
 
 type Page = { url: string };
 type Va = (kind: "event" | "beforeSend", what: { name: string; data?: object } | ((e: Page) => Page)) => void;

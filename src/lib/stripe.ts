@@ -1,22 +1,17 @@
 import { createHmac } from "node:crypto";
-import { basketLines, findBundle, findService } from "@/lib/basket";
 import { same } from "@/lib/secret";
+import { storeReady } from "@/lib/store";
 
 // Online payment needs three settings, so adding a key alone can't switch it on for visitors:
-// STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (so Chris is told about orders) and CHECKOUT_ENABLED=true.
-export const checkoutOn = () => !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && process.env.CHECKOUT_ENABLED === "true";
+// STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (so Chris is told about orders) and CHECKOUT_ENABLED=true. It
+// needs the store too: that remembers what's paid, so nobody pays twice, and how many places are left.
+export const checkoutOn = () => !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && process.env.CHECKOUT_ENABLED === "true" && storeReady();
 
-// Some services start with a request: the website is paid for after the draft is approved, and a
-// "from" price isn't final until the job is agreed. A basket holding one goes to the request form.
-export const startsWithRequest = (titles: string[], bundleId?: string | null) =>
-  [...titles, ...(findBundle(bundleId)?.includes ?? [])].some((t) => findService(t)?.request);
-
-export const payable = (titles: string[], bundleId?: string | null) => basketLines(titles, bundleId).length > 0 && !startsWithRequest(titles, bundleId);
-
-export async function stripe(path: string, form?: URLSearchParams) {
+// `once`: the same code twice gets the same answer, not a second charge.
+export async function stripe(path: string, form?: URLSearchParams, once?: string) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? "POST" : "GET",
-    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, ...(form && { "Content-Type": "application/x-www-form-urlencoded" }) },
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, ...(form && { "Content-Type": "application/x-www-form-urlencoded" }), ...(once && { "Idempotency-Key": once }) },
     body: form,
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),

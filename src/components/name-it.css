@@ -1,0 +1,16 @@
+/* Put your name on it (components/name-it.tsx): one name, and the places it goes to. */
+.name-it { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; margin-top: 32px; }
+.name-it > * { position: relative; }
+.name-top, .name-site { grid-column: 1 / -1; }
+.name-top { padding-bottom: 72px; }
+.name-place { overflow: clip; border-radius: 14px; background: rgb(var(--stone)); box-shadow: 0 0 0 1px rgb(var(--ink) / 0.16); transition: box-shadow 0.5s; }
+.name-it[data-lit] .name-place { box-shadow: 0 0 0 2px rgb(var(--blue)); transition-duration: 0.12s; }
+.name-site { aspect-ratio: 1200 / 750; }
+.name-phone { aspect-ratio: 390 / 800; grid-row: span 2; }
+.name-page { position: absolute; left: 0; top: 0; max-width: none; border: 0; transform-origin: 0 0; pointer-events: none; transition: opacity 0.3s; }
+@media (min-width: 1024px) {
+  .name-it { grid-template-columns: minmax(0, 768fr) minmax(0, 236fr) minmax(0, 244fr); gap: 16px; margin-top: 24px; }
+  .name-top { padding-bottom: 108px; }
+  .name-site { grid-column: auto; grid-row: span 2; }
+  .name-phone { aspect-ratio: auto; }
+}

@@ -1,12 +1,13 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
-// Tokens follow the ElevenLabs benchmark: near-white warm canvas, achromatic
-// palette, whisper-level layered shadows, pill buttons. Colours are CSS
+// Near-black canvas, white ink and greys, hairlines and pill buttons, and one blue for what's active or moving; light mode swaps them. Colours are CSS
 // variables (globals.css) so light and dark mode swap in one place.
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
-  darkMode: "class",
+  // Dark, but not on a light floor (components/floor.tsx) unless a dark panel stands on it.
+  darkMode: ["variant", ["&:is(.dark *):not(.paper *)", "&:is(.paper .dark *)"]],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
@@ -20,9 +21,10 @@ export default {
         canvas: token("canvas"),
         card: token("card"),
         danger: token("danger"),
+        blue: token("blue"),
       },
       fontFamily: {
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
@@ -33,9 +35,15 @@ export default {
         edge: "inset 0 0 0 0.5px rgb(var(--ink) / 0.075)",
       },
       letterSpacing: {
-        body: "0.01em",
+        body: "0",
       },
     },
   },
-  plugins: [],
+  // The opening's websites (components/opening.tsx): a computer on a screen that is wider than tall, a phone on one that is taller.
+  plugins: [
+    plugin(({ addVariant }) => {
+      addVariant("broad", "@media (min-aspect-ratio: 1/1)");
+      addVariant("tall", "@media not all and (min-aspect-ratio: 1/1)");
+    }),
+  ],
 } satisfies Config;

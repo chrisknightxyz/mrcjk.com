@@ -1,0 +1,81 @@
+/* Four answers become a website, and customers come out of it (components/build.tsx). `data-on` lists what has happened. */
+@font-face { font-family: "Ex Chango"; src: url(/build/chango.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Ex Gloock"; src: url(/e/fonts/flowers-0.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Ex Anybody"; src: url(/e/fonts/plumbing-0.woff2) format("woff2"); font-weight: 600 900; font-stretch: 75% 150%; font-display: swap; }
+
+.weave { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); position: relative; display: grid; gap: 64px; }
+.weave canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.weave-asks { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.weave-ask { position: relative; min-width: 0; padding: 8px 12px 10px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07); transition: box-shadow 0.3s; }
+.weave-ask:focus-within { box-shadow: 0 0 0 2px #0a0a0a; }
+.weave-ask label, .weave-ask dt { display: block; font-size: 13px; line-height: 18px; color: rgb(var(--muted)); }
+.weave-ask :is(input, dd) { display: block; width: 100%; height: 24px; font-size: 16px; line-height: 24px; white-space: nowrap; }
+.weave-ask input { background: none; outline: none; }
+.weave-ask input::placeholder { color: inherit; opacity: 1; }
+.weave-ask .says { clip-path: inset(0 100% 0 0); transition: clip-path 0s; }
+
+.weave-page {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1 / 0.94;
+  overflow: clip;
+  border-radius: 14px;
+  color: #0a0a0a;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+  transition: box-shadow 0.9s var(--ease), color 0.5s;
+}
+.weave-page > * { position: absolute; }
+/* The sheet it's drawn on. */
+.weave-grid { inset: 0; background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px calc(100% / 12)), repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px calc(100% / 11)); }
+.weave-wash { inset: 0; background: var(--bg); clip-path: inset(0 0 100% 0); }
+.weave-photo { inset: 47% 0 0; clip-path: inset(0 0 100% 0); }
+.weave-photo img { object-fit: cover; scale: 1.15; }
+.weave-nav { inset: 0 0 auto; height: 12cqw; padding-inline: 4.6cqw; display: flex; align-items: center; justify-content: space-between; gap: 4cqw; }
+.weave-name { font: var(--name); font-size: max(15px, 3.7cqw); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: clip; min-width: 0; }
+.weave-links { display: flex; gap: 3.4cqw; font-size: max(11.5px, 2.5cqw); font-weight: 500; flex: none; }
+.weave-big { left: 4.6cqw; top: 14cqw; width: 91cqw; font: var(--big); font-size: calc(var(--size) * 1cqw); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; font-stretch: var(--stretch, 100%); text-transform: var(--case, none); }
+.weave-go { right: 4.6cqw; bottom: 4.6cqw; height: max(44px, 9.4cqw); padding-inline: max(18px, 4cqw); display: flex; align-items: center; border-radius: 999px; font-size: max(15px, 3cqw); font-weight: 600; color: var(--go-ink); background: var(--go); }
+.weave-go i { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #fff; opacity: 0; }
+.weave-page :is(.weave-name, .weave-links, .weave-big) { opacity: 0; clip-path: inset(-5% 100% -12% 0); }
+.weave-go { opacity: 0; scale: 0.8; }
+
+.weave-outs { display: grid; }
+.weave-out { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07); font-size: 16px; line-height: 24px; opacity: 0; translate: 0 10px; }
+.weave-out span { color: rgb(var(--muted)); font-size: 14px; }
+
+/* What has happened so far. */
+[data-on~="a0"] .a0, [data-on~="a1"] .a1, [data-on~="a2"] .a2, [data-on~="a3"] .a3 { clip-path: inset(0); transition: clip-path 0.5s steps(14); }
+[data-on~="p0"] .p0, [data-on~="p1"] .p1, [data-on~="p2"] .p2 { opacity: 1; clip-path: inset(-5% 0 -12% 0); transition: clip-path 0.7s var(--ease), opacity 0.2s; }
+[data-on~="p3"] .weave-go { opacity: 1; scale: 1; transition: scale 0.5s var(--ease), opacity 0.2s; }
+[data-on~="color"] .weave-page { color: var(--fg); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 40px 80px -30px rgb(0 0 0 / 0.35); }
+[data-on~="color"] .weave-wash { clip-path: inset(0); transition: clip-path 0.55s var(--ease); }
+[data-on~="color"] .weave-photo { clip-path: inset(0); transition: clip-path 1s var(--ease) 0.15s; }
+[data-on~="color"] .weave-photo img { scale: 1; transition: scale 2.4s var(--ease) 0.15s; }
+[data-on~="o0"] .o0, [data-on~="o1"] .o1, [data-on~="o2"] .o2 { opacity: 1; translate: none; transition: opacity 0.3s, translate 0.5s var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-on~="tap"] .weave-go { animation: weave-press 0.5s var(--ease); }
+  [data-on~="tap"] .weave-go i { animation: weave-ring 0.9s ease-out; }
+}
+@keyframes weave-press { 35% { scale: 0.92; } }
+@keyframes weave-ring { from { opacity: 0.9; } to { opacity: 0; inset: -16px; } }
+
+@media (min-width: 640px) and (max-width: 1099px) { .weave { max-width: 620px; margin-inline: auto; } }
+@media (max-width: 359px) {
+  .weave-ask { padding-inline: 8px; }
+  .weave-ask dd { font-size: 14px; letter-spacing: -0.03em; }
+  .weave-ask input { letter-spacing: -0.045em; }
+  .weave-name { font-size: 13px; }
+  .weave-links { gap: 7px; font-size: 11px; }
+}
+@media (min-width: 1100px) {
+  .weave { grid-template-columns: minmax(0, 236px) minmax(0, 1fr) minmax(0, 200px); gap: clamp(88px, 9.7vw, 140px); }
+  .weave-asks { grid-template-columns: 1fr; gap: 0; align-content: space-between; padding-block: 8px 24px; }
+  .weave-ask { padding: 0 14px 14px 0; border-radius: 0; background: none; box-shadow: 0 1px 0 rgb(0 0 0 / 0.14); }
+  .weave-ask:focus-within { box-shadow: 0 2px 0 #0a0a0a; }
+  .weave-ask label, .weave-ask dt { font-size: 14px; line-height: 20px; }
+  .weave-ask :is(input, dd) { margin-top: 2px; height: 28px; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; }
+  .weave-outs { gap: 64px; align-content: center; }
+  .weave-out { grid-area: auto; display: block; padding: 0 0 0 16px; background: none; box-shadow: none; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; translate: -10px 0; }
+  .weave-out span { display: block; font-size: 16px; letter-spacing: 0; }
+}

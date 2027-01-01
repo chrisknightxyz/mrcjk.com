@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Browser tests against a built site (run `npm run build` first), with every outside service faked.
 const PORT = Number(process.env.PORT ?? 3010);
 const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3011);
+// The same site with online payment switched on, for the payment tests.
+export const PAID = `http://localhost:${PORT + 2}`;
 const env = {
   MOCK_PORT: String(MOCK_PORT),
   NODE_OPTIONS: "--require ./tests/redirect-services.cjs",
@@ -29,5 +31,6 @@ export default defineConfig({
   webServer: [
     { command: "node tests/mock-server.mjs", url: `http://127.0.0.1:${MOCK_PORT}/state`, env: { MOCK_PORT: String(MOCK_PORT) } },
     { command: `npx next start -p ${PORT}`, url: `http://localhost:${PORT}/robots.txt`, env },
+    { command: `npx next start -p ${PORT + 2}`, url: `${PAID}/robots.txt`, env: { ...env, CHECKOUT_ENABLED: "true" } },
   ],
 });

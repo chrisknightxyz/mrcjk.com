@@ -1,0 +1,122 @@
+/* Floors (components/floor.tsx): sections with their own background, each sliding up over the one before. */
+.floor {
+  --lip: 28px;
+  position: relative;
+  overflow: clip;
+  border-radius: var(--lip) var(--lip) 0 0;
+  margin-top: calc(var(--lip) * -1);
+}
+/* The first one meets the top bar, so it has no corners and no step up. */
+main > .floor:first-child { margin-top: 0; border-radius: 0; }
+.floor-pad { padding-block: 72px calc(72px + var(--lip)); }
+@media (min-width: 640px) { .floor-pad { padding-block: 96px calc(96px + var(--lip)); } }
+@media (min-width: 1024px) {
+  .floor { --lip: 44px; }
+  .floor-pad { padding-block: 112px calc(112px + var(--lip)); }
+}
+
+/* Tied to the scroll, so it moves only as fast as the visitor does, forward and back. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* A thing in a picture that turns a little as the page moves. */
+    .spin-by {
+      animation: spin-by linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    /* Coming in, a picture settles from a little closer. */
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    .grow-in {
+      animation: grow-in cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+  }
+}
+@keyframes settle { from { transform: scale(1.14); } }
+@keyframes spin-by { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+@keyframes grow-in { from { transform: translateY(56px) scale(0.86); } }
+
+/* Cards side by side on a computer; on a phone or tablet, one row to swipe with the next one showing. */
+.swipe { display: grid; gap: 40px 20px; }
+@media (max-width: 1023px) {
+  .swipe {
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 14px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .swipe > * { scroll-snap-align: start; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .swipe { grid-auto-columns: 46%; } }
+
+/* A story told one full screen at a time (components/story.tsx). Each scene holds while the next slides over it. */
+.scene {
+  position: relative;
+  overflow: clip;
+  min-height: 100vh;
+  min-height: 100svh;
+  border-radius: 28px 28px 0 0;
+}
+.story { position: relative; margin-top: -28px; }
+.scene-in { display: grid; gap: 24px; padding-block: 88px 44px; align-content: center; min-height: inherit; }
+.scene-art { width: min(100%, 46vh); width: min(100%, 46svh); margin-inline: auto; }
+@media (min-width: 1024px) {
+  .scene { border-radius: 44px 44px 0 0; }
+  .story { margin-top: -44px; }
+  .scene-in { grid-template-columns: 1fr 1fr; align-items: center; gap: 80px; padding-block: 96px 72px; }
+  .scene-art { width: min(100%, 70vh); width: min(100%, 70svh); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+  .scene { position: sticky; top: 0; }
+  /* A moment to look before the next one comes. */
+  .scene + .scene { margin-top: 28vh; }
+  .story::after { content: ""; display: block; height: 28vh; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The words come up a little behind their scene, and the picture a little further behind. */
+    .scene { view-timeline: --scene block; }
+    .scene-words, .scene-art { animation: follow linear both; animation-timeline: --scene; animation-range: entry 0% entry 100%; }
+    .scene-words { --by: 9vh; }
+    .scene-art { --by: 20vh; }
+  }
+}
+@keyframes follow { from { transform: translateY(var(--by)); } }
+
+/* Parts of an example arriving one after another (--n). */
+.come { animation: come 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n) * 110ms + 250ms) backwards; }
+@keyframes come { from { opacity: 0; translate: 0 24px; } }
+@media (prefers-reduced-motion: reduce) { .come { animation: none; } }
+
+/* The space from a section's headline to what it's about: the same everywhere. */
+.after-head { margin-top: 40px; }
+@media (min-width: 1024px) { .after-head { margin-top: 56px; } }
+
+/* Eight line drawings (components/included.tsx): one sheet ruled into cells, brighter where the lines cross. */
+.included > li { position: relative; padding: 24px; border: 1px solid rgb(var(--ink) / 0.14); }
+.included > li::before {
+  --b: rgb(var(--ink) / 0.6);
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  background: linear-gradient(var(--b) 0 0) 0 0 / 11px 1px, linear-gradient(var(--b) 0 0) 0 0 / 1px 11px, linear-gradient(var(--b) 0 0) 100% 0 / 11px 1px, linear-gradient(var(--b) 0 0) 100% 0 / 1px 11px,
+    linear-gradient(var(--b) 0 0) 0 100% / 11px 1px, linear-gradient(var(--b) 0 0) 0 100% / 1px 11px, linear-gradient(var(--b) 0 0) 100% 100% / 11px 1px, linear-gradient(var(--b) 0 0) 100% 100% / 1px 11px;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1024px) {
+  .included.swipe { grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .included > li { margin: 0 -1px -1px 0; padding: 28px; }
+}
+.iso .face { fill: rgb(var(--canvas)); }
+.iso .solid { fill: rgb(var(--blue)); stroke: rgb(var(--blue)); }
+.iso .cut { stroke: rgb(var(--canvas)); }
+.iso .lift { transition: translate 0.46s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .included > li:hover .lift { translate: 0 -9px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .iso :is(.solid) { fill-opacity: 0; }
+  .js [data-shown] .iso .solid { fill-opacity: 1; transition: fill-opacity 0.4s calc(var(--delay, 0ms) + 700ms); }
+}
