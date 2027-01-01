@@ -434,6 +434,20 @@ test("the receptionist answers, fills the diary and sends a text", async ({ page
   await expect(ai.locator("[aria-live]")).toContainText("Your visit is now Thursday at 2:00 PM.");
 });
 
+test("the night's lines stay clear of the words at the smallest computer size", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" })).newPage();
+  await page.goto("/");
+  const painted = await page.locator("#ai canvas").evaluate((el) => {
+    const cv = el as HTMLCanvasElement;
+    const o = cv.getBoundingClientRect();
+    const w = document.querySelector("#ai [data-words]")!.getBoundingClientRect();
+    const k = cv.width / o.width;
+    const at = (x: number, y: number, width: number, height: number) => cv.getContext("2d")!.getImageData(x * k, y * k, width * k, height * k).data.some((v, i) => i % 4 === 3 && v > 0);
+    return { words: at(w.left - o.left, w.top - o.top, w.width, w.height), all: at(0, 0, o.width, o.height) };
+  });
+  expect(painted).toEqual({ words: false, all: true });
+});
+
 test("the diner's morning is told one full screen at a time, and nothing in it is out of reach", async ({ browser }) => {
   for (const [width, height, reducedMotion] of [[1280, 720, "no-preference"], [390, 664, "no-preference"], [320, 568, "no-preference"], [390, 664, "reduce"]] as const) {
     const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion })).newPage();

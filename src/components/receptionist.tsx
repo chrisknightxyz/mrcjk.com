@@ -39,9 +39,9 @@ export function AiBand() {
   const time = useStrands(
     box,
     canvas,
-    (rect, width) => {
+    (rect) => {
       const lines: Line[] = [];
-      const wide = width >= 1000;
+      const wide = matchMedia("(min-width: 1024px)").matches; // the same line as in receptionist.css
       calls.forEach((c, i) => {
         const from = rect(`[data-call="${i}"]`);
         const to = rect(slot(c.book));
@@ -126,7 +126,7 @@ export function AiBand() {
 
           <div className="desk-calls">
             <p className="desk-when">Wednesday night, closed</p>
-            <div role="group" aria-label="Calls after closing" className="grid grid-cols-3 gap-2 lg:gap-3">
+            <div role="group" aria-label="Calls after closing" className="grid grid-cols-3 gap-2 lg:flex-1 lg:gap-3">
               {calls.map((c, i) => (
                 <button
                   key={c.ask}
@@ -145,7 +145,7 @@ export function AiBand() {
 
           <div className="desk-day">
             <p className="desk-when">Thursday, open at 8</p>
-            <ul className="grid gap-1.5 lg:grid-cols-6 lg:gap-2">
+            <ul className="grid gap-1.5 lg:flex-1 lg:grid-cols-6 lg:gap-2">
               {day.map(([time, was]) => {
                 const mine = booked && time === t.book;
                 const who = mine ? t.who : booked && time === t.free ? "" : was;
