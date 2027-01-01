@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Marks } from "@/components/logos";
 import type { LogoId } from "@/content/site";
+import { watch } from "@/lib/strands";
 
 // The site's own moving picture: what customers ask on the left, the thing that answers in the
 // middle, and what the business gets on the right. Thin lines draw from one to the next, and small
@@ -12,11 +13,15 @@ export type FlowSet = { name: string; asks: [string, string][]; outs: [string, s
 const SECONDS = 9;
 const ys = (n: number, from: number, step: number) => Array.from({ length: n }, (_, i) => from + i * step);
 
-export function Lines({ paths, delay }: { paths: string[]; delay: number }) {
+// A bundle: one end spread over a few lines, the other together, so many questions become one answer.
+const spread = (n: number, by: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * by);
+
+// `every`: only each nth line carries a pulse.
+export function Lines({ paths, delay, every = 1 }: { paths: string[]; delay: number; every?: number }) {
   return paths.map((d, i) => (
-    <g key={d} fill="none" stroke="currentColor">
-      <path d={d} pathLength={1} className="flow-line" strokeWidth={1} opacity={0.4} style={{ animationDelay: `${delay + i * 90}ms` }} />
-      <path d={d} pathLength={1} className="flow-pulse" strokeWidth={2} strokeLinecap="round" style={{ animationDelay: `${delay + 900 + ((i * 1370) % 3100)}ms` }} />
+    <g key={d} fill="none" stroke="currentColor" className="text-blue">
+      <path d={d} pathLength={1} className="flow-line" strokeWidth={1} opacity={0.6} style={{ animationDelay: `${delay + (i * 90) / every}ms` }} />
+      {i % every === 0 && <path d={d} pathLength={1} className="flow-pulse" strokeWidth={2} strokeLinecap="round" style={{ animationDelay: `${delay + 900 + ((i * 1370) % 3100)}ms` }} />}
     </g>
   ));
 }
@@ -61,15 +66,18 @@ export function Flow({ sets, label, settled, first = 0 }: { sets: FlowSet[]; lab
   const [active, setActive] = useState(first);
   const [playing, setPlaying] = useState(false);
   const many = sets.length > 1;
+  const box = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
 
   useEffect(() => {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true);
+    return watch(box.current!, setSeen);
   }, []);
   useEffect(() => {
-    if (!playing || !many) return;
+    if (!playing || !many || !seen) return;
     const t = setTimeout(() => setActive((a) => (a + 1) % sets.length), SECONDS * 1000);
     return () => clearTimeout(t);
-  }, [playing, active, many, sets.length]);
+  }, [playing, active, many, seen, sets.length]);
 
   const s = sets[active];
   const left = ys(s.asks.length, 60, 104);
@@ -103,13 +111,14 @@ export function Flow({ sets, label, settled, first = 0 }: { sets: FlowSet[]; lab
         </span>
       </div>
 
-      <div role="img" aria-label={`Example: ${label}`} className="overflow-x-clip">
-        <div key={active} aria-hidden="true">
+      <div ref={box} role="img" aria-label={`Example: ${label}`} className="overflow-x-clip">
+        {/* It plays from the start each time it comes into view. */}
+        <div key={`${active}${seen}`} aria-hidden="true">
           {/* Drawn at one size and scaled as a whole to fit, so nothing leaves the page's sides. */}
           <div className="stage relative hidden h-[560px] w-[1280px] sm:block" style={{ "--w": 1280 } as React.CSSProperties}>
             <svg viewBox="0 0 1280 560" className="absolute inset-0 h-full w-full">
-              <Lines delay={300} paths={left.map((y) => `M236 ${y + 28}C300 ${y + 28} 290 280 360 280`)} />
-              <Lines delay={700} paths={right.map((y) => `M920 280C990 280 980 ${y + 28} 1044 ${y + 28}`)} />
+              <Lines delay={300} every={3} paths={left.flatMap((y, i) => spread(9, 1).map((s) => `M236 ${y + 30 + s * 3}C310 ${y + 30 + s * 3} 290 ${110 + i * 113 + s * 11} 360 ${110 + i * 113 + s * 11}`))} />
+              <Lines delay={1500} every={3} paths={right.flatMap((y, i) => spread(11, 1).map((s) => `M920 ${130 + i * 150 + s * 13}C990 ${130 + i * 150 + s * 13} 970 ${y + 30 + s * 2.4} 1044 ${y + 30 + s * 2.4}`))} />
             </svg>
             {s.asks.map(([q, where], i) => (
               <Card key={q} top={q} bottom={where} delay={i * 90} className="left-0 w-[236px]" style={{ top: left[i] }} />
@@ -118,14 +127,14 @@ export function Flow({ sets, label, settled, first = 0 }: { sets: FlowSet[]; lab
               <Screen>{s.screen}</Screen>
             </div>
             {s.outs.map(([what, note], i) => (
-              <Card key={what} top={what} bottom={note} delay={1000 + i * 120} className="right-0 w-[236px]" style={{ top: right[i] }} />
+              <Card key={what} top={what} bottom={note} delay={2200 + i * 160} className="right-0 w-[236px]" style={{ top: right[i] }} />
             ))}
           </div>
 
           <div className="stage relative h-[596px] w-[350px] sm:hidden" style={{ "--w": 350 } as React.CSSProperties}>
             <svg viewBox="0 0 350 596" className="absolute inset-0 h-full w-full">
-              <Lines delay={300} paths={["M83 66C83 100 175 82 175 116", "M267 66C267 100 175 82 175 116"]} />
-              <Lines delay={700} paths={["M175 440C175 480 83 460 83 496", "M175 440C175 480 267 460 267 496"]} />
+              <Lines delay={300} every={3} paths={[83, 267].flatMap((x) => spread(9, 1).map((s) => `M${x + s * 7} 66C${x + s * 7} 96 ${x + s * 17} 86 ${x + s * 17} 116`))} />
+              <Lines delay={1500} every={3} paths={[83, 267].flatMap((x) => spread(9, 1).map((s) => `M${x + s * 17} 441C${x + s * 17} 474 ${x + s * 7} 464 ${x + s * 7} 496`))} />
             </svg>
             {narrow.map(([q, where], i) => (
               <Card key={q} top={q} bottom={where} delay={i * 90} className="top-0 w-[167px]" style={{ left: i * 183 }} />
@@ -136,7 +145,7 @@ export function Flow({ sets, label, settled, first = 0 }: { sets: FlowSet[]; lab
               </div>
             </div>
             {s.outs.slice(0, 2).map(([what, note], i) => (
-              <Card key={what} top={what} bottom={note} delay={1000 + i * 120} className="top-[496px] w-[167px]" style={{ left: i * 183 }} />
+              <Card key={what} top={what} bottom={note} delay={2200 + i * 160} className="top-[496px] w-[167px]" style={{ left: i * 183 }} />
             ))}
           </div>
         </div>

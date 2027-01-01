@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 
-// Near-black canvas, white ink and greys, hairlines and pill buttons; light mode swaps them. Colours are CSS
+// Near-black canvas, white ink and greys, hairlines and pill buttons, and one blue for what's active or moving; light mode swaps them. Colours are CSS
 // variables (globals.css) so light and dark mode swap in one place.
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -21,6 +21,7 @@ export default {
         canvas: token("canvas"),
         card: token("card"),
         danger: token("danger"),
+        blue: token("blue"),
       },
       fontFamily: {
         display: ["var(--font-sans)", "system-ui", "sans-serif"],

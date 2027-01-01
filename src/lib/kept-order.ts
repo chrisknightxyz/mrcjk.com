@@ -11,6 +11,7 @@ export type Order = {
   name: string;
   business: string;
   picks: ServiceId[];
+  talk?: boolean; // They want AI automation too. It's agreed on a call, so it's told to Chris and never charged here.
   hosting: boolean | null; // Host it for me, I'll host it, or not chosen yet.
 };
 

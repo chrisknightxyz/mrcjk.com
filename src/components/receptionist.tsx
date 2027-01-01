@@ -1,101 +1,178 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Tick } from "@/components/ui";
+import { Pause } from "@/components/flow";
+import { Floor } from "@/components/floor";
+import { HEAD, TextLink, Tick, WRAP } from "@/components/ui";
+import { bezier, useStrands, watch, type Line } from "@/lib/strands";
+import { isStill } from "./site-screen";
+import "./receptionist.css";
 
-// Ask the receptionist: tap a question, the answer types itself, the diary changes and a text goes out.
-// It's a script for one made-up dental office, labelled Example, in the office's own colors. Nothing is sent anywhere.
-type Diary = Record<string, string>;
-const day: Diary = { "8:00 AM": "", "9:15 AM": "Maya, cleaning", "10:30 AM": "", "11:45 AM": "Sam, filling", "2:00 PM": "", "3:30 PM": "Ana, checkup" };
-const talks: { ask: string; when: string; answer: string; book: string; who: string; free?: string; near: string[]; text: string }[] = [
+// One night at a dental office, as one picture: three calls come in after closing, each is answered, and a bundle of lines
+// carries it over the night into tomorrow's diary. Press a call to hear about that one. It's a script for one made-up
+// office, labelled Example. Nothing is sent anywhere.
+const day: [string, string][] = [["8:00 AM", ""], ["9:15 AM", "Maya, cleaning"], ["10:30 AM", ""], ["11:45 AM", "Sam, filling"], ["2:00 PM", ""], ["3:30 PM", "Ana, checkup"]];
+const calls: { ask: string; when: string; answer: string; book: string; who: string; free?: string; near: string[]; text: string }[] = [
   { ask: "Can I come in tomorrow?", when: "7:42 PM", answer: "Yes. Dr. Lee has 10:30 tomorrow morning. I've booked it for you.", book: "10:30 AM", who: "New patient, checkup", near: ["9:15 AM", "11:45 AM"], text: "You're booked for Thursday at 10:30\u00a0AM." },
-  { ask: "My filling came out. Help?", when: "11:08 PM", answer: "We open at 8:00, and the first visit is yours. See you in the morning.", book: "8:00 AM", who: "New patient, filling", near: ["9:15 AM", "10:30 AM"], text: "We'll see you Thursday at 8:00\u00a0AM." },
   { ask: "Can I move my 9:15?", when: "9:20 PM", answer: "Of course, Maya. I've moved you to 2:00 on Thursday.", book: "2:00 PM", who: "Maya, cleaning", free: "9:15 AM", near: ["9:15 AM", "3:30 PM"], text: "Your visit is now Thursday at 2:00\u00a0PM." },
+  { ask: "My filling came out. Help?", when: "11:08 PM", answer: "We open at 8:00, and the first visit is yours. See you in the morning.", book: "8:00 AM", who: "New patient, filling", near: ["9:15 AM", "10:30 AM"], text: "We'll see you Thursday at 8:00\u00a0AM." },
 ];
 const LETTER = 26; // ms
+const REST = 110; // letters' worth of time a finished call stays before the next one rings
+const GAP = 300; // the sky between the words and the calls on a computer (row-gap in receptionist.css)
+const slot = (time: string) => `[data-slot="${time}"]`;
 
-export function Receptionist() {
+export function AiBand() {
   const box = useRef<HTMLDivElement>(null);
-  const asked = useRef(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(0);
+  const [chosen, setChosen] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [seen, setSeen] = useState(false);
   const [at, setAt] = useState(Infinity); // letters typed so far, then the diary, then the text
-  const t = talks[active];
+  const t = calls[active];
   const typed = t.answer.slice(0, Math.max(0, at)); // it starts below zero: the pause before the first letter
-  const booked = at > t.answer.length + 12;
+  const booked = at > t.answer.length + 22;
   const texted = at > t.answer.length + 40;
   const over = at > t.answer.length + 60;
 
+  const time = useStrands(
+    box,
+    canvas,
+    (rect, width) => {
+      const lines: Line[] = [];
+      const wide = width >= 1000;
+      calls.forEach((c, i) => {
+        const from = rect(`[data-call="${i}"]`);
+        const to = rect(slot(c.book));
+        if (!from || !to || (!wide && i !== active)) return;
+        const mine = i === active;
+        const n = mine ? 16 : 2;
+        for (let j = 0; j < n; j++) {
+          const u = j / (n - 1);
+          const spot = { seed: (i * 5 + j * 2.3) % 4, quiet: !mine };
+          if (wide) {
+            // Over the night, from the call to its place in the diary. Each line of a bundle flies a little higher.
+            const x0 = from.l + 22 + (from.r - from.l - 44) * u;
+            const x1 = to.r - 12 - (to.r - to.l - 24) * u;
+            const top = from.t - Math.min(GAP - 24, 70 + (x1 - x0) * 0.3) / 0.75;
+            lines.push({ ...bezier([x0, from.t], [x0 + (x1 - x0) * 0.04, top], [x1 - (x1 - x0) * 0.04, top], [x1, to.t]), start: j * 0.02 + 0.5, ...spot });
+          } else {
+            const words = rect("[data-words]")!;
+            const x0 = from.l + 12 + (from.r - from.l - 24) * u;
+            const x1 = words.l + 14 + (words.r - words.l - 28) * u;
+            lines.push({ ...bezier([x0, from.b], [x0, (from.b + words.t) / 2], [x1, (from.b + words.t) / 2], [x1, words.t]), start: j * 0.02, ...spot });
+            const down = (words.b + to.t) / 2;
+            lines.push({ ...bezier([x1, words.b], [x1, down], [to.l + 20 + (to.r - to.l - 40) * u, down], [to.l + 20 + (to.r - to.l - 40) * u, to.t]), start: 1.1 + j * 0.02, ...spot });
+          }
+        }
+      });
+      return lines;
+    },
+    { color: "#a9cdff", playing, seen },
+    [active],
+  );
+
   const play = (i: number) => {
-    asked.current = true;
     setActive(i);
-    setAt(matchMedia("(prefers-reduced-motion: reduce)").matches ? Infinity : -5);
+    setAt(isStill() ? Infinity : -12);
+    time.current = isStill() ? 99 : 0;
   };
   useEffect(() => {
-    if (over) return;
+    if (!isStill()) setPlaying(true);
+    return watch(box.current!, setSeen, 0.4);
+  }, []);
+  // It starts the first time it's on screen.
+  const begun = useRef(false);
+  useEffect(() => {
+    if (!seen || !playing || begun.current) return;
+    begun.current = true;
+    play(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
+  }, [seen, playing]);
+  const waiting = at === Infinity || (over && chosen);
+  useEffect(() => {
+    if (!playing || !seen || waiting) return;
     const timer = setInterval(() => setAt((n) => n + 1), LETTER);
     return () => clearInterval(timer);
-  }, [over, active]);
+  }, [playing, seen, waiting, active]);
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (io.disconnect(), asked.current || play(0)), { threshold: 0.6 });
-    io.observe(box.current!);
-    return () => io.disconnect();
-  }, []);
+    if (at !== Infinity && at > t.answer.length + 60 + REST && !chosen && !box.current!.contains(document.activeElement)) play((active + 1) % calls.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
 
   return (
-    <div ref={box} data-main className="grid text-white md:grid-cols-2 lg:gap-4">
-      <div className="flex flex-col bg-[#063b39] px-5 py-6 md:p-8 lg:rounded-2xl">
-        <div role="group" aria-label="Ask the receptionist" className="grid gap-2">
-          {talks.map((x, i) => (
-            <button
-              key={x.ask}
-              aria-pressed={i === active}
-              onClick={() => play(i)}
-              className={`h-11 rounded-full px-4 text-left text-[16px] ring-1 ring-inset transition focus-visible:outline-white ${i === active ? "bg-white text-[#063b39] ring-white" : "text-white ring-white/30 hover:ring-white"}`}
-            >
-              {x.ask}
-            </button>
-          ))}
+    <Floor id="ai" tone="set" className="night-floor">
+      <div className={WRAP}>
+        <div ref={box} data-main className="desk">
+          <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+          <h2 className={`desk-head ${HEAD}`}>
+            It answers <span className="block">when you can&apos;t</span>
+          </h2>
+          <div data-words className="desk-words">
+            <p className="text-[16px] leading-6 text-white/85">{t.ask}</p>
+            {/* The whole answer holds its place, so nothing moves while it types. */}
+            <p className="mt-2 text-balance text-[24px] leading-8 tracking-[-0.01em] lg:min-h-[88px] lg:text-[36px] lg:leading-[44px]">
+              {typed}
+              <span aria-hidden="true" className="opacity-0">
+                {t.answer.slice(typed.length)}
+              </span>
+            </p>
+            <p className={`mt-4 flex items-start gap-2.5 text-[16px] leading-6 ${texted ? "transition duration-300" : "translate-y-2 opacity-0"}`}>
+              <Tick />
+              <span>Text sent. {t.text}</span>
+            </p>
+          </div>
+
+          <div className="desk-calls">
+            <p className="desk-when">Wednesday night, closed</p>
+            <div role="group" aria-label="Calls after closing" className="grid grid-cols-3 gap-2 lg:gap-3">
+              {calls.map((c, i) => (
+                <button
+                  key={c.ask}
+                  type="button"
+                  data-call={i}
+                  aria-pressed={i === active}
+                  onClick={() => ((begun.current = true), setChosen(true), setPlaying(!isStill()), play(i))}
+                  className={`relative min-h-11 rounded-xl px-3 py-2.5 text-left transition duration-150 focus-visible:outline-white max-lg:text-center lg:min-h-[108px] lg:p-4 ${i === active ? "bg-white text-[#06122e]" : "bg-[#101d3f] text-white ring-1 ring-inset ring-white/25 hover:ring-white"}`}
+                >
+                  <span className="block text-[16px] leading-6 tabular-nums">{c.when}</span>
+                  <span className={`mt-1 block text-[16px] leading-[22px] max-lg:sr-only ${i === active ? "" : "text-white/80"}`}>{c.ask}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="desk-day">
+            <p className="desk-when">Thursday, open at 8</p>
+            <ul className="grid gap-1.5 lg:grid-cols-6 lg:gap-2">
+              {day.map(([time, was]) => {
+                const mine = booked && time === t.book;
+                const who = mine ? t.who : booked && time === t.free ? "" : was;
+                // A phone shows three rows: the one that's booked and the ones around it.
+                return (
+                  <li key={time} data-slot={time} className={`flex min-h-11 items-center gap-4 rounded-xl px-3 text-[14px] leading-5 lg:min-h-[108px] lg:flex-col lg:items-start lg:justify-between lg:gap-1 lg:py-3.5 ${booked ? "transition duration-300" : ""} ${mine ? "bg-white text-[#06122e]" : who ? "bg-[#0a2258] text-white ring-1 ring-inset ring-white/20" : "text-white ring-1 ring-inset ring-white/60 max-lg:bg-[#1040a6]"} ${time === t.book || t.near.includes(time) ? "" : "max-lg:hidden"}`}>
+                    <span className="w-[72px] shrink-0 whitespace-nowrap text-[14px] tabular-nums lg:w-auto">{time}</span>
+                    <span>{who || "Open"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
-        <div className="mt-5 grid flex-1 content-start md:mt-8 gap-3">
-          <p className="text-[13px] text-white/80">Wednesday, {t.when}</p>
-          {/* On a phone the question is already lit just above. */}
-          <p className="w-fit max-w-[85%] justify-self-end rounded-2xl rounded-br-md bg-white/15 max-md:hidden px-4 py-2.5 text-[16px] leading-6 lg:text-[20px] lg:leading-7">{t.ask}</p>
-          {/* The whole answer holds its place, so nothing moves while it types. */}
-          <p className="relative w-fit max-w-[92%] rounded-2xl rounded-bl-md bg-[#ff7a59] px-4 py-2.5 text-[16px] leading-6 text-[#2b0b02] lg:text-[20px] lg:leading-7">
-            {typed}
-            <span aria-hidden="true" className="opacity-0">
-              {t.answer.slice(typed.length)}
+        <p className="mt-6 flex items-center justify-between gap-4 lg:mt-10 [&_a]:text-white [&_button]:text-white">
+          <TextLink href="/ai">See AI services</TextLink>
+          <span className="flex items-center gap-1 text-[13px]">
+            Example
+            <span className="motion-reduce:hidden">
+              <Pause playing={playing} onChange={setPlaying} what="the calls" />
             </span>
-          </p>
-        </div>
-      </div>
-      <div className="bg-[#e6f7f4] px-5 pb-12 pt-5 text-[#063b39] md:p-8 lg:rounded-2xl">
-        <p className="flex justify-between text-[17px] leading-6">
-          Thursday
-          <span className="text-[13px]">Example</span>
-        </p>
-        <ul className="mt-3 lg:mt-4">
-          {Object.entries(day).map(([time, was]) => {
-            const mine = booked && time === t.book;
-            const who = mine ? t.who : booked && time === t.free ? "" : was;
-            // A phone shows three rows: the one that's booked and the ones around it.
-            return (
-              <li key={time} className={`flex h-11 items-center gap-4 border-t border-[#063b39]/15 text-[14px] leading-5 lg:h-12 xl:text-[16px] ${time === t.book || t.near.includes(time) ? "" : "max-md:hidden"}`}>
-                <span className="w-[72px] shrink-0 whitespace-nowrap">{time}</span>
-                <span className={`flex h-8 flex-1 items-center rounded-lg px-3 ${booked ? "transition duration-300" : ""} ${mine ? "bg-[#ff7a59] text-[#2b0b02]" : who ? "bg-[#063b39]/10" : ""}`}>{who || "Open"}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className={`mt-4 flex gap-2.5 rounded-2xl bg-white px-4 py-3 text-[14px] leading-5 lg:mt-6 ${texted ? "transition duration-300" : "translate-y-2 opacity-0"}`}>
-          <Tick />
-          <span>
-            Text sent.{" "}
-            {t.text}
           </span>
         </p>
+        <p aria-live="polite" className="sr-only">
+          {chosen && over ? `${t.answer} ${t.text}` : ""}
+        </p>
       </div>
-      <p aria-live="polite" className="sr-only">{over ? `${t.answer} ${t.text}` : ""}</p>
-    </div>
+    </Floor>
   );
 }

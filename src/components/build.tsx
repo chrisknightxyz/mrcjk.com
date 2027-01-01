@@ -7,6 +7,7 @@ import { Pause } from "@/components/flow";
 import { HEAD, WRAP } from "@/components/ui";
 import { pillars, quoted, scopeNote, services } from "@/content/site";
 import { price } from "@/lib/currency";
+import { part } from "@/lib/strands";
 import { setTypedName, tidy, useTypedName } from "@/lib/typed-name";
 import { isStill } from "./site-screen";
 import "./build.css";
@@ -14,21 +15,21 @@ import "./build.css";
 // Build, explained by showing it. The four answers every customer gives (the brief on /brief) run along lines and become
 // the parts of a website. It fills with color, someone taps its button, and customers run out the other side.
 // The name can be typed: it lands on the website. The lines are drawn on a canvas; everything to read is real text.
-type Kind = { kind: string; photo: string; name: string; does: string; goal: string; go: string; big: string; line: string; css: Record<string, string>; outs: [string, string][] };
+type Kind = { kind: string; photo: string; name: string; does: string; goal: string; go: string; big: string; css: Record<string, string>; outs: [string, string][] };
 const pages = ["Home", "Prices", "About"];
 const kinds: Kind[] = [
   {
-    kind: "Restaurant", photo: "restaurant", name: "Your Diner", does: "Brunch in Charleston", goal: "Book a table", go: "Book a table", big: "Brunch, all weekend", line: "#d92b1c",
+    kind: "Restaurant", photo: "restaurant", name: "Your Diner", does: "Brunch in Charleston", goal: "Book a table", go: "Book a table", big: "Brunch, all weekend",
     css: { "--bg": "#ffc52e", "--fg": "#3a1208", "--go": "#d92b1c", "--go-ink": "#fff", "--name": "400 1em 'Ex Chango'", "--big": "400 1em 'Ex Chango'", "--size": "11.4" },
     outs: [["Table for four", "Saturday, 10:30 AM"], ["Table for two", "Sunday, 11:15 AM"], ["Party of twelve", "Friday, 7:00 PM"]],
   },
   {
-    kind: "Home services", photo: "home", name: "Your Plumbing Co.", does: "Plumbing in Austin", goal: "Call me", go: "Call 512-555-0142", big: "Burst pipe? On our way", line: "#1650e6",
+    kind: "Home services", photo: "home", name: "Your Plumbing Co.", does: "Plumbing in Austin", goal: "Call me", go: "Call 512-555-0142", big: "Burst pipe? On our way",
     css: { "--bg": "#1650e6", "--fg": "#fff", "--go": "#ffc800", "--go-ink": "#071a4d", "--name": "800 1em 'Ex Anybody'", "--big": "900 1em 'Ex Anybody'", "--size": "13.2", "--stretch": "75%", "--case": "uppercase" },
     outs: [["Burst pipe", "Tonight, 8:45 PM"], ["Water heater", "Tomorrow, 9:00 AM"], ["Blocked drain", "Thursday, 2:30 PM"]],
   },
   {
-    kind: "Shop", photo: "shop", name: "Your Flower Shop", does: "Flowers in Chicago", goal: "Buy online", go: "Shop bouquets", big: "Flowers today, by five", line: "#c22a68",
+    kind: "Shop", photo: "shop", name: "Your Flower Shop", does: "Flowers in Chicago", goal: "Buy online", go: "Shop bouquets", big: "Flowers today, by five",
     css: { "--bg": "#fbe9ef", "--fg": "#47061f", "--go": "#47061f", "--go-ink": "#fff", "--name": "400 1em 'Ex Gloock'", "--big": "400 1em 'Ex Gloock'", "--size": "13.4" },
     outs: [["Tulips, $54", "Today by 5 PM"], ["Peonies, $88", "Today by 5 PM"], ["Weekly bunch, $40", "Every Friday"]],
   },
@@ -48,7 +49,7 @@ const events: [string, number][] = [
   ["color", COLOR], ["tap", TAP], ...OUT.map((s, i): [string, number] => [`o${i}`, s]),
 ];
 const at = (t: number) => events.filter(([, s]) => t >= s).map(([n]) => n).join(" ");
-const GREEN = "#0a8f4f";
+const BLUE = "#165de6"; // the site's blue on a light floor (--blue in globals.css)
 
 type Strand = { pts: number[]; len: number[]; total: number; edge: number; start: number; seed: number; out: boolean };
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -100,7 +101,7 @@ export function Build() {
     const cv = canvas.current!;
     const g = cv.getContext("2d")!;
     let strands: Strand[] = [];
-    let dots: [number, number, number, boolean][] = [];
+    let dots: [number, number, number][] = [];
     let raf = 0;
     let last = 0;
 
@@ -124,7 +125,7 @@ export function Build() {
         const to = r(el.querySelector(`.p${i}`)!);
         // On a phone the top two run behind the bottom two, so no line crosses a word.
         const from = down ? [(s.l + s.r) / 2, s.b] : [s.r, s.b];
-        if (!down || i > 1) dots.push([from[0], from[1], ASK[i], false]);
+        if (!down || i > 1) dots.push([from[0], from[1], ASK[i]]);
         const n = [5, 5, 11, 6][i];
         for (let j = 0; j < n; j++) {
           const u = j / (n - 1);
@@ -140,7 +141,7 @@ export function Build() {
         const s = r(e);
         if (down && i) return;
         const to = down ? [(s.l + s.r) / 2, s.t] : [s.l, s.t + 14];
-        dots.push([to[0], to[1], OUT[i], true]);
+        dots.push([to[0], to[1], OUT[i]]);
         const n = down ? 12 : 8;
         for (let j = 0; j < n; j++) {
           const u = j / (n - 1);
@@ -152,53 +153,35 @@ export function Build() {
       });
     };
 
-    const part = (s: Strand, a: number, b: number) => {
-      if (b <= a) return;
-      g.beginPath();
-      let open = false;
-      for (let i = 1; i < s.len.length; i++) {
-        const [l0, l1] = [s.len[i - 1], s.len[i]];
-        if (l1 < a || l0 > b) continue;
-        const p = (l: number) => {
-          const f = l1 > l0 ? (l - l0) / (l1 - l0) : 0;
-          return [s.pts[2 * i - 2] + (s.pts[2 * i] - s.pts[2 * i - 2]) * f, s.pts[2 * i - 1] + (s.pts[2 * i + 1] - s.pts[2 * i - 1]) * f] as const;
-        };
-        if (!open) g.moveTo(...p(Math.max(a, l0)));
-        open = true;
-        g.lineTo(...p(Math.min(b, l1)));
-      }
-      g.stroke();
-    };
-
     const draw = (t: number, still: boolean) => {
       g.clearRect(0, 0, cv.width, cv.height);
       g.lineCap = "round";
       for (const s of strands) {
         const head = ease((t - s.start) / (LAND - 0.1)) * s.total;
         if (head <= 0) continue;
-        g.strokeStyle = s.out ? GREEN : k.line;
+        g.strokeStyle = BLUE;
         // Over the page a line shows only while it's making its part; outside, it stays.
         const inner = s.out ? [0, s.edge] : [s.edge, s.total];
         const outer = s.out ? [s.edge, s.total] : [0, s.edge];
         const gone = s.out ? 1 : 1 - Math.min(1, Math.max(0, (t - s.start - LAND + 0.1) / 0.5));
         g.lineWidth = 1;
         g.globalAlpha = 0.5;
-        part(s, outer[0], Math.min(head, outer[1]));
+        part(g, s, outer[0], Math.min(head, outer[1]));
         if (!s.out && gone > 0) {
           g.globalAlpha = 0.75 * gone;
-          part(s, inner[0], Math.min(head, inner[1]));
+          part(g, s, inner[0], Math.min(head, inner[1]));
         }
         // The bright end of a line on its way, then small pieces that keep travelling.
         g.lineWidth = 2;
         g.globalAlpha = 1;
-        if (head < s.total) part(s, Math.max(s.out ? s.edge : 0, head - 26), head);
+        if (head < s.total) part(g, s, Math.max(s.out ? s.edge : 0, head - 26), head);
         else if (!still) {
           const span = outer[1] - outer[0];
           const q = ((t * 0.34 + s.seed * 0.37) % 1.7) * (span + 20);
-          part(s, Math.max(outer[0], outer[0] + q - 20), Math.min(outer[1], outer[0] + q));
+          part(g, s, Math.max(outer[0], outer[0] + q - 20), Math.min(outer[1], outer[0] + q));
         }
       }
-      for (const [x, y, s, out] of dots) {
+      for (const [x, y, s] of dots) {
         const f = Math.min(1, Math.max(0, (t - s + 0.1) / 0.3));
         if (!f) continue;
         g.globalAlpha = 1;
@@ -207,7 +190,7 @@ export function Build() {
         g.beginPath();
         g.arc(x, y, 6.5 * f, 0, 7);
         g.fill();
-        g.fillStyle = out ? GREEN : k.line;
+        g.fillStyle = BLUE;
         g.beginPath();
         g.arc(x, y, 3.5 * f, 0, 7);
         g.fill();
@@ -234,7 +217,7 @@ export function Build() {
     document.fonts.ready.then(settle);
     if (playing && seen) raf = requestAnimationFrame(step);
     return () => (cancelAnimationFrame(raf), ro.disconnect());
-  }, [which, playing, seen, chosen, k.line]);
+  }, [which, playing, seen, chosen]);
 
   const pick = (i: number) => {
     setChosen(true);

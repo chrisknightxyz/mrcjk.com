@@ -1,4 +1,3 @@
-import "./name-it.css";
 import Image from "next/image";
 import { Floor } from "@/components/floor";
 import { ExpertWith } from "@/components/logos";

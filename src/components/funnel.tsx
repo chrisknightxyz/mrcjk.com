@@ -8,7 +8,7 @@ import { forgetOrder, keepOrder, keptOrder, type Order } from "@/lib/kept-order"
 import { Count } from "@/components/count";
 import { Tick, WRAP } from "@/components/ui";
 import { contact, mailto, quoted, refunds, retainerIncludes, scopeNote, services, site, websiteIncludes, type ServiceId } from "@/content/site";
-import { find, lines, priceLabel, tidy, totals } from "@/lib/basket";
+import { covered, find, lines, priceLabel, tidy, totals } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { isEmail } from "@/lib/is-email";
 import { openCheckout } from "@/lib/open-checkout";
@@ -20,14 +20,13 @@ export const INPUT = "mt-1.5 block h-12 w-full rounded-xl bg-card px-4 text-[16p
 const H1 = "text-balance text-[36px] leading-[42px] tracking-[-0.02em] outline-none sm:text-[48px] sm:leading-[56px]";
 
 const EMAIL_ERROR = "Add an email address I can reply to, like name@example.com.";
-// What someone can ask for in their own words. Two of them start with a talk, so they leave this page.
-const needs: { say: string; line: string; pick?: ServiceId; href?: string }[] = [
-  { say: "A new website", line: `From ${price(quoted.website)}, with search setup in it`, pick: "website" },
-  { say: "My website found on Google and AI", line: `From ${price(quoted.seoSetup)}, for a website you're keeping`, pick: "seo" },
-  { say: "My business on Google Maps", line: `From ${price(quoted.profile)}, for your Google Business Profile`, pick: "profile" },
-  { say: "A job taken off my hands", line: `AI automation, from ${price(quoted.automation)}. We talk first.`, href: "/ai#book" },
-  { say: "A bit of everything, every month", line: `From ${price(quoted.retainer)} a month, one request at a time`, pick: "retainer" },
-  { say: "I'm not sure", line: "Tell me in 15 minutes and I'll say what I'd do", href: contact.calUrl },
+// What someone can ask for in their own words, each with the marks of what it covers.
+const needs: { id: ServiceId; say: string; line: string }[] = [
+  { id: "website", say: "A new website", line: "Designed, written and built for you" },
+  { id: "seo", say: "Get my website found", line: "On Google and in AI answers" },
+  { id: "profile", say: "Get on Google Maps", line: "Your Google Business Profile" },
+  { id: "automation", say: "Take a job off my hands", line: "AI automation. We agree it on a call" },
+  { id: "retainer", say: "Everything, every month", line: "One request at a time" },
 ];
 
 type Status = "idle" | "working" | "failed" | "busy" | "sent";
@@ -42,6 +41,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [blank, setBlank] = useState("");
   const [added, setAdded] = useState<ServiceId>();
+  const [chosen, setChosen] = useState<ServiceId[]>([]); // the first step's boxes
   const busy = useRef(false);
   const top = useRef<HTMLElement | null>(null);
   const at = (el: HTMLElement | null) => void (top.current = el);
@@ -103,7 +103,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
     const email = order!.email.trim();
     if (!isEmail(email)) return fail({ email: EMAIL_ERROR });
     // Saved in the background. If it fails, they carry on all the same.
-    void fetch("/api/lead", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: order!.id, email, picks: order!.picks, source: source(), leaveBlank: blank }) }).catch(() => {});
+    void fetch("/api/lead", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: order!.id, email, picks: order!.picks, talk: !!order!.talk, source: source(), leaveBlank: blank }) }).catch(() => {});
     track("email_given");
     set({ email, step: "options" });
   }
@@ -117,7 +117,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
     busy.current = true;
     setErrors({});
     setStatus("working");
-    const body = { id: order!.id, email: order!.email, picks: order!.picks, selfHost: order!.hosting === false, source: source() };
+    const body = { id: order!.id, email: order!.email, picks: order!.picks, selfHost: order!.hosting === false, talk: !!order!.talk, source: source() };
     if (checkout) {
       const how = await openCheckout(body);
       if (how === "opened") return;
@@ -159,6 +159,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
         <p className="mt-6 max-w-xl break-words text-[16px] leading-6 text-body">
           {website ? `I'll email ${order.email} with a link to pay the first half. Your homepage draft follows within 24 hours of paying.` : `I'll email ${order.email} with a link to pay, and we start from there.`}
         </p>
+        {order.talk && <p className="mt-3 max-w-xl text-[16px] leading-6 text-body">The AI automation starts with a call, so pick a time below.</p>}
         {confirmed && <p className="mt-3 max-w-xl text-[16px] leading-6 text-muted">I&apos;ve emailed you a confirmation. If it isn&apos;t there, check your spam folder.</p>}
         <div className="mt-8 max-w-[300px]">
           <a href={contact.calUrl} className={PRIMARY}>
@@ -172,47 +173,100 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   const extra = order.asked ? 0 : 1;
   const stepOf = (n: number) => `Step ${n + extra} of ${3 + extra}`;
 
-  if (order.step === "need")
+  if (order.step === "need") {
+    const has = covered(chosen);
+    const picks = tidy(chosen);
+    const talk = chosen.includes("automation") && !has.includes("automation");
+    const sum = totals(picks);
     return (
-      <div ref={at} className={`${WRAP} grid gap-x-20 gap-y-10 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-20`}>
-        <div className="rise">
-          <p className="font-mono text-[13px] text-muted">Step 1 of 4</p>
-          <h1 tabIndex={-1} className={`${H1} mt-4`}>
-            What do you need? <span className="block text-muted">Pick the closest one</span>
-          </h1>
+      <form
+        ref={at}
+        className={`${WRAP} max-w-[860px] pt-10 lg:pt-20`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!chosen.length) return fail({ need: "Pick at least one, or book a call." });
+          picks.forEach((service) => track("service_picked", { service }));
+          // Automation on its own starts with the call, so there's nothing to order here.
+          if (!picks.length) return location.assign("/ai#book");
+          set({ picks, talk, hosting: null, step: "email" });
+        }}
+      >
+        <fieldset className="rise" aria-describedby={errors.need ? "need-error" : undefined}>
+          <legend className="contents">
+            <span className="block font-mono text-[13px] text-muted">Step 1 of 4</span>
+            <h1 tabIndex={-1} className={`${H1} mt-4`}>
+              What do you need? <span className="block text-muted">Pick as many as you like</span>
+            </h1>
+          </legend>
+          <ul data-main className="mt-8 grid gap-2.5 lg:mt-12">
+            {needs.map((n) => {
+              const inside = has.includes(n.id);
+              const on = inside || chosen.includes(n.id);
+              const s = find(n.id);
+              return (
+                <li key={n.id}>
+                  <label className={`flex min-h-[88px] items-center gap-4 rounded-2xl p-4 transition duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue sm:gap-5 sm:px-6 ${on ? "bg-blue/[0.12] ring-2 ring-inset ring-blue" : "bg-stone ring-1 ring-inset ring-ink/15 hover:ring-ink/40"} ${inside ? "" : "cursor-pointer"}`}>
+                    <input
+                      type="checkbox"
+                      name="need"
+                      aria-label={`${n.say}. ${inside ? "Already included" : priceLabel(s)}`}
+                      checked={on}
+                      disabled={inside}
+                      onChange={(e) => {
+                        setErrors({});
+                        setChosen(e.target.checked ? [...chosen, n.id] : chosen.filter((c) => c !== n.id));
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition duration-150 ${on ? "bg-blue text-canvas" : "ring-[1.5px] ring-inset ring-ink/40"}`}>
+                      {on && <Check />}
+                    </span>
+                    <span className="grid min-w-0 flex-1 gap-x-6 gap-y-2 sm:grid-cols-[1fr_auto] sm:items-center">
+                      <span>
+                        <span className="block text-[20px] leading-7 tracking-[-0.01em] sm:text-[24px] sm:leading-8">{n.say}</span>
+                        <span className="block text-[16px] leading-6 text-body">{n.line}</span>
+                      </span>
+                      <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 sm:flex-col sm:items-end">
+                        <span className={`text-[17px] leading-6 tabular-nums ${inside ? "text-blue" : ""}`}>{inside ? (chosen.includes("retainer") ? "In the retainer" : "In your website") : priceLabel(s)}</span>
+                        <span className="flex gap-1.5 sm:gap-2">
+                          <Marks ids={s.logos.slice(0, 6)} className="h-5 w-5 sm:h-[22px] sm:w-[22px]" />
+                        </span>
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+        {errors.need && (
+          <p id="need-error" role="alert" className="mt-4 text-[16px] text-danger">
+            {errors.need}
+          </p>
+        )}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 lg:mt-8">
+          <p aria-live="polite" className="text-[16px] leading-6 text-muted">
+            {!!(sum.once || sum.monthly) && (
+              <span className="block text-[24px] leading-8 tracking-[-0.02em] text-ink tabular-nums">
+                From {price(sum.once || sum.monthly)}
+                {sum.monthly ? " a month" : ""}
+              </span>
+            )}
+            {talk && <span className="block text-body">{picks.length ? "Plus AI automation" : "AI automation"}, {priceLabel(find("automation")).toLowerCase()}, agreed on a call</span>}
+            {scopeNote}
+          </p>
+          <div className="grid w-full gap-3 sm:w-auto sm:min-w-[300px]">
+            <button type="submit" data-main className={PRIMARY}>
+              {talk && !picks.length ? "Book a 15-minute call" : "Continue"}
+            </button>
+            <a href={contact.calUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
+              Not sure? Book a 15-minute call
+            </a>
+          </div>
         </div>
-        <ul data-main className="rise border-t border-ink/20 [animation-delay:80ms]">
-          {needs.map((n) => {
-            const inside = (
-              <>
-                <span>
-                  <span className="block text-[20px] leading-7 tracking-[-0.01em] lg:text-[24px] lg:leading-8">{n.say}</span>
-                  <span className="mt-0.5 block text-[16px] leading-6 text-muted tabular-nums">{n.line}</span>
-                </span>
-                <span aria-hidden="true" className="text-[20px] transition-transform duration-150 group-hover:translate-x-1">
-                  →
-                </span>
-              </>
-            );
-            const row = "group flex min-h-[84px] w-full items-center justify-between gap-6 py-4 text-left";
-            return (
-              <li key={n.say} className="border-b border-ink/20">
-                {n.href ? (
-                  <a href={n.href} className={row} {...(n.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
-                    {inside}
-                  </a>
-                ) : (
-                  <button type="button" onClick={() => (track("service_picked", { service: n.pick! }), set({ picks: [n.pick!], hosting: null, step: "email" }))} className={row}>
-                    {inside}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-6 text-[14px] leading-5 text-muted">{scopeNote}</p>
-      </div>
+      </form>
     );
+  }
 
   const trap = <input type="text" name="leave_blank" value={blank} onChange={(e) => setBlank(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />;
 
@@ -235,8 +289,11 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             <button type="submit" data-main className={`${PRIMARY} mt-4`}>
               Continue
             </button>
-            <button type="button" onClick={() => set({ step: "need", asked: "" })} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
-              Pick something else
+            <button type="button" onClick={() => {
+                setChosen([...order.picks.filter((p) => !find(p).add), ...(order.talk ? (["automation"] as const) : [])]);
+                set({ step: "need", asked: "" });
+              }} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-muted underline underline-offset-4 hover:text-ink">
+              Change what I need
             </button>
             <p className="mt-3 text-[14px] leading-5 text-muted">
               Nothing to pay on this step. I use your email for this order{reminders ? ", with one reminder if you don't finish" : ""}.{" "}
@@ -257,13 +314,13 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             ))}
           </ol>
         </div>
-        <Offer picks={order.picks} />
+        <Offer picks={order.picks} talk={order.talk} />
       </div>
     );
 
   const t = totals(order.picks);
   const failed = status === "failed" || status === "busy";
-  const summary = [`Hi Chris, I'm ${order.name || "-"}.`, "", `Business: ${order.business || "-"}`, `Order: ${order.picks.map((p) => find(p).title).join(", ")}`, `Email: ${order.email}`].join("\n");
+  const summary = [`Hi Chris, I'm ${order.name || "-"}.`, "", `Business: ${order.business || "-"}`, `Order: ${order.picks.map((p) => find(p).title).join(", ")}${order.talk ? ", AI automation" : ""}`, `Email: ${order.email}`].join("\n");
   const words = refundsFor(order.picks);
 
   return (
@@ -289,8 +346,8 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
                 <button type="button" data-main role="switch" name="rush" aria-checked={order.picks.includes("rush")} onClick={() => {
                     setAdded("rush");
                     set({ picks: pick("rush", !order.picks.includes("rush")) });
-                  }} className={`mt-4 flex w-full items-start gap-4 rounded-xl p-5 text-left ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-stone ring-ink" : "ring-ink/20 hover:ring-ink/50"}`}>
-                  <span aria-hidden="true" className={`mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-ink ring-ink" : "bg-surface ring-ink/40"}`}>
+                  }} className={`mt-4 flex w-full items-start gap-4 rounded-xl p-5 text-left ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-blue/[0.12] ring-2 ring-blue" : "ring-ink/20 hover:ring-ink/50"}`}>
+                  <span aria-hidden="true" className={`mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ring-1 ring-inset transition ${order.picks.includes("rush") ? "bg-blue ring-blue" : "bg-surface ring-ink/40"}`}>
                     <span className={`h-5 w-5 rounded-full transition ${order.picks.includes("rush") ? "translate-x-5 bg-canvas" : "bg-ink/60"}`} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -311,11 +368,11 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
                   [true, "Host it for me", `From ${price(quoted.care)} a month`, "Starts at launch. Hosting, updates, fixes and a monthly report. Cancel anytime."],
                   [false, "I'll host it myself", "Nothing monthly", "You get the finished site to put where you like."],
                 ] as const).map(([value, title, cost, line]) => (
-                  <label key={title} data-main className={`flex cursor-pointer items-start gap-4 rounded-xl p-5 ring-1 ring-inset transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${order.hosting === value ? "bg-stone ring-ink" : errors.hosting ? "ring-danger" : "ring-ink/20 hover:ring-ink/50"}`}>
+                  <label key={title} data-main className={`flex cursor-pointer items-start gap-4 rounded-xl p-5 ring-1 ring-inset transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${order.hosting === value ? "bg-blue/[0.12] ring-2 ring-blue" : errors.hosting ? "ring-danger" : "ring-ink/20 hover:ring-ink/50"}`}>
                     <input type="radio" name="hosting" checked={order.hosting === value} onChange={() => {
                         setAdded("hosting");
                         set({ hosting: value, picks: pick("hosting", value) });
-                      }} className="mt-1 h-5 w-5 shrink-0 accent-ink outline-none" />
+                      }} className="mt-1 h-5 w-5 shrink-0 accent-blue outline-none" />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap justify-between gap-x-4 text-[17px] leading-6">
                         {title} <span className="tabular-nums">{cost}</span>
@@ -348,6 +405,12 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               </span>
             </li>
           ))}
+          {order.talk && (
+            <li className="flex justify-between gap-4">
+              <span>AI automation</span>
+              <span className="text-right text-muted">Agreed on a call</span>
+            </li>
+          )}
         </ul>
         <dl aria-live="polite" className="mt-6 border-t border-ink/10 pt-5 text-[16px] leading-6">
           <div className="flex items-baseline justify-between gap-4">
@@ -425,10 +488,16 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
   );
 }
 
+const Check = () => (
+  <svg viewBox="0 0 16 16" className="h-4 w-4">
+    <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const refundsFor = (picks: ServiceId[]) => (picks.includes("retainer") ? refunds.retainer : picks.includes("website") ? refunds.website : refunds.other);
 
 // What they're ordering, beside the email, so the price is never a surprise later.
-function Offer({ picks }: { picks: ServiceId[] }) {
+function Offer({ picks, talk }: { picks: ServiceId[]; talk?: boolean }) {
   const website = picks.includes("website");
   const list = website ? websiteIncludes : picks.includes("retainer") ? retainerIncludes : [];
   const main = services.find((s) => picks.includes(s.id) && !s.add);
@@ -454,6 +523,14 @@ function Offer({ picks }: { picks: ServiceId[] }) {
               <span className="mt-1 block text-[14px] leading-6 text-muted">{s.half ? "Half now, half when it's completed" : s.line}</span>
             </li>
           ))}
+        {talk && (
+          <li>
+            <span className="flex flex-wrap items-baseline justify-between gap-x-4 text-[24px] leading-8">
+              AI automation <span className="tabular-nums">{priceLabel(find("automation"))}</span>
+            </span>
+            <span className="mt-1 block text-[14px] leading-6 text-muted">Not in this order yet. We agree it on a call.</span>
+          </li>
+        )}
       </ul>
       {list.length > 0 && (
         <ul className="mt-6 grid gap-3 border-t border-ink/10 pt-6 text-[16px] leading-6">

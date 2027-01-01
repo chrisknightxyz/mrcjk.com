@@ -8,3 +8,14 @@ globalThis.fetch = (input, init) => {
   if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) return real(input, init);
   return Promise.reject(new Error(`Blocked in tests: ${url}`));
 };
+
+// Next's own picture server waits forever for a picture whose first visitor left while it was loading, and then so does everyone
+// after them. Tests leave pages early all the time, so here it doesn't tie a picture to one visitor's connection. Vercel serves the
+// live site's pictures itself, without this code.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded by Node before anything else, so it can't be a module
+const Module = require("module");
+const load = Module._load;
+Module._load = function (name, ...rest) {
+  const m = load.call(this, name, ...rest);
+  return name === "./lib/mock-request" ? { ...m, createRequestResponseMocks: (o) => m.createRequestResponseMocks({ ...o, socket: undefined }) } : m;
+};

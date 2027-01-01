@@ -64,13 +64,30 @@ test("a link that names nothing asks what's needed first, and the answer can be 
   await page.goto("/work");
   await page.goto("/start");
   await expect(h1(page)).toContainText("What do you need?");
-  await expect(page.locator("main").getByRole("link", { name: /A job taken off my hands/ })).toHaveAttribute("href", "/ai#book");
-  await expect(page.locator("main").getByRole("link", { name: /I'm not sure/ })).toHaveAttribute("href", contact.calUrl);
-  await page.getByRole("button", { name: /My business on Google Maps/ }).click();
+  const box = (name: RegExp) => page.getByRole("checkbox", { name });
+  const on = (name: RegExp) => page.locator("label", { has: box(name) }).click();
+  const next = page.locator("main").getByRole("button", { name: "Continue" });
+  await expect(page.locator("main").getByRole("link", { name: /Not sure/ })).toHaveAttribute("href", contact.calUrl);
+  // Nothing is ticked for them, and nothing goes on without a choice.
+  for (const b of await page.getByRole("checkbox").all()) await expect(b).not.toBeChecked();
+  await next.click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Pick at least one");
+  // Two at once, with one total.
+  await on(/Get my website found/);
+  await on(/Get on Google Maps/);
+  await expect(page.getByText("From $1,490")).toBeVisible();
+  await next.click();
   await expect(h1(page)).toContainText("Start your order");
   await expect(page.getByText("Step 2 of 4")).toBeVisible();
-  await page.getByRole("button", { name: "Pick something else" }).click();
-  await page.getByRole("button", { name: /A new website/ }).click();
+  await expect(page.locator("main")).toContainText("SEO and AEO");
+  await expect(page.locator("main")).toContainText("Google Business Profile");
+  // Going back keeps the choices. A website already has both, so they can't be paid for twice.
+  await page.getByRole("button", { name: "Change what I need" }).click();
+  await expect(box(/Get on Google Maps/)).toBeChecked();
+  await on(/A new website/);
+  await expect(box(/Get on Google Maps. Already included/)).toBeDisabled();
+  await expect(box(/Get my website found. Already included/)).toBeDisabled();
+  await next.click();
   await expect(h1(page)).toContainText("Let's build your website");
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -78,6 +95,30 @@ test("a link that names nothing asks what's needed first, and the answer can be 
   // A refresh stays where it was.
   await page.reload();
   await expect(page.getByText("Step 3 of 4")).toBeVisible();
+});
+
+test("AI automation can be asked for with a website, and is told to Chris but never charged", async ({ page }) => {
+  await page.goto("/start");
+  const on = (name: RegExp) => page.locator("label", { has: page.getByRole("checkbox", { name }) }).click();
+  await on(/Take a job off my hands/);
+  // On its own it starts with the call.
+  await expect(page.locator("main").getByRole("button", { name: "Book a 15-minute call" })).toBeVisible();
+  await on(/A new website/);
+  await page.locator("main").getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Email").fill("sam@example.com");
+  await page.getByRole("button", { name: "Continue" }).click();
+  const order = page.getByRole("region", { name: "Your order" });
+  await expect(order).toContainText("Agreed on a call");
+  await expect(order).toContainText("$997.50");
+  await hosting(page, /host it myself/).check();
+  await fill(page);
+  await send(page).click();
+  await expect(h1(page)).toContainText("Thanks, Sam");
+  await expect(page.getByText("The AI automation starts with a call")).toBeVisible();
+  const [mail] = await ownerMail(page);
+  expect(mail.text).toContain("Wants: Website");
+  expect(mail.text).toContain("Also wants: AI automation, from $1,495");
+  expect(mail.text).toContain("From $997.50 to start, from $997.50 when completed");
 });
 
 test("the email is kept with the ad they came from, and a failure there never stops the order", async ({ page }) => {

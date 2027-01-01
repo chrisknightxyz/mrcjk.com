@@ -63,6 +63,7 @@ export async function POST(req: Request) {
     "metadata[order]": id,
     ...(isEmail(email) && { customer_email: email }),
     ...(from && { "metadata[source]": from }),
+    ...(body.talk === true && !retainer && { "metadata[talk]": "yes" }),
   });
   if (picks.includes("website")) {
     form.set("metadata[brief]", rush ? "rush" : "website");

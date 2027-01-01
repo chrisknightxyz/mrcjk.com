@@ -407,22 +407,20 @@ test("picking a business never moves the page", async ({ page }) => {
   }
 });
 
-test("the typed name stays on screen while the phone's picture covers the computer's", async ({ browser }) => {
-  for (const [width, height] of [[1440, 800], [1024, 768], [820, 1180], [390, 760]]) {
+test("the name and every place it goes to are whole, and none covers another", async ({ browser }) => {
+  for (const [width, height] of [[1440, 800], [1024, 768], [820, 1180], [390, 760], [320, 568]]) {
     const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" })).newPage();
     await page.goto("/");
     const part = page.locator("#businesses");
-    const field = part.getByRole("textbox");
-    const [computer, phone] = [part.getByRole("img", { name: /on a computer/ }), part.getByRole("img", { name: /on a phone/ })];
-    const to = (y: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
-    const top = await part.evaluate((e) => e.getBoundingClientRect().top + scrollY - 64);
-    await to(top);
-    const first = (await field.boundingBox())!;
-    const tall = (await computer.boundingBox())!.height;
-    await to(top + tall);
-    expect(Math.round((await field.boundingBox())!.y), `${width}`).toBe(Math.round(first.y));
-    expect(Math.round((await phone.boundingBox())!.y), `${width}`).toBe(64);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await part.getByRole("textbox").fill("The Extraordinary Bakery of Springfield");
+    const boxes = await part.locator("input, .name-place").evaluateAll((all) => all.map((e) => ((b) => ({ l: b.left, r: b.right, t: b.top, b: b.bottom, cut: e.scrollHeight - e.clientHeight }))(e.getBoundingClientRect())));
+    expect(boxes).toHaveLength(5);
+    boxes.forEach((a, i) => {
+      expect(a.l, `${width}`).toBeGreaterThanOrEqual(0);
+      expect(a.r, `${width}`).toBeLessThanOrEqual(width);
+      if (i > 2) expect(a.cut, `${width}: words cut`).toBeLessThanOrEqual(1);
+      for (const c of boxes.slice(i + 1)) expect(a.r <= c.l || c.r <= a.l || a.b <= c.t || c.b <= a.t, `${width}`).toBe(true);
+    });
     await page.close();
   }
 });
@@ -430,7 +428,7 @@ test("the typed name stays on screen while the phone's picture covers the comput
 test("the receptionist answers, fills the diary and sends a text", async ({ page }) => {
   await page.goto("/");
   const ai = page.locator("#ai");
-  await ai.getByRole("button", { name: "Can I move my 9:15?" }).click();
+  await ai.getByRole("button", { name: /Can I move my 9:15\?/ }).click();
   await expect(ai.getByRole("listitem").filter({ hasText: "2:00 PM" })).toContainText("Maya, cleaning");
   await expect(ai.getByRole("listitem").filter({ hasText: "9:15 AM" })).toContainText("Open");
   await expect(ai.locator("[aria-live]")).toContainText("Your visit is now Thursday at 2:00 PM.");

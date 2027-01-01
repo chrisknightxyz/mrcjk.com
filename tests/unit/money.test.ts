@@ -317,6 +317,27 @@ describe("what an order costs", () => {
   });
 });
 
+describe("choosing several things", () => {
+  it.each([
+    [["website"], ["seo", "profile"]],
+    [["retainer", "website"], ["website", "seo", "profile", "automation"]],
+    [["seo", "automation"], []],
+  ])("%j already covers %j", async (chosen, want) => {
+    expect((await import("@/lib/basket")).covered(chosen as never)).toEqual(want);
+  });
+  it("tells Chris about AI automation without putting it in the price", async () => {
+    setup(EMAIL, STORE);
+    await enquire({ ...good, talk: true });
+    expect(toOwner()[0].text).toContain("Also wants: AI automation, from $1,495");
+    expect(toOwner()[0].text).toContain("From $997.50 to start");
+  });
+  it("leaves it out with the retainer, which has it", async () => {
+    setup(EMAIL, STORE);
+    await enquire({ ...good, picks: ["retainer"], talk: true });
+    expect(toOwner()[0].text).not.toContain("Also wants");
+  });
+});
+
 describe("leaving before ordering", () => {
   const lead = async (more = {}) => (await import("@/app/api/lead/route")).POST(post("/api/lead", { id: ID, email: "sam@example.com", picks: ["website"], source: { utm_source: "google" }, ...more }));
   const HOUR = 60 * 60 * 1000;

@@ -1,5 +1,5 @@
 import { site, type ServiceId } from "@/content/site";
-import { find, lines, tidy, totals } from "@/lib/basket";
+import { find, lines, priceLabel, tidy, totals } from "@/lib/basket";
 import { clean, uuid } from "@/lib/clean";
 import { CURRENCY, currencyName, price } from "@/lib/currency";
 import { rowsHtml, rowsText, sendEmail, type Row } from "@/lib/email";
@@ -22,6 +22,7 @@ export type Enquiry = {
   business: string;
   picks: ServiceId[];
   selfHost: boolean; // Said they'd host it themselves.
+  talk?: boolean; // Wants AI automation too, agreed on a call.
   source: string;
 };
 
@@ -41,6 +42,7 @@ export function readEnquiry(body: Record<string, unknown>): { enquiry: Enquiry }
     business: clean(body.business, 120),
     picks,
     selfHost: body.selfHost === true && !picks.includes("hosting"),
+    ...(body.talk === true && !picks.includes("retainer") && { talk: true }),
     source: sourceLine(body.source),
   };
   if (!picks.length) return { field: "picks" };
@@ -92,6 +94,7 @@ export function ownerRows(e: Enquiry): Row[] {
     ["Name", e.name],
     ["Email", e.email],
     ["Wants", e.picks.map((p) => find(p).title).join(", ")],
+    ...(e.talk ? ([["Also wants", `AI automation, ${priceLabel(find("automation")).toLowerCase()}. Agree it on a call; it isn't in the price below`]] as Row[]) : []),
     ["Price", `${parts.filter(Boolean).join(", ")} (${currencyName[CURRENCY]})`],
     ...(isWebsite(e) ? ([["Hosting", e.picks.includes("hosting") ? "Yes, by you" : e.selfHost ? "They'll host it themselves" : "Not said"]] as Row[]) : []),
     ...(e.source ? ([["Came from", e.source]] as Row[]) : []),

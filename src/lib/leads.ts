@@ -10,7 +10,7 @@ import { redis, together } from "@/lib/store";
 // Someone who gave their email to start an order. It's saved so Chris can see who left before ordering, and
 // so one reminder can go out. Reminders to customers are off unless REMINDERS_ENABLED=true.
 
-export type Lead = { id: string; email: string; picks: ServiceId[]; source: string; at: number };
+export type Lead = { id: string; email: string; picks: ServiceId[]; source: string; at: number; talk?: boolean };
 
 const HOUR = 60 * 60 * 1000;
 const KEEP = 90 * 24 * 60 * 60;
@@ -23,7 +23,7 @@ export const remindersOn = () => process.env.REMINDERS_ENABLED === "true";
 export function readLead(body: Record<string, unknown>): Lead | null {
   const id = uuid(body.id);
   const email = clean(body.email, 200);
-  return id && isEmail(email) ? { id, email, picks: tidy(body.picks), source: sourceLine(body.source), at: Date.now() } : null;
+  return id && isEmail(email) ? { id, email, picks: tidy(body.picks), source: sourceLine(body.source), at: Date.now(), ...(body.talk === true && { talk: true }) } : null;
 }
 
 export async function saveLead(l: Lead) {
@@ -83,7 +83,7 @@ export async function followUp(now = Date.now()) {
   const gone: Lead[] = [];
   await each<Lead>(NEW, leadKey, async (l) => void (now - l.at > HOUR && gone.push(l)));
   if (gone.length && (await redis("SET", "leads:digest", 1, "EX", 3 * 60 * 60, "NX"))) {
-    const list = gone.map((l) => rowsText([["Email", l.email], ["Was ordering", names(l.picks)], ["Came from", l.source || "-"], ["When", new Date(l.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })]]));
+    const list = gone.map((l) => rowsText([["Email", l.email], ["Was ordering", names(l.picks) + (l.talk ? ", AI automation" : "")], ["Came from", l.source || "-"], ["When", new Date(l.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })]]));
     const sent = await sendEmail({ id: `left-${code(gone.map((l) => l.id).join())}`, to: site.email, subject: gone.length === 1 ? "1 person left before ordering" : `${gone.length} people left before ordering`, text: list.join("\n\n") });
     if (sent) for (const l of gone) await redis("SREM", NEW, l.id);
     else await redis("DEL", "leads:digest");

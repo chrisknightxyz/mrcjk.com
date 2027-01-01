@@ -14,6 +14,9 @@ export function tidy(picks: unknown): ServiceId[] {
   return known.filter((id) => (known.includes("website") ? !inWebsite.includes(id) : !find(id).add));
 }
 
+// What a choice already covers, so nobody buys it twice: a new website has its search setup, and the retainer has everything.
+export const covered = (chosen: ServiceId[]): ServiceId[] => (chosen.includes("retainer") ? ["website", "seo", "profile", "automation"] : chosen.includes("website") ? inWebsite : []);
+
 // `due` is what's paid when ordering: half of a website, nothing yet for its hosting (it starts at launch), and everything else in full.
 export type Line = { id: ServiceId; name: string; amount: number; due: number; monthly: boolean };
 

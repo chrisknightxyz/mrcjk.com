@@ -30,6 +30,7 @@ html {
   --canvas: 255 255 255;
   --card: 255 255 255;
   --danger: 180 35 24;
+  --blue: 22 93 230;
 }
 :root {
   color-scheme: light;
@@ -45,6 +46,7 @@ html {
   --canvas: 10 10 10;
   --card: 24 24 24;
   --danger: 255 140 128;
+  --blue: 110 168 255;
 }
 /* A light floor (components/floor.tsx), in either mode: the light colors, on soft grey so white cards stand on it. */
 .paper {
@@ -58,6 +60,7 @@ html {
   --canvas: 245 245 247;
   --card: 255 255 255;
   --danger: 180 35 24;
+  --blue: 22 93 230;
 }
 /* The blue sky at the top of /ai: navy ink on it. */
 .paper.sky { --ink: 6 33 58; --muted: 14 58 92; --surface: 255 255 255; }
@@ -73,6 +76,7 @@ html {
   --canvas: 10 10 10;
   --card: 24 24 24;
   --danger: 255 140 128;
+  --blue: 110 168 255;
 }
 
 @media (prefers-reduced-motion: reduce) {

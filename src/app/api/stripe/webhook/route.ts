@@ -83,6 +83,7 @@ function promised(o: Obj, alone: boolean): Row[] {
     ...(m.retainer ? ([["Promised", "Monthly retainer: any service, one request at a time"]] as Row[]) : []),
     ...(alone ? [] : ([["Careful", m.retainer ? "This is one retainer more than you take. Refund it or make room" : "Another rush is already on. Agree a new time or refund the rush"]] as Row[])),
     ...(m.self_host ? ([["Hosting", "They'll host it themselves"]] as Row[]) : []),
+    ...(m.talk ? ([["Also wants", "AI automation. Agree it on a call; it isn't paid for"]] as Row[]) : []),
     ...(m.source ? ([["Came from", String(m.source)]] as Row[]) : []),
   ];
 }
