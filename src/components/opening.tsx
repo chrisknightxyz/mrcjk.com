@@ -118,7 +118,7 @@ export function Opening() {
             }}
           >
             {caseStudies.map((c, i) => (
-              <a key={c.url} ref={(el) => void (cards.current[i] = el)} href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.name} homepage`} data-at={i === active ? "now" : i > active ? "next" : "past"} data-moves={i === active || i === was ? "" : undefined} aria-hidden={i !== active} tabIndex={i === active ? undefined : -1} style={{ zIndex: i }}>
+              <a key={c.url} ref={(el) => void (cards.current[i] = el)} {...(c.soon ? { href: `/work/${c.slug}` } : { href: c.url, target: "_blank", rel: "noopener noreferrer" })} aria-label={`${c.name} homepage`} data-at={i === active ? "now" : i > active ? "next" : "past"} data-moves={i === active || i === was ? "" : undefined} aria-hidden={i !== active} tabIndex={i === active ? undefined : -1} style={{ zIndex: i }}>
                 {i < met && (
                   <>
                     <span className="absolute inset-0 block overflow-clip rounded-xl bg-stone shadow-[0_30px_90px_rgb(0_0_0/0.5)] ring-1 ring-white/20 tall:hidden lg:rounded-2xl">
@@ -127,7 +127,7 @@ export function Opening() {
                     <span className="absolute block overflow-clip bg-neutral-800 p-[3px] shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/30 tall:inset-0 tall:rounded-[36px] tall:p-[5px] broad:-bottom-[5%] broad:-right-[12%] broad:aspect-[692/1498] broad:w-[15%] broad:rounded-[clamp(12px,1.8vw,24px)]">
                       <span className="relative block h-full overflow-clip rounded-[inherit] tall:rounded-[31px]">
                         {c.film ? (
-                          <Hero src={`/work/${c.shot}-mobile`} film={c.film} w={692} h={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" alt="" now />
+                          <Hero src={`/work/${c.shot}-mobile`} film={c.film} drift={c.drift} w={692} h={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" alt="" now />
                         ) : (
                           <Image src={`/work/${c.shot}-mobile.webp`} alt="" width={692} height={1498} sizes="(min-aspect-ratio: 1/1) 200px, 75vw" loading="eager" className="block h-full w-full max-w-none object-cover" />
                         )}
@@ -139,7 +139,7 @@ export function Opening() {
             ))}
           </div>
         </div>
-        <div className={`absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-0 lg:inset-x-12 lg:bottom-8 ${quiet ? "opacity-0 transition-opacity duration-150" : "transition-opacity duration-300"}`}>
+        <div className={`absolute inset-x-5 bottom-5 mx-auto flex max-w-[1280px] items-end gap-4 max-sm:tall:flex-col max-sm:tall:items-stretch max-sm:tall:gap-0 lg:inset-x-12 lg:bottom-8 ${quiet ? "opacity-0 transition-opacity duration-150" : "transition-opacity duration-300"}`}>
           <p className="min-w-0 flex-1 text-[17px] leading-6 lg:text-[20px] lg:leading-7" aria-live="off">
             {now.name}
             {/* All in one place, so nothing moves when the words change length. */}
@@ -151,7 +151,7 @@ export function Opening() {
               ))}
             </span>
           </p>
-          <div data-main className="flex shrink-0 items-center max-[359px]:-ml-2 max-[359px]:justify-between">
+          <div data-main className="flex shrink-0 items-center max-sm:tall:-ml-2 max-sm:tall:justify-start">
             {caseStudies.map((c, i) => (
               <button key={c.url} type="button" aria-label={c.name} aria-pressed={i === want} onClick={() => go(i)} className="group flex h-11 w-6 items-center justify-center lg:w-8">
                 <span className={`block h-1 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-ink lg:w-7" : "w-2 bg-ink/40 group-hover:bg-ink"}`} />

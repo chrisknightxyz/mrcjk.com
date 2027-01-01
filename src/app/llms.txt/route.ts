@@ -32,7 +32,7 @@ ${pillars.map((p) => `- [${p.title}: ${p.what}](${site.url}${p.href}): ${p.probl
 - [Privacy](${site.url}/privacy)
 
 ## Work
-${caseStudies.map((c) => `- [${c.name}](${site.url}/work/${c.slug}): ${c.line}${c.own ? " MRCJK's own product." : ""} Live at ${c.url}`).join("\n")}
+${caseStudies.map((c) => `- [${c.name}](${site.url}/work/${c.slug}): ${c.line}${c.own ? " MRCJK's own product." : ""} ${c.soon ? "Not live yet." : `Live at ${c.url}`}`).join("\n")}
 
 ## Guides
 ${guides.map((g) => `- [${g.title}](${site.url}/guides/${g.slug}): ${g.short}`).join("\n")}

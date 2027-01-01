@@ -41,7 +41,7 @@ const columns = [
       { label: "Guides", href: "/guides" },
     ],
   },
-  { title: "Websites", links: caseStudies.map((w) => ({ label: w.short, href: w.url })) },
+  { title: "Websites", links: caseStudies.map((w) => ({ label: w.short, href: w.soon ? `/work/${w.slug}` : w.url })) },
   { title: "Follow", links: social.filter((s) => s.url).map((s) => ({ label: s.name, href: s.url })) },
 ];
 

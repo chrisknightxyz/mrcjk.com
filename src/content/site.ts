@@ -222,18 +222,18 @@ export const portfolio: { name: string; title: string; kind: string; source: str
 // stills from the site's own film. drift: how the back moves, if not slowly closer.
 // `job` is what the site has to do for the people who open it, `part` is what I did, and `there` is what anyone can
 // see on the site today. No results are claimed, because none are published.
-export const caseStudies: { name: string; short: string; slug: string; url: string; domain: string; own?: boolean; shot: string; film?: number; drift?: "wall" | "light"; sector: string; line: string; pillars: Pillar[]; job: string; part: string[]; how: string; there: string[]; inside?: { src: string; say: string }[] }[] = [
+export const caseStudies: { name: string; short: string; slug: string; url: string; domain: string; own?: boolean; soon?: boolean; shot: string; film?: number; drift?: "cards" | "light" | "still"; sector: string; line: string; pillars: Pillar[]; job: string; part: string[]; how: string; there: string[]; inside?: { src: string; say: string }[] }[] = [
   {
     name: "The London Grooming Company", short: "London Grooming", slug: "london-grooming",
     url: "https://www.londongrooming.com", domain: "londongrooming.com",
-    shot: "londongrooming", film: 4, sector: "Online store",
+    shot: "london-grooming", film: 4, sector: "Online store",
     line: "An online store for men's hair, beard, shave and skin care, made in England.",
     pillars: ["build"],
     job: "Most men don't know which product suits them. The store has to help them choose before it asks them to buy.",
     part: ["Design"],
     how: "Film and full-size photography set the tone, then the store gets practical: answer four taps and it builds a routine.",
-    there: ["A routine builder", "Kits and bundles", "Shopping by collection", "Photo matching with AI"],
-    inside: [{ src: "/work/londongrooming-2.webp", say: "Kits by hair and skin type, for people who don't know where to start" }, { src: "/work/londongrooming-3.webp", say: "The whole range, for people who do" }],
+    there: ["A routine builder", "Kits and bundles", "Shopping by collection", "Filters for hair type and finish"],
+    inside: [{ src: "/work/london-grooming-2.webp", say: "Four questions, for people who don't know where to start" }, { src: "/work/london-grooming-3.webp", say: "The whole range, for people who do" }],
   },
   {
     name: "HackHouse", short: "HackHouse", slug: "hackhouse",
@@ -246,6 +246,18 @@ export const caseStudies: { name: string; short: string; slug: string; url: stri
     how: "One search box on the first screen. The directory is open to everyone, and joining is by application.",
     there: ["People and company profiles", "Launches", "Jobs", "Membership by application"],
     inside: [{ src: "/work/hackhouse-2.webp", say: "Companies building in Canada, searchable by anyone" }],
+  },
+  {
+    name: "Informativ", short: "Informativ", slug: "informativ",
+    url: "https://informativ.ai", domain: "informativ.ai",
+    shot: "informativ", film: 4, drift: "still", sector: "Technology",
+    line: "A website for a company that works out why people choose what they choose.",
+    pillars: ["build", "discover"],
+    job: "Informativ finds the reason behind a choice, which is hard to picture. People had to see the idea before they would read about it.",
+    part: ["Design and build", "Motion", "Press page", "SEO and AEO"],
+    how: "One drawing carries the whole site. Records run in as blue lines, meet at one point, the reason, and run out as what happens next. Then you can pick a question and try a change yourself.",
+    there: ["A decision map you can try", "A blind test, shown step by step", "A press page with words and logos to take", "Light and dark"],
+    inside: [{ src: "/work/informativ-2.webp", say: "Pick a question, then a change. The data is an example" }, { src: "/work/informativ-3.webp", say: "How a blind test works, before anyone asks for one" }],
   },
   {
     name: "Richard Knight, ACSI", short: "Richard Knight", slug: "richard-knight",
@@ -273,13 +285,14 @@ export const caseStudies: { name: string; short: string; slug: string; url: stri
   {
     name: "CreatorBrands", short: "CreatorBrands", slug: "creatorbrands",
     url: "https://creatorbrands.xyz", domain: "creatorbrands.xyz", own: true,
-    shot: "creatorbrands", drift: "wall", sector: "Directory",
-    line: "The home of brands started by creators: weekly launches, votes and rankings.",
+    shot: "creator-brands", drift: "cards", sector: "Platform",
+    line: "The platform for creator brands: launch one, find people to grow it and see what it could sell for.",
     pillars: ["build", "discover"],
-    job: "Brands started by creators are news for a day, then hard to look up. This keeps them in one place that people come back to.",
+    job: "Brands started by creators are news for a day, then hard to look up. Founders also need help, and a fair idea of what they've built is worth.",
     part: ["Product and design", "Build", "Rankings and voting", "SEO and AEO"],
-    how: "New launches every Monday give people a reason to return, and every brand keeps a page that search can find.",
-    there: ["Launches every Monday", "Votes and rankings", "Pages for brands, creators and investors", "Guides by category"],
+    how: "It opens with one box: type your brand's website and get a price range. Launches every Monday give people a reason to return, and every brand keeps a page that search can find.",
+    there: ["A valuation tool", "Launches every Monday, with voting", "Rankings by valuation", "Jobs, experts, agencies and investors"],
+    inside: [{ src: "/work/creator-brands-2.webp", say: "Every brand ranked, with estimates marked as estimates" }, { src: "/work/creator-brands-3.webp", say: "A price range from a website address, and how it's worked out" }],
   },
 ];
 

@@ -23,18 +23,25 @@ function Computer({ site: c, className = "", sizes = "(min-width: 1024px) 70vw, 
 function Phone({ site: c, className = "" }: { site: Site; className?: string }) {
   return (
     <span className={`${FRAME} rounded-[clamp(18px,3vw,40px)] bg-black p-[clamp(3px,0.4vw,6px)] ring-1 ring-white/30 ${className}`}>
-      <Image src={`/work/${c.shot}-mobile.webp`} alt={`${c.name} on a phone`} width={692} height={1498} sizes="(min-width: 640px) 360px, 70vw" className="block h-auto w-full max-w-none rounded-[clamp(15px,2.6vw,34px)]" />
+      {c.film ? (
+        <span className="relative block aspect-[692/1498] overflow-clip rounded-[clamp(15px,2.6vw,34px)]">
+          <Hero src={`/work/${c.shot}-mobile`} film={c.film} drift={c.drift} w={692} h={1498} sizes="(min-width: 640px) 360px, 70vw" alt={`${c.name} on a phone`} />
+        </span>
+      ) : (
+        <Image src={`/work/${c.shot}-mobile.webp`} alt={`${c.name} on a phone`} width={692} height={1498} sizes="(min-width: 640px) 360px, 70vw" className="block h-auto w-full max-w-none rounded-[clamp(15px,2.6vw,34px)]" />
+      )}
     </span>
   );
 }
 
 // Each website has its own floor, in a color of its own, and its own way of standing on it.
 const look: Record<string, { color?: string; light?: boolean; how: "full" | "left" | "right" | "center" | "phone" }> = {
-  londongrooming: { how: "full" },
+  "london-grooming": { how: "full" },
   hackhouse: { color: "#17263a", how: "left" },
-  richardknightuk: { color: "#ece7d6", light: true, how: "right" },
+  informativ: { color: "#dfe6f3", light: true, how: "center" },
+  richardknightuk: { color: "#ece7d6", light: true, how: "left" },
   theprivateclubs: { color: "#9fc0da", light: true, how: "center" },
-  creatorbrands: { color: "#e07a5f", light: true, how: "phone" },
+  "creator-brands": { color: "#e07a5f", light: true, how: "phone" },
 };
 
 function Words({ site: c, playing, toggle, center }: { site: Site; playing: boolean; toggle: () => void; center?: boolean }) {
@@ -47,9 +54,13 @@ function Words({ site: c, playing, toggle, center }: { site: Site; playing: bool
       </p>
       <p className="mt-2 text-[16px] leading-6 text-ink/80">{c.part.join(", ")}</p>
       <p className={`mt-3 flex flex-wrap items-center gap-2 ${center ? "justify-center" : ""}`}>
-        <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-          {c.domain} <span aria-hidden="true">↗</span>
-        </a>
+        {c.soon ? (
+          <span className="inline-flex h-11 items-center text-[16px]">Not live yet</span>
+        ) : (
+          <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            {c.domain} <span aria-hidden="true">↗</span>
+          </a>
+        )}
         <a href={`/work/${c.slug}`} className="ml-3 inline-flex h-11 items-center text-[16px] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
           How it&apos;s made<span className="sr-only">: {c.name}</span>
         </a>
@@ -133,7 +144,7 @@ function SiteFloor({ site: c }: { site: Site }) {
   );
 }
 
-// Every live website, one to a screen, then what's next.
+// Every website, one to a screen, then what's next.
 export function Sites() {
   return caseStudies.map((c) => <SiteFloor key={c.url} site={c} />);
 }

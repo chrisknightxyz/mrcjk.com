@@ -8,6 +8,9 @@ export type Site = (typeof caseStudies)[number];
 
 export const HERO_MS = 8000;
 
+// Where the picture grows from, when it isn't the middle.
+const ORIGIN: Partial<Record<NonNullable<Site["drift"]>, string>> = { light: "71% 54%", cards: "73.2% 46.5%" };
+
 // One screen of a live website: what moves is at the back; its words, bar and buttons sit still on top, so nothing is ever cut off.
 export function Hero({ src, film, drift, w, h, sizes, alt, eager, now }: { src: string; film?: number; drift?: Site["drift"]; w: number; h: number; sizes: string; alt: string; eager?: boolean; now?: boolean }) {
   // `now`: load as soon as it is on the page, for one that waits out of sight.
@@ -16,7 +19,7 @@ export function Hero({ src, film, drift, w, h, sizes, alt, eager, now }: { src: 
   return (
     <>
       {backs.map((b, i) => (
-        <Image key={b} {...pic} src={b} alt="" priority={eager && i === 0} data-back={drift ?? "in"} data-shot={i} style={{ opacity: i ? 0 : 1, transformOrigin: drift === "light" ? "71% 54%" : undefined }} />
+        <Image key={b} {...pic} src={b} alt="" priority={eager && i === 0} data-back={drift ?? "in"} data-shot={i} style={{ opacity: i ? 0 : 1, transformOrigin: drift && ORIGIN[drift] }} />
       ))}
       <Image {...pic} src={`${src}-front.webp`} alt={alt} priority={eager} />
     </>
@@ -38,7 +41,7 @@ export function SiteScreen({ site, sizes, phoneSizes, alt, eager = false, phone 
       >
         <span className="relative block h-full overflow-hidden rounded-[inherit]">
           {site.film ? (
-            <Hero src={`${src}-mobile`} film={site.film} w={692} h={1498} sizes={phoneSizes} alt="" />
+            <Hero src={`${src}-mobile`} film={site.film} drift={site.drift} w={692} h={1498} sizes={phoneSizes} alt="" />
           ) : (
             <Image src={`${src}-mobile.webp`} alt="" width={692} height={1498} sizes={phoneSizes} className="block h-full w-full max-w-none object-cover" />
           )}
@@ -50,11 +53,12 @@ export function SiteScreen({ site, sizes, phoneSizes, alt, eager = false, phone 
 
 const DRIFT = {
   in: ["scale(1)", "scale(1.1)"],
-  wall: ["scale(1.1) translateX(4%)", "scale(1.1) translateX(-4%)"],
+  cards: ["scale(1)", "scale(1.05)"],
+  still: ["none", "none"],
   light: ["scale(1.04) translateX(-1.2%)", "scale(1.1) translateX(1.2%)"],
 };
 
-// Moves the back of every hero inside `el`: slowly closer, sideways for a wall of pictures, or from shot to shot for a film.
+// Moves the back of every hero inside `el`: slowly closer, a little for pictures in cards, or from shot to shot for a film.
 export function play(el: Element): Animation[] {
   return Array.from(el.querySelectorAll<HTMLElement>("[data-back]")).flatMap((img) => {
     const time = { duration: HERO_MS, fill: "both" as const };

@@ -20,7 +20,7 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { c } = await find(params);
-  return pageMeta({ title: `${c.short}: ${c.sector.toLowerCase()} website`, description: `${c.line} What it had to do, what I made and what's there today.`, path: `/work/${c.slug}` });
+  return pageMeta({ title: `${c.short}: ${c.sector.toLowerCase()} website`, description: `${c.line} What it had to do, what I made and what's ${c.soon ? "in it" : "there today"}.`, path: `/work/${c.slug}` });
 }
 
 // One website's story: what it had to do, what I did about it, and what anyone can check on the site today. No results are
@@ -34,9 +34,13 @@ export default async function StoryPage({ params }: Props) {
       <main className="overflow-x-clip">
         <div className="pb-24 lg:pb-40">
           <PageTop eyebrow={`${c.sector}${c.own ? ", my own product" : ""}`} title={c.name} sub={c.line}>
-            <Button href={c.url} arrow>
-              Visit {c.domain}
-            </Button>
+            {c.soon ? (
+              <p className="text-[17px] leading-7">Not live yet</p>
+            ) : (
+              <Button href={c.url} arrow>
+                Visit {c.domain}
+              </Button>
+            )}
           </PageTop>
           <Grow className={`${WRAP} relative mt-14 lg:mt-20`}>
             <span className="relative block pb-[9%] pr-[7%] sm:pb-[5%]">
@@ -72,7 +76,7 @@ export default async function StoryPage({ params }: Props) {
           <div className={WRAP}>
             <div className="grid gap-x-20 gap-y-10 lg:grid-cols-2 lg:items-end">
               <h2 className={HEAD}>
-                There today <span className="block text-muted">Go and check</span>
+                {c.soon ? "What's in it" : "There today"} <span className="block text-muted">{c.soon ? "Coming soon" : "Go and check"}</span>
               </h2>
               <ul className="border-t border-ink/20">
                 {c.there.map((t) => (
