@@ -8,7 +8,7 @@ import { Footer } from "@/components/footer";
 import { Found } from "@/components/found";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
-import { contact, faqsOn, pillarNames, profileIncludes, quoted, refunds, seoIncludes, services } from "@/content/site";
+import { contact, faqsOn, pillarNames, profileIncludes, quoted, refunds, scopeNote, seoIncludes, services } from "@/content/site";
 import { startLink } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { faqJsonLd, graph, pageMeta, serviceJsonLd } from "@/lib/meta";
@@ -96,7 +96,7 @@ export default async function SearchPage() {
               ))}
             </div>
             <p className="mt-14 max-w-[60ch] border-t border-ink/15 pt-6 text-[17px] leading-7 lg:mt-24">
-              Buying a new website from me? <span className="text-muted">It comes with both, so don&apos;t buy them again. {refunds.other}</span>
+              Buying a new website from me? <span className="text-muted">It comes with both, so don&apos;t buy them again. {refunds.other} {scopeNote}</span>
             </p>
           </div>
         </Floor>

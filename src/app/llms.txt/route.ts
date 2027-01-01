@@ -1,5 +1,5 @@
 import { guides } from "@/content/guides";
-import { automationIncludes, caseStudies, contact, faqsIn, pillars, profileIncludes, quoted, retainerIncludes, seoIncludes, services, site, websiteIncludes } from "@/content/site";
+import { automationIncludes, caseStudies, contact, faqsIn, pillars, profileIncludes, quoted, retainerIncludes, scopeNote, seoIncludes, services, site, websiteIncludes } from "@/content/site";
 import { priceLabel, usd } from "@/lib/basket";
 
 export const dynamic = "force-static";
@@ -39,6 +39,8 @@ ${guides.map((g) => `- [${g.title}](${site.url}/guides/${g.slug}): ${g.short}`).
 
 ## Services and prices
 ${services.map((s) => `- ${s.title}: ${priceLabel(s)}. ${s.line}`).join("\n")}
+
+${scopeNote}
 
 ## What's included
 - Website: ${websiteIncludes.join("; ")}

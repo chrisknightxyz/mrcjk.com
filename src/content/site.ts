@@ -43,6 +43,9 @@ export const quoted = {
   retainer: 2995,
 };
 
+// Beside every list of prices: they're starting prices, and the work decides the rest.
+export const scopeNote = "Final price subject to a review of your scope of work.";
+
 // How many can be sold at once: one rush in any 24 hours, and this many retainer clients. Counted in src/lib/places.ts.
 export const limits = { rush: 1, retainer: 3 };
 
@@ -391,7 +394,7 @@ export const refunds = {
 };
 
 export const faqsIn = (currency: Currency) => [
-  { id: "get", q: `What do I get for ${price(quoted.website)}?`, a: "Up to 5 pages, designed, written and built. They come set up for Google and AI, with your Google Business Profile and one form, booking tool or CRM connected. If you need more pages, you get a fixed price first." },
+  { id: "get", q: `What do I get with a website from ${price(quoted.website)}?`, a: "Up to 5 pages, designed, written and built. They come set up for Google and AI, with your Google Business Profile and one form, booking tool or CRM connected. If you need more pages, you get a fixed price first." },
   { id: "pay", q: "When do I pay?", a: `A website is half to start and half when it's completed. The 24-hour rush is paid in full at the start. Prices are in ${currencyName[currency]}, with card fees included.` },
   { id: "time", q: "How long does a website take?", a: "You see a homepage draft within 24 hours of paying the first half. Then I give you a launch date, based on your pages and how quickly you reply." },
   { id: "rush", q: "What does the rush change?", a: `Everyone gets a homepage draft in 24 hours. From ${price(quoted.rush)} more, you get a first version of every page in 24 hours. The clock starts once you've paid and finished your brief. ${refunds.rush}` },

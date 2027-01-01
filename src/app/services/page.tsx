@@ -11,7 +11,7 @@ import { Tools } from "@/components/tools";
 import { WebsiteHero } from "@/components/diner-scenes";
 import { SiteHeader } from "@/components/site-header";
 import { Faq, Head, PageTop, WRAP } from "@/components/ui";
-import { contact, faqsOn, quoted, services } from "@/content/site";
+import { contact, faqsOn, quoted, scopeNote, services } from "@/content/site";
 import { price } from "@/lib/currency";
 import { faqJsonLd, graph, pageMeta, serviceJsonLd } from "@/lib/meta";
 import { shownCurrency } from "@/lib/shown-currency";
@@ -79,6 +79,7 @@ export default async function ServicesPage() {
           <div className={WRAP}>
             <Head title="Not a website?" sub="I do these too" />
             <OtherWork />
+            <p className="mt-10 text-[14px] leading-5 text-muted">{scopeNote}</p>
           </div>
         </Floor>
 

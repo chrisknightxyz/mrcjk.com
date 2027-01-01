@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { forgetOrder, keepOrder, keptOrder, type Order } from "@/lib/kept-order";
 import { Count } from "@/components/count";
 import { Tick, WRAP } from "@/components/ui";
-import { contact, mailto, quoted, refunds, retainerIncludes, services, site, websiteIncludes, type ServiceId } from "@/content/site";
+import { contact, mailto, quoted, refunds, retainerIncludes, scopeNote, services, site, websiteIncludes, type ServiceId } from "@/content/site";
 import { find, lines, priceLabel, tidy, totals } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { isEmail } from "@/lib/is-email";
@@ -210,13 +210,14 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             );
           })}
         </ul>
+        <p className="mt-6 text-[14px] leading-5 text-muted">{scopeNote}</p>
       </div>
     );
 
   const trap = <input type="text" name="leave_blank" value={blank} onChange={(e) => setBlank(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />;
 
   const next = [
-    ["Check your order", checkout ? `Then pay ${website ? "the first half" : ""} by card`.replace("  ", " ") : "I'll email you the link to pay"],
+    ["Check your order", checkout ? `Then pay ${website ? "the first half" : ""} by card`.replace("  ", " ") : "I'll review it, then email you the final price"],
     website ? ["Answer four questions", "Your homepage draft comes within 24 hours of paying"] : ["We start", "I'll email you what I need"],
   ];
 
@@ -341,6 +342,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
             <li key={l.id} className={`flex justify-between gap-4 ${l.id === added ? "lit" : ""}`}>
               <span>{l.name}</span>
               <span className="whitespace-nowrap tabular-nums">
+                {checkout ? "" : "From "}
                 {price(l.amount)}
                 {l.monthly && <span className="text-muted"> a month</span>}
               </span>
@@ -351,7 +353,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
           <div className="flex items-baseline justify-between gap-4">
             <dt>{checkout ? "Due today" : "To start"}</dt>
             <dd className="whitespace-nowrap text-[30px] leading-9 tracking-[-0.02em] tabular-nums">
-              <Count value={t.today} />
+              <Count value={t.today} from={checkout ? "" : "From "} />
             </dd>
           </div>
           {[
@@ -363,6 +365,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
               <div key={label} className="mt-2 flex items-baseline justify-between gap-4 text-muted">
                 <dt>{label}</dt>
                 <dd className="whitespace-nowrap tabular-nums">
+                  {checkout ? "" : "From "}
                   {price(n as number)}
                   {every}
                 </dd>
@@ -400,7 +403,7 @@ export function Funnel({ checkout, rushFree, reminders }: { checkout: boolean; r
           {status === "working" ? (checkout ? "Opening…" : "Sending…") : failed ? "Try again" : checkout ? `Pay ${price(t.today)}` : "Send my order"}
         </button>
         <p className="mt-4 text-[14px] leading-5 text-muted">
-          {checkout ? "Paid securely with Stripe, in US dollars. Card fees included." : `Nothing to pay now. I'll email you a link to pay. Prices are in US dollars, card fees included.`} {words}{" "}
+          {checkout ? "Paid securely with Stripe, in US dollars. Card fees included." : `Nothing to pay now. I'll review your scope of work, then email you the final price and a link to pay. Prices are in US dollars, card fees included.`} {words}{" "}
           {t.monthly ? `Renews every month until you cancel: log in or email ${site.email}.` : ""}{" "}
           {website || order.picks.includes("seo") ? "Nobody can guarantee a place on Google or in an AI answer." : ""}
         </p>

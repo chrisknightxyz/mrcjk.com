@@ -6,7 +6,7 @@ import { Count } from "@/components/count";
 import { Lines } from "@/components/flow";
 import { Marks } from "@/components/logos";
 import { Tick } from "@/components/ui";
-import { inWebsite, services, type Service, type ServiceId } from "@/content/site";
+import { scopeNote, inWebsite, services, type Service, type ServiceId } from "@/content/site";
 import { find, priceLabel, startLink, tidy, totals } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { track } from "@/lib/track";
@@ -145,6 +145,7 @@ export function OrderBuilder({ checkout }: { checkout: boolean }) {
               </p>
               {atLaunch > 0 && <p className="mt-1 text-right text-[14px] tabular-nums text-muted">Then from {price(atLaunch)} a month after launch</p>}
               {hasWebsite && <p className="mt-1 text-right text-[14px] text-muted">Website: half now, half when it&apos;s completed</p>}
+              <p className="mt-1 text-right text-[14px] text-muted">{scopeNote}</p>
             </div>
           )}
         </div>

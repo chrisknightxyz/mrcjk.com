@@ -2,7 +2,7 @@ import { Button } from "@/components/button";
 import { RetainerMonth } from "@/components/retainer-month";
 import { Floor } from "@/components/floor";
 import { Head, Tick, WRAP } from "@/components/ui";
-import { limits, quoted, refunds, retainerIncludes, retainerRules } from "@/content/site";
+import { limits, quoted, refunds, retainerIncludes, retainerRules, scopeNote } from "@/content/site";
 import { startLink } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { left } from "@/lib/places";
@@ -20,6 +20,7 @@ export async function Retainer() {
           <div data-main className="lg:sticky lg:top-28 lg:self-start">
             <h3 className="text-[17px] leading-6 text-muted">Monthly retainer</h3>
             <p className="mt-2 text-[44px] leading-[49px] tracking-[-0.03em] tabular-nums lg:text-[56px] lg:leading-[61px]">From {price(quoted.retainer)}</p>
+            <p className="mt-2 text-[14px] leading-5 text-muted">{scopeNote}</p>
             <ul className="mt-6 grid gap-3 text-[16px] leading-6">
               {retainerIncludes.map((x) => (
                 <li key={x} className="flex gap-3">

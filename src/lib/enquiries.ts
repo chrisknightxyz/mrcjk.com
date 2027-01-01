@@ -121,8 +121,8 @@ export async function tellVisitor(e: Enquiry) {
   // Kept low so these can't use up the email plan's daily allowance, which Chris's own emails need.
   if (await overToday("confirm:all", 30)) return false;
   const next = isWebsite(e)
-    ? "I'll email you a link to pay the first half. Your homepage draft follows within 24 hours of paying, and the second half is due when the site is completed."
-    : "I'll email you a link to pay, and we start from there. There's nothing to pay until then.";
+    ? "I'll review your scope of work, then email you the final price and a link to pay the first half. Your homepage draft follows within 24 hours of paying, and the second half is due when the site is completed."
+    : "I'll review your scope of work, then email you the final price and a link to pay. We start from there. There's nothing to pay until then.";
   return sendEmail({
     id: `confirm-${e.id}`,
     to: e.email,

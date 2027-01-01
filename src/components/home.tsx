@@ -11,9 +11,9 @@ import { NameIt } from "@/components/name-it";
 import { Opening } from "@/components/opening";
 import { Included } from "@/components/included";
 import { SiteHeader } from "@/components/site-header";
-import { Three } from "@/components/three";
+import { Build } from "@/components/build";
 import { Faq, Head, HEAD, TextLink, WRAP } from "@/components/ui";
-import { contact, faqsOn, promise, quoted } from "@/content/site";
+import { contact, faqsOn, promise, quoted, scopeNote } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { shownCurrency } from "@/lib/shown-currency";
 
@@ -44,7 +44,7 @@ export async function Home() {
         </div>
         <Opening />
         <Floor tone="paper" id="services">
-          <Three />
+          <Build />
         </Floor>
         <NameIt />
         <Floor id="found">
@@ -76,6 +76,7 @@ export async function Home() {
               </span>
             </h2>
             <p className="mx-auto mt-3 max-w-[34ch] text-balance text-[20px] leading-7 lg:text-[24px] lg:leading-8">Up to 5 pages, designed and written for you. Half to start, half when it&apos;s completed.</p>
+            <p className="mt-3 text-[14px] leading-5 text-muted">{scopeNote}</p>
             <div className="mx-auto mt-8 grid max-w-[300px] justify-items-center gap-3">
               <Button href="/start?pick=website" arrow className="w-full">
                 Build my website

@@ -13,7 +13,7 @@ import { PlayOnHover, SiteScreen } from "@/components/site-screen";
 import { Turns } from "@/components/turns";
 import { Workflow } from "@/components/workflow";
 import { Faq, Head, PageTop, TextLink, Tick, WRAP } from "@/components/ui";
-import { automationIncludes, automationJobs, caseStudies, faqsOn, quoted, refunds, services, site } from "@/content/site";
+import { automationIncludes, automationJobs, caseStudies, faqsOn, quoted, refunds, scopeNote, services, site } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { faqJsonLd, graph, pageMeta, serviceJsonLd } from "@/lib/meta";
 import { price } from "@/lib/currency";
@@ -116,7 +116,7 @@ export default async function AiPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-6 text-[14px] leading-5 text-muted">{refunds.other} Paid tools are on your card, with no markup.</p>
+                <p className="mt-6 text-[14px] leading-5 text-muted">{scopeNote} {refunds.other} Paid tools are on your card, with no markup.</p>
               </div>
             </div>
           }

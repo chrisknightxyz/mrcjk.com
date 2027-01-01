@@ -10,7 +10,7 @@ import { Retainer } from "@/components/retainer";
 import { SiteHeader } from "@/components/site-header";
 import { TwoHalves } from "@/components/two-halves";
 import { Faq, Head, PageTop, TextLink, WRAP } from "@/components/ui";
-import { contact, faqsOn, quoted, refunds, services } from "@/content/site";
+import { contact, faqsOn, quoted, refunds, scopeNote, services } from "@/content/site";
 import { usd } from "@/lib/basket";
 import { price } from "@/lib/currency";
 import { faqJsonLd, graph, pageMeta, serviceJsonLd } from "@/lib/meta";
@@ -37,7 +37,7 @@ export default async function PricingPage() {
       <SiteHeader />
       <main>
         <div id="pricing-menu" className="scroll-mt-16 pb-24 lg:pb-40">
-          <PageTop eyebrow="Prices, in US dollars" title="Pick what you need" sub="See the price as you go" />
+          <PageTop eyebrow="Prices, in US dollars" title="Pick what you need" sub="Every price is a starting price" />
           <div className={`${WRAP} mt-10 lg:mt-16`}>
             <OrderBuilder checkout={checkoutOn()} />
           </div>
@@ -58,7 +58,7 @@ export default async function PricingPage() {
             </div>
             <p className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-2 text-[16px] leading-6 text-muted">
               <span className="max-w-[60ch]">
-                Neither is a finished website. {refunds.website} {refunds.rush}
+                Neither is a finished website. {scopeNote} {refunds.website} {refunds.rush}
               </span>
               <TextLink href="/services">What every website does</TextLink>
             </p>

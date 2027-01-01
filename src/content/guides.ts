@@ -59,7 +59,7 @@ export const guides: Guide[] = [
       { name: "Google: AI features and your website", url: "https://developers.google.com/search/docs/appearance/ai-features" },
       { name: "Google: Do you need an SEO?", url: "https://developers.google.com/search/docs/fundamentals/do-i-need-seo" },
     ],
-    next: { line: `I put up to 10 pages right for ${usd(quoted.seoSetup)}. It comes with every new website.`, label: "See search", href: "/search" },
+    next: { line: `I put up to 10 pages right, from ${usd(quoted.seoSetup)}. It comes with every new website.`, label: "See search", href: "/search" },
   },
   {
     slug: "before-you-pay-for-a-website",
@@ -103,7 +103,7 @@ export const guides: Guide[] = [
         title: "My own answers",
         text: [
           `A website is from ${usd(quoted.website)} for up to 5 pages. I write it. You get two rounds of changes, and it's yours to keep.`,
-          `You pay half to start and half when it's completed. Until I start work, you can have the first half back in full. Hosting with me is ${usd(quoted.care)} a month, and you can host it yourself instead.`,
+          `You pay half to start and half when it's completed. Until I start work, you can have the first half back in full. Hosting with me is from ${usd(quoted.care)} a month, and you can host it yourself instead.`,
           "More pages, a store or a member area get a fixed price before you pay anything.",
         ],
       },
