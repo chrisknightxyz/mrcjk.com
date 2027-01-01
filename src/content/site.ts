@@ -32,13 +32,13 @@ export const social = [
 export const mailto = (subject: string, body = "") =>
   `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 
-// Every price on the site, in US dollars. Card fees are inside them.
+// Every price on the site, in US dollars. Each ends in 95. Card fees are inside them.
 export const quoted = {
-  website: 1495,
-  rush: 299,
-  care: 99,
-  seoSetup: 1005,
-  profile: 425,
+  website: 1995,
+  rush: 295,
+  care: 95,
+  seoSetup: 995,
+  profile: 495,
   automation: 1495,
   retainer: 2995,
 };
@@ -135,8 +135,24 @@ export const services: Service[] = [
 // A website already comes with these, so they're never charged on top of one.
 export const inWebsite: ServiceId[] = ["seo", "profile"];
 
-// The kinds of business I build for. Not a list of past clients.
-export const categories = ["Ecommerce", "AI startups", "SaaS", "Beauty", "Health and wellness", "Dentists and medical", "Real estate", "Consulting", "Agencies", "Hospitality", "Restaurants", "Home services", "Law firms", "Gyms and studios"] as const;
+// The kinds of business I work for, and what each of the three services means for it. Not a list of past clients.
+// `page` is its example website: public/examples/<page>.webp, and -phone.
+export const categories: { name: string; page: string; build: string; discover: string; grow: string }[] = [
+  { name: "Online shops", page: "ecommerce", build: "A store that sells while you sleep", discover: "Products on Google and in AI answers", grow: "Order updates sent, carts followed up" },
+  { name: "Restaurants", page: "restaurants", build: "Menu, photos and table booking", discover: "On Maps when people are hungry", grow: "Bookings confirmed by text" },
+  { name: "Hotels and travel", page: "hospitality", build: "Rooms, dates and direct booking", discover: "Found by city, view and weekend", grow: "Guest questions answered at 2 AM" },
+  { name: "Beauty and spas", page: "beauty", build: "Treatments, prices and open times", discover: "Found for facials near you", grow: "Reminders sent before every visit" },
+  { name: "Gyms and studios", page: "gyms-and-studios", build: "Class times and a first-visit offer", discover: "Found for classes tonight", grow: "Trials followed up until they join" },
+  { name: "Health and wellness", page: "health-and-wellness", build: "Every treatment, with a time to book", discover: "Found by what hurts", grow: "Intake forms sent before the visit" },
+  { name: "Dentists and medical", page: "dentists-and-medical", build: "New patients, booked in a minute", discover: "Found for the care you give", grow: "Calls answered after hours" },
+  { name: "Home services", page: "home-services", build: "One big button to call", discover: "Found in the towns you cover", grow: "Estimates sent the same day" },
+  { name: "Real estate", page: "real-estate", build: "Listings and home value requests", discover: "Found by street and neighborhood", grow: "New leads answered in seconds" },
+  { name: "Law firms", page: "law-firms", build: "Each kind of case, in plain words", discover: "Found at the moment it's needed", grow: "New cases sorted and booked" },
+  { name: "Consulting", page: "consulting", build: "What you fix, and proof you can", discover: "Found when people ask AI who to hire", grow: "Proposals drafted from your notes" },
+  { name: "Agencies", page: "agencies", build: "Work first, words second", discover: "Found for what you do best", grow: "Client reports that write themselves" },
+  { name: "Software", page: "saas", build: "The product on screen in one second", discover: "Plain facts for AI to quote", grow: "Demos booked while you build" },
+  { name: "AI startups", page: "ai-startups", build: "A launch page that explains it fast", discover: "Found by the people you're building for", grow: "Sign-ups welcomed and sorted" },
+];
 
 // Booking, ordering and payment tools that businesses already use, by kind of business.
 // Logos are each brand's own icon (public/integrations); they show what I can connect, not a partnership.

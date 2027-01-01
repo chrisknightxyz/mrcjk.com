@@ -41,5 +41,5 @@ export const startLink = (...picks: ServiceId[]) => `/start?pick=${picks.join(",
 
 export const usd = price;
 
-// A service's price as one short label, e.g. "From $1,495" or "From $99 a month". Always "From": each project is priced on what it needs.
+// A service's price as one short label, e.g. "From $1,995" or "From $95 a month". Always "From": each project is priced on what it needs.
 export const priceLabel = (s: Service) => `From ${price((s.once ?? s.monthly)!)}${s.monthly !== undefined ? " a month" : ""}`;

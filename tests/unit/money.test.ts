@@ -285,7 +285,7 @@ describe("enquiry", () => {
     setup(EMAIL);
     await enquire({ ...good, picks: ["website", "rush", "hosting"], source: { utm_source: "google", gclid: "abc", page: "/pricing", other: "no" } });
     const { text } = toOwner()[0];
-    expect(text).toContain("Price: From $1,046.50 to start, from $747.50 when completed, from $99 a month from launch (US dollars)");
+    expect(text).toContain("Price: From $1,292.50 to start, from $997.50 when completed, from $95 a month from launch (US dollars)");
     expect(text).toContain("Hosting: Yes, by you");
     expect(text).toContain("Came from: utm_source: google, gclid: abc, page: /pricing");
     ip++;
@@ -297,10 +297,10 @@ describe("enquiry", () => {
 describe("what an order costs", () => {
   const basket = () => import("@/lib/basket");
   it.each([
-    [["website"], { today: 747.5, later: 747.5, once: 1495, monthly: 0, atLaunch: 0 }],
-    [["website", "rush"], { today: 1046.5, later: 747.5, once: 1794, monthly: 0, atLaunch: 0 }],
-    [["website", "rush", "hosting"], { today: 1046.5, later: 747.5, once: 1794, monthly: 0, atLaunch: 99 }],
-    [["seo", "profile"], { today: 1430, later: 0, once: 1430, monthly: 0, atLaunch: 0 }],
+    [["website"], { today: 997.5, later: 997.5, once: 1995, monthly: 0, atLaunch: 0 }],
+    [["website", "rush"], { today: 1292.5, later: 997.5, once: 2290, monthly: 0, atLaunch: 0 }],
+    [["website", "rush", "hosting"], { today: 1292.5, later: 997.5, once: 2290, monthly: 0, atLaunch: 95 }],
+    [["seo", "profile"], { today: 1490, later: 0, once: 1490, monthly: 0, atLaunch: 0 }],
     [["retainer"], { today: 2995, later: 0, once: 0, monthly: 2995, atLaunch: 0 }],
   ])("%j", async (picks, want) => {
     expect((await basket()).totals(picks as never)).toEqual(want);
@@ -451,14 +451,14 @@ describe("checkout", () => {
   });
   it("charges the price on the site in dollars, whatever the browser says", async () => {
     expect((await pay(["seo"], { amount: 1, price: 1, currency: "gbp" })).status).toBe(200);
-    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "100500", "line_items[0][price_data][currency]": "usd", customer_email: "sam@example.com", "metadata[order]": ID });
+    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "99500", "line_items[0][price_data][currency]": "usd", customer_email: "sam@example.com", "metadata[order]": ID });
   });
   it("takes half of a website and the whole rush, and says what's still to come", async () => {
     await pay(["website", "rush", "hosting"]);
-    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "74750", "line_items[1][price_data][unit_amount]": "29900", "metadata[total]": "149500", "metadata[second]": "74750", "metadata[at_launch]": "9900", "metadata[brief]": "rush" });
+    expect(last()).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "99750", "line_items[1][price_data][unit_amount]": "29500", "metadata[total]": "199500", "metadata[second]": "99750", "metadata[at_launch]": "9500", "metadata[brief]": "rush" });
     expect(last()["line_items[0][price_data][product_data][name]"]).toContain("first half");
     expect(last()["line_items[2][quantity]"]).toBeUndefined();
-    expect(last()["custom_text[submit][message]"]).toBe("Today is half of the website, with the 24-hour rush in full. The other half, $747.50 USD, is due when it's completed. Hosting is $99 USD a month from launch, until you cancel.");
+    expect(last()["custom_text[submit][message]"]).toBe("Today is half of the website, with the 24-hour rush in full. The other half, $997.50 USD, is due when it's completed. Hosting is $95 USD a month from launch, until you cancel.");
   });
   it("starts a retainer that renews, and says so", async () => {
     await pay(["retainer"]);
@@ -524,8 +524,8 @@ describe("payment links", () => {
   });
   it("takes the rush in full with the first half", async () => {
     const { parts, payName } = await lib();
-    const [first, second] = parts({ ...job, once: 149500, upfront: 29900 });
-    expect([first.amount, second.amount]).toEqual([104650, 74750]);
+    const [first, second] = parts({ ...job, once: 199500, upfront: 29500 });
+    expect([first.amount, second.amount]).toEqual([129250, 99750]);
     expect(payName(first)).toBe("Website: first half, with the 24-hour rush");
   });
   it.each([["1,950", 195000], ["$1950.50", 195050], ["", 0], ["12.345", null], ["-5", null], ["1e5", null], ["60000", null]])("reads %s", async (text, n) => {
@@ -620,7 +620,7 @@ describe("currency", () => {
     const { text } = toOwner()[0];
     expect(text).toContain("(US dollars)");
     const { unseal } = await import("@/lib/pay-link");
-    expect(unseal("quote", text.match(/\/quote\/(\S+)/)![1])).toMatchObject({ currency: "usd", once: 149500, upfront: 29900 });
+    expect(unseal("quote", text.match(/\/quote\/(\S+)/)![1])).toMatchObject({ currency: "usd", once: 199500, upfront: 29500 });
   });
 });
 

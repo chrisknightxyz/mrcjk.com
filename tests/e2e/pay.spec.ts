@@ -73,10 +73,10 @@ test("a website order runs from the email to the brief, the second half and the 
   await toPay(page);
   await page.getByRole("switch", { name: /Every page in 24 hours/ }).click();
   await page.getByRole("radio", { name: /Host it for me/ }).check();
-  await expect(due(page)).toContainText("Due today$1,046.50");
-  await expect(due(page)).toContainText("When it's completed$747.50");
-  await expect(due(page)).toContainText("From launch$99 a month");
-  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await expect(due(page)).toContainText("Due today$1,292.50");
+  await expect(due(page)).toContainText("When it's completed$997.50");
+  await expect(due(page)).toContainText("From launch$95 a month");
+  await page.getByRole("button", { name: "Pay $1,292.50" }).click();
   await page.waitForURL(STRIPE);
   const { checkouts, sessions } = await state(page);
   const [id] = Object.keys(sessions);
@@ -85,7 +85,7 @@ test("a website order runs from the email to the brief, the second half and the 
   // Going back finds the order as it was, and paying again opens the same page.
   await page.goto(new URL(checkouts[0].cancel_url).pathname + "?back=1");
   await expect(page.getByRole("switch", { name: /Every page in 24 hours/ })).toBeChecked();
-  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await page.getByRole("button", { name: "Pay $1,292.50" }).click();
   await page.waitForURL(STRIPE);
   expect((await state(page)).checkouts).toHaveLength(1);
 
@@ -97,8 +97,8 @@ test("a website order runs from the email to the brief, the second half and the 
   expect((await page.request.post("/api/stripe/webhook", { headers: { "stripe-signature": `t=${t},v1=${v1}`, "content-type": "application/json" }, data: Buffer.from(body) })).status()).toBe(200);
 
   await page.goto(`/thanks?session_id=${id}`);
-  await expect(page.getByText("You paid $1,046.50 USD")).toBeVisible();
-  await expect(page.getByText("The other half, $747.50 USD, is due when it's completed.")).toBeVisible();
+  await expect(page.getByText("You paid $1,292.50 USD")).toBeVisible();
+  await expect(page.getByText("The other half, $997.50 USD, is due when it's completed.")).toBeVisible();
   await page.getByRole("link", { name: "Fill in your brief" }).click();
   await expect(page.getByText("Your 24 hours start when you send this.")).toBeVisible();
   await expect(page.getByLabel("Your website now")).toBeHidden();
@@ -126,8 +126,8 @@ test("a website order runs from the email to the brief, the second half and the 
   // Chris sends each link when it's due.
   const [second, monthly] = [...emails[0].text.matchAll(/\/pay\/\S+/g)].map((m) => m[0]);
   for (const [link, button, amount, mode] of [
-    [second, "Pay $747.50 USD", "74750", "payment"],
-    [monthly, "Pay $99 USD", "9900", "subscription"],
+    [second, "Pay $997.50 USD", "99750", "payment"],
+    [monthly, "Pay $95 USD", "9500", "subscription"],
   ]) {
     await page.goto(link);
     await page.getByRole("button", { name: button }).click();
@@ -146,9 +146,9 @@ test("losing the last rush at the button says so and drops the price", async ({ 
   await page.getByRole("switch", { name: /Every page in 24 hours/ }).click();
   await page.getByRole("radio", { name: /myself/ }).check();
   expect((await page.request.post("/api/checkout", { data: { id: crypto.randomUUID(), picks: ["website", "rush"], email: "x@example.com" } })).status()).toBe(200);
-  await page.getByRole("button", { name: "Pay $1,046.50" }).click();
+  await page.getByRole("button", { name: "Pay $1,292.50" }).click();
   await expect(page.getByText("Someone just took today's rush")).toBeInViewport();
-  await page.getByRole("button", { name: "Pay $747.50" }).click();
+  await page.getByRole("button", { name: "Pay $997.50" }).click();
   await page.waitForURL(STRIPE);
 });
 
@@ -166,7 +166,7 @@ test("the retainer is paid monthly from today, until its places are full", async
 test("when payment won't open, nothing is taken and there's another way", async ({ page }) => {
   await toPay(page, "/start?pick=seo");
   await page.request.post(`${MOCK}/state`, { data: { stripeDown: true } });
-  await page.getByRole("button", { name: "Pay $1,005" }).click();
+  await page.getByRole("button", { name: "Pay $995" }).click();
   await expect(page.getByText("Payment didn't open, and nothing was taken")).toBeVisible();
   await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toBeVisible();
 });
@@ -174,12 +174,12 @@ test("when payment won't open, nothing is taken and there's another way", async 
 test("a request is quoted in dollars, starting from the listed price, with the rush in the first payment", async ({ page }) => {
   await request(page, ["website", "rush", "hosting"]);
   await page.goto((await ownerMail(page)).match(/\/quote\/\S+/)[0]);
-  await expect(page.getByLabel("One-off price in US dollars")).toHaveValue("1495");
+  await expect(page.getByLabel("One-off price in US dollars")).toHaveValue("1995");
   await page.getByRole("button", { name: "Make links" }).click();
   const links = page.getByRole("list", { name: "Payment links" });
-  await expect(links.getByText("First half: $1,046.50 USD")).toBeVisible();
-  await expect(links.getByText("Second half: $747.50 USD")).toBeVisible();
-  await expect(links.getByText("Monthly service: $99 USD a month")).toBeVisible();
+  await expect(links.getByText("First half: $1,292.50 USD")).toBeVisible();
+  await expect(links.getByText("Second half: $997.50 USD")).toBeVisible();
+  await expect(links.getByText("Monthly service: $95 USD a month")).toBeVisible();
 });
 
 test("log in goes to Stripe's customer page, or says who to ask", async ({ page }) => {

@@ -36,19 +36,19 @@ test("a website order reaches Chris and is confirmed", async ({ page }) => {
   await page.locator("main").getByRole("link", { name: "Build my website" }).last().click();
   await expect(h1(page)).toContainText("Let's build your website");
   // The price is there before anything is asked for.
-  await expect(page.getByText("From $1,495")).toBeVisible();
+  await expect(page.getByText("From $1,995")).toBeVisible();
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(h1(page)).toBeFocused();
   const order = page.getByRole("region", { name: "Your order" });
-  await expect(order).toContainText("$747.50");
+  await expect(order).toContainText("$997.50");
   // Nothing is ticked for them.
   await expect(rush(page)).not.toBeChecked();
   for (const r of await page.getByRole("radio").all()) await expect(r).not.toBeChecked();
   await rush(page).click();
-  await expect(order).toContainText("$1,046.50");
+  await expect(order).toContainText("$1,292.50");
   await hosting(page, /Host it for me/).check();
-  await expect(order).toContainText("$99 a month");
+  await expect(order).toContainText("$95 a month");
   await fill(page);
   await send(page).click();
   await expect(h1(page)).toContainText("Thanks, Sam");
@@ -56,7 +56,7 @@ test("a website order reaches Chris and is confirmed", async ({ page }) => {
   const [mail] = await ownerMail(page);
   expect(mail.subject).toBe("Website request: Dale & Sons");
   expect(mail.text).toContain("Wants: Website, 24-hour rush, Hosting and maintenance");
-  expect(mail.text).toContain("From $1,046.50 to start, from $747.50 when completed, from $99 a month from launch (US dollars)");
+  expect(mail.text).toContain("From $1,292.50 to start, from $997.50 when completed, from $95 a month from launch (US dollars)");
   expect((await state(page)).emails.map((e) => e.to)).toEqual([site.email, "sam@example.com"]);
 });
 
@@ -187,7 +187,7 @@ test("leaving, coming back and refreshing keep the order; a new link changes it;
   await expect(page.getByLabel("Business name")).toHaveValue("Dale & Sons");
   await expect(rush(page)).toBeChecked();
   await page.goto("/start?pick=seo");
-  await expect(page.getByRole("region", { name: "Your order" })).toContainText("$1,005");
+  await expect(page.getByRole("region", { name: "Your order" })).toContainText("$995");
   await expect(page.getByText("sam@example.com")).toBeVisible();
   await send(page).click();
   await expect(h1(page)).toContainText("Thanks, Sam");
@@ -255,11 +255,11 @@ test("the thank-you page only says paid when Stripe does", async ({ page }) => {
   await expect(h1(page)).toContainText("I can't confirm a payment");
   await page.goto(`/thanks?session_id=${id}`);
   await expect(h1(page)).toContainText("I can't confirm a payment");
-  const s = { status: "complete", payment_status: "paid", amount_total: 100500, currency: "usd", line_items: { data: [{ description: "SEO and AEO" }] } };
+  const s = { status: "complete", payment_status: "paid", amount_total: 99500, currency: "usd", line_items: { data: [{ description: "SEO and AEO" }] } };
   await behave(page, { sessions: { [id]: s } });
   await page.goto(`/thanks?session_id=${id}`);
   await expect(h1(page)).toContainText("Payment received");
-  await expect(page.getByText("You paid $1,005 USD for SEO and AEO")).toBeVisible();
+  await expect(page.getByText("You paid $995 USD for SEO and AEO")).toBeVisible();
   await expect(page.getByRole("link", { name: "Fill in your brief" })).toHaveCount(0);
   await behave(page, { sessions: { [id]: { ...s, status: "open", payment_status: "unpaid" } } });
   await page.goto(`/thanks?session_id=${id}`);
@@ -268,7 +268,7 @@ test("the thank-you page only says paid when Stripe does", async ({ page }) => {
 
 test("the order clears once it's paid, and only then", async ({ page }) => {
   const id = "cs_test_abcdefghij12345";
-  await behave(page, { sessions: { [id]: { payment_status: "paid", status: "complete", amount_total: 74750, currency: "usd" }, cs_test_unpaid1234567: { payment_status: "unpaid", status: "open" } } });
+  await behave(page, { sessions: { [id]: { payment_status: "paid", status: "complete", amount_total: 99750, currency: "usd" }, cs_test_unpaid1234567: { payment_status: "unpaid", status: "open" } } });
   const kept = () => page.evaluate(() => sessionStorage.getItem("order") ?? "");
   await toOptions(page);
   await page.goto("/thanks?session_id=cs_test_unpaid1234567");

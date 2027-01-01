@@ -8,15 +8,16 @@ import { pillars, services } from "@/content/site";
 import { price } from "@/lib/currency";
 import { isStill } from "./site-screen";
 
-// Build, Discover, Grow: three lit pictures of one material, in which one white thing is yours. A page comes together, a
-// pin stands above the field, a job runs itself. They play in turn, one at a time, and each ends where it began.
-// Films and first frames are in public/three. On a phone the row is swiped and the one in view plays.
+// Build, Discover, Grow: three films in one light. Example websites come up one behind another, the questions people ask
+// turn over into your business, and a day's work runs by on a tape. Each loops without a seam and starts on its best frame.
+// Films and first frames are in public/three. They play while they're on screen.
+// A new film gets a new name, or caches keep the old one.
+const film = { build: "pages", discover: "asks", grow: "day" };
 const says = { build: "A page that sells for you", discover: "Found on Google, Maps and AI", grow: "Jobs that run by themselves" };
 
 export function Three() {
   const row = useRef<HTMLUListElement>(null);
   const films = useRef<(HTMLVideoElement | null)[]>([]);
-  const [turn, setTurn] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [near, setNear] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -24,33 +25,14 @@ export function Three() {
   useEffect(() => {
     setPlaying(!isStill());
     const close = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), close.disconnect()), { rootMargin: "500px" });
-    const on = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    const on = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.2 });
     close.observe(row.current!);
     on.observe(row.current!);
     return () => (close.disconnect(), on.disconnect());
   }, []);
-  // The one whose turn it is plays; the others finish on the frame they're on.
   useEffect(() => {
-    films.current.forEach((f, i) => {
-      if (!f) return;
-      if (i === turn && playing && seen) f.play().catch(() => {});
-      else f.pause();
-    });
-  }, [turn, playing, seen, near]);
-  // Whichever card a swipe brings to the front goes next.
-  const swiped = () => {
-    const el = row.current!;
-    if (el.scrollWidth <= el.clientWidth + 4) return;
-    const at = Math.round((el.scrollLeft / (el.scrollWidth - el.clientWidth)) * (pillars.length - 1));
-    if (at !== turn) setTurn(at);
-  };
-  const next = (i: number) => {
-    const el = row.current!;
-    const f = films.current[i]!;
-    f.currentTime = 0;
-    if (el.scrollWidth > el.clientWidth + 4) f.play().catch(() => {});
-    else setTurn((i + 1) % pillars.length);
-  };
+    films.current.forEach((f) => (playing && seen ? f?.play().catch(() => {}) : f?.pause()));
+  }, [playing, seen, near]);
 
   return (
     <div className={WRAP}>
@@ -58,19 +40,22 @@ export function Three() {
         <h2 className={HEAD}>
           Build. Discover. Grow. <span className="block text-muted">Start with one</span>
         </h2>
-        <span className="motion-reduce:hidden">
-          <Pause playing={playing} onChange={setPlaying} what="the three pictures" />
+        <span className="flex items-center gap-3 text-[13px] text-muted">
+          Examples
+          <span className="motion-reduce:hidden">
+            <Pause playing={playing} onChange={setPlaying} what="the three pictures" />
+          </span>
         </span>
       </div>
-      <ul ref={row} tabIndex={0} aria-label="What I do" onScroll={swiped} className="three swipe after-head lg:grid-cols-3">
+      <ul ref={row} tabIndex={0} aria-label="What I do" className="three swipe after-head lg:grid-cols-3">
         {pillars.map((p, i) => {
           const from = Math.min(...services.filter((s) => p.sells.includes(s.id) && !s.add).map((s) => s.once ?? s.monthly!));
           return (
-            <li key={p.id} onPointerEnter={(e) => e.pointerType === "mouse" && setTurn(i)}>
+            <li key={p.id}>
               <a href={p.href} className="group block">
                 <span data-main className="three-shot relative block aspect-[4/5] overflow-clip lg:aspect-[9/10] rounded-2xl bg-[#060607]">
-                  <Image src={`/three/${p.id}.webp`} alt="" fill sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 84vw" className="object-cover" />
-                  {near && <video ref={(el) => void (films.current[i] = el)} src={`/three/${p.id}.mp4`} poster="data:," muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} onEnded={() => next(i)} className="absolute inset-0 h-full w-full object-cover" />}
+                  <Image src={`/three/${film[p.id]}.webp`} alt="" fill sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 84vw" className="object-cover" />
+                  {near && <video ref={(el) => void (films.current[i] = el)} src={`/three/${film[p.id]}.mp4`} poster="data:," muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" />}
                 </span>
                 <span className="mt-5 flex items-baseline justify-between gap-4 text-[24px] leading-8 tracking-[-0.02em]">
                   <h3>

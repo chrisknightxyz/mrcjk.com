@@ -10,10 +10,10 @@ import { isStill } from "./site-screen";
 
 // What else is sold, as four large lines beside the lit picture of the one pointed at. The whole line is the link.
 const lines: { id: ServiceId; say: string; film: string }[] = [
-  { id: "automation", say: "AI for the busywork", film: "grow" },
-  { id: "seo", say: "Search for a site you have", film: "discover" },
-  { id: "profile", say: "A Google profile", film: "discover" },
-  { id: "retainer", say: "Everything, monthly", film: "build" },
+  { id: "automation", say: "AI for the busywork", film: "day" },
+  { id: "seo", say: "Search for a site you have", film: "asks" },
+  { id: "profile", say: "A Google profile", film: "asks" },
+  { id: "retainer", say: "Everything, monthly", film: "pages" },
 ];
 
 export function OtherWork() {
@@ -54,7 +54,7 @@ export function OtherWork() {
       </ul>
       <div ref={box} className="order-1 lg:order-2">
         <div data-main aria-hidden="true" className="three-shot relative aspect-[4/3] overflow-clip rounded-2xl bg-[#060607] lg:aspect-[4/5]">
-          {["grow", "discover", "build"].map((f) => (
+          {["day", "asks", "pages"].map((f) => (
             <span key={f} className={`absolute inset-0 transition-opacity duration-500 ${f === film ? "" : "opacity-0"}`}>
               <Image src={`/three/${f}.webp`} alt="" fill sizes="(min-width: 1024px) 460px, 92vw" className="object-cover" />
               {seen && <video data-film={f} src={`/three/${f}.mp4`} muted loop playsInline autoPlay={f === film && playing} preload="auto" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" />}

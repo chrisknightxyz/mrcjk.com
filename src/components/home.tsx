@@ -5,6 +5,7 @@ import { Footer } from "@/components/footer";
 import { Found } from "@/components/found";
 import { AiBand } from "@/components/home-sections";
 import { GetDiscovered } from "@/components/logos";
+import { Kinds } from "@/components/kinds";
 import { Maker } from "@/components/maker";
 import { NameIt } from "@/components/name-it";
 import { Opening } from "@/components/opening";
@@ -56,6 +57,9 @@ export async function Home() {
           </div>
         </Floor>
         <AiBand />
+        <Floor id="kinds">
+          <Kinds />
+        </Floor>
         <Floor tone="paper" id="included">
           <div className={WRAP}>
             <Head title="Every website includes" sub={`All of it, from ${usd(quoted.website)}`} />

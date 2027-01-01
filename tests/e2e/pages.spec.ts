@@ -68,7 +68,7 @@ test("supporting files and errors answer properly", async ({ request }) => {
   for (const p of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/og", "/og.jpg", "/favicon.ico"]) expect((await request.get(p)).status(), p).toBe(200);
   expect((await request.get("/nope")).status()).toBe(404);
   const llms = await (await request.get("/llms.txt")).text();
-  for (const s of ["$1,495", "$99 a month", "$2,995 a month", site.email]) expect(llms).toContain(s);
+  for (const s of ["$1,995", "$95 a month", "$2,995 a month", site.email]) expect(llms).toContain(s);
 });
 
 test("every internal link goes somewhere", async ({ page, request }) => {
@@ -119,20 +119,20 @@ test("the order builder adds up", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/pricing");
   const order = page.getByRole("region", { name: "Your order" });
-  await expect(order.getByText("From $1,495")).toBeVisible();
+  await expect(order.getByText("From $1,995")).toBeVisible();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
-  await expect(order.getByText("From $1,794")).toBeVisible();
+  await expect(order.getByText("From $2,290")).toBeVisible();
   await page.getByRole("button", { name: /^Hosting and maintenance/ }).click();
-  await expect(order.getByText("Then from $99 a month after launch")).toBeVisible();
+  await expect(order.getByText("Then from $95 a month after launch")).toBeVisible();
   await expect(page.getByRole("button", { name: /^SEO and AEO/ })).toBeDisabled();
   await expect(order.getByRole("link")).toHaveAttribute("href", "/start?pick=website,rush,hosting");
   // Without the website, what goes with it goes too. Picking one of those brings the website back.
   await page.getByRole("button", { name: /^Website/ }).click();
   await expect(order.getByText("Pick a service to start.")).toBeVisible();
   await page.getByRole("button", { name: /^Google Business Profile/ }).click();
-  await expect(order.getByText("$425")).toBeVisible();
+  await expect(order.getByText("$495")).toBeVisible();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
-  await expect(order.getByText("From $1,794")).toBeVisible();
+  await expect(order.getByText("From $2,290")).toBeVisible();
 });
 
 test("the total counts to its new amount, and lands on it", async ({ browser }) => {
@@ -147,10 +147,10 @@ test("the total counts to its new amount, and lands on it", async ({ browser }) 
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
-  await expect(total).toHaveText("From $1,794");
+  await expect(total).toHaveText("From $2,290");
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.map((t) => Number(t.replace(/\D/g, ""))));
-  expect(seen.some((n) => n > 1495 && n < 1794)).toBe(true);
-  expect(Math.max(...seen)).toBeLessThanOrEqual(1794);
+  expect(seen.some((n) => n > 1995 && n < 2290)).toBe(true);
+  expect(Math.max(...seen)).toBeLessThanOrEqual(2290);
   await expect(order.locator("[aria-busy]")).toHaveCount(0);
 });
 
@@ -314,7 +314,7 @@ test("on a phone the websites are swiped and the running total follows the list"
   const total = page.locator('a[href="#order"]');
   await page.getByRole("button", { name: /^Website/ }).scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: /^24-hour rush/ }).click();
-  await expect(total).toContainText("From $1,794");
+  await expect(total).toContainText("From $2,290");
   await expect(total).toBeInViewport();
 
   // It sits on the bottom edge from side to side, brings the keyboard's service clear of it, and gives way to the order.
