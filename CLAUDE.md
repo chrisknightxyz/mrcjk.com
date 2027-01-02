@@ -23,3 +23,7 @@ Follows the shipped, ElevenLabs-style look. The tokens are the source of truth: 
 - Buttons: `src/components/button.tsx`. Pills, 44px tall; one black primary per section, white secondary.
 - Layout: `band.tsx` sections between hairlines, one h1 per page, 44px targets, no sideways scroll from 320px.
 - Motion: small rise on load and scroll, all off for reduced motion.
+
+## Shared cross-agent workflow
+
+Read [AI-OPERATING.md](AI-OPERATING.md) for the model-agnostic worktree, review, handoff and owner approval standard. Existing project rules and locked decisions remain authoritative. Do not merge or deploy to production without Chris's explicit approval.
